@@ -313,10 +313,10 @@ export const OfferLandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Admin Preview Mode Banner (Ultra-compact) */}
+        {/* Admin Preview Mode Banner (Ultra-slim) */}
         {isPreview && (
-          <div className="bg-[#2B2521] border-b border-[#B12B2B]/40 px-3 py-1.5 text-center text-[#FAF6F0] text-[11px] font-semibold flex items-center justify-center gap-1.5">
-            <Eye className="w-3.5 h-3.5 text-[#E8615C] shrink-0" />
+          <div className="bg-[#140907] border-b border-[#B12B2B]/30 px-3 py-1 text-center text-[#F59E0B] text-xs font-semibold flex items-center justify-center gap-1.5">
+            <Eye className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
             <span>Admin Preview Mode — "{offer.title}"</span>
           </div>
         )}
