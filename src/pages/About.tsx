@@ -224,6 +224,70 @@ export const About: React.FC = () => {
           </div>
         </section>
 
+        {/* Section 6.5: Sacred Science of Varma, Lineage, Philosophy & Traditions */}
+        <section className="py-12 bg-[#FAF6F0] border-b border-[#E8DDD0]">
+          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* The Sacred Science of Varma */}
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4">
+                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
+                  The Sacred Science of Varma
+                </span>
+                <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
+                  “வர்மமென்ற தலங்களெல்லாம் வாசித் தானம்.”
+                </blockquote>
+                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65]">
+                  Varma represents the vital points where <strong>Vaasi (Life Force / Pranan)</strong> resides. At JADMAA Varmakalai Academy, we teach students to understand the movement of life energy, the power of breath control, the subtle science of touch, and the responsibility behind mastery.
+                </p>
+                <div className="pt-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#2B2521] mb-2">
+                    Traditional Expressions of Life Energy:
+                  </p>
+                  <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed">
+                    Vanmam • Uyir • Jeevan • Vaasi • Praanan • Saram • Yogam • Vaayu • Puravi • Kaalam
+                  </p>
+                </div>
+              </div>
+
+              {/* Lineage & Training Philosophy */}
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4">
+                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
+                  Our Lineage &amp; Training Philosophy
+                </span>
+                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65]">
+                  Varmakalai is traditionally attributed to <strong>Agastya Siddhar</strong> of the Podhigai Hills, expanded by enlightened Siddhars including <strong>Bogar</strong>, <strong>Pulipaani</strong>, and <strong>Theraiyar</strong>. Founded by <strong>Bojagarajan</strong>, a direct disciple of <strong>Grandmaster R. Rajendran (Madurai)</strong>, JADMAA carries forward 14+ years of dedicated training.
+                </p>
+                <blockquote className="font-body text-sm text-[#2B2521] bg-[#FAF6F0] p-4 rounded-xl border border-[#E8DDD0] italic">
+                  “Keep him as a disciple for twelve years; if he proves wise and devoted, then impart the knowledge.”
+                </blockquote>
+                <p className="font-body text-sm font-semibold text-[#2B2521]">
+                  Discipline before technique. Character before combat. Control before power.
+                </p>
+              </div>
+            </div>
+
+            {/* Northern & Southern Traditions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
+                <h3 className="font-heading font-semibold text-[22px] text-[#2B2521]">
+                  Thekkan Varisai (Southern Tradition)
+                </h3>
+                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65]">
+                  Emphasizes precision through single-hand striking techniques and controlled single-leg movements, focusing on balance, timing, and strategic subtlety. It refines awareness and mastery over vital points with calculated control and disciplined execution.
+                </p>
+              </div>
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
+                <h3 className="font-heading font-semibold text-[22px] text-[#2B2521]">
+                  Vadakkan Varisai (Northern Tradition)
+                </h3>
+                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65]">
+                  Develops dynamic dual-hand striking systems and powerful dual-leg combat techniques, highlighting strength, coordination, and decisive warrior execution through structured progression and deep anatomical understanding.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Section 7: Join Now CTA */}
         <section className="py-12 sm:py-16 bg-[#FAF6F0]">
           <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">

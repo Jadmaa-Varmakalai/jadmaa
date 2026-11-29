@@ -47,7 +47,7 @@ app.use(cookieParser());
 const ALLOWED_ORIGINS = [
   'https://jadmaa.com',
   'https://www.jadmaa.com',
-  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173', 'http://localhost:3000'] : []),
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5000', 'http://127.0.0.1:5000', 'http://localhost:5173', 'http://localhost:3000'] : []),
 ];
 
 app.use(cors({
