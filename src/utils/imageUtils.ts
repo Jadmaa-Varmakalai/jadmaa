@@ -123,31 +123,7 @@ export function getOptimizedBlogThumbnail(slugOrUrl: string): {
 } | null {
   if (!slugOrUrl) return null;
 
-  const key = slugOrUrl.toLowerCase();
-  let baseName = '';
-
-  if (key.includes('beginners') || key.includes('first-3-months')) {
-    baseName = 'varmakalai-beginners-first-3-months-cover';
-  } else if (key.includes('women') || key.includes('self-defence')) {
-    baseName = 'womens-self-defence-varmakalai-cover';
-  } else if (key.includes('therapy') || key.includes('varma-therapy')) {
-    baseName = 'varma-therapy-explained-cover';
-  } else if (key.includes('kids') || key.includes('benefits-kids')) {
-    baseName = 'varmakalai-benefits-kids-cover';
-  } else if (key.includes('history') || key.includes('origins')) {
-    baseName = 'varmakalai-history-origins-cover';
-  }
-
-  if (baseName) {
-    return {
-      avif: `/images/blog/${baseName}.avif`,
-      webp: `/images/blog/${baseName}.webp`,
-      jpg: `/images/blog/${baseName}.jpg`,
-      srcSetWebp: `/images/blog/${baseName}.webp 480w, /images/blog/${baseName}.webp 720w, /images/blog/${baseName}.webp 1200w`,
-    };
-  }
-
-  // If it's a remote URL or local uploaded file for a blog thumbnail or cover image
+  // Always use the actual uploaded file or remote URL
   if (slugOrUrl.startsWith('http://') || slugOrUrl.startsWith('https://') || slugOrUrl.startsWith('/uploads/')) {
     return {
       avif: `/api/v1/blogs/optimized-image?url=${encodeURIComponent(slugOrUrl)}&w=480&format=avif`,
@@ -172,14 +148,6 @@ export function getOptimizedImageUrl(src: string, width = 600, height?: number, 
   // Data URLs, Blobs or already optimized local derivatives
   if (src.startsWith('data:') || src.startsWith('blob:') || src.includes('/images/optimized/') || src.includes('/images/cache/') || src.includes('/api/v1/blogs/optimized-image') || src.includes('/api/v1/optimized-image') || (src.startsWith('/uploads/') && src.endsWith('.webp'))) {
     return src;
-  }
-
-  // Pre-compiled local blog images
-  if (src.includes('varmakalai-') || src.includes('womens-self-defence') || src.includes('varma-therapy-explained')) {
-    const blogThumb = getOptimizedBlogThumbnail(src);
-    if (blogThumb && format === 'webp') {
-      return blogThumb.webp;
-    }
   }
 
   // Remote images (Supabase, S3, external) or uncompressed uploads

@@ -92,9 +92,23 @@ export const LegalPage: React.FC = () => {
                   </section>
 
                   <section className="space-y-3">
-                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">4. Contact Our Privacy Officer</h2>
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">4. OTP Login Security Policy</h2>
                     <p>
-                      For inquiries or data privacy requests, you may contact our administrative team at <a href="mailto:info@jadmaa.com" className="text-[#B12B2B] font-semibold underline">info@jadmaa.com</a> or call our registered helpline at <span className="font-mono text-[#2B2521]">+91 93452 20020</span>.
+                      Login access is permitted only through OTP (One-Time Password) authentication. Users must not share their OTP with any third party. JADMAA Varmakalai shall not be liable for losses arising from OTP sharing or misuse, and multiple failed login attempts may result in temporary account suspension.
+                    </p>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">5. Child Protection Policy</h2>
+                    <p>
+                      The safety and well-being of minor students is a primary responsibility of JADMAA Varmakalai. Physical, verbal, emotional, or psychological abuse is strictly prohibited. All instructors adhere to a strict professional code of conduct, and child safety complaints are reviewed within 24 hours.
+                    </p>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">6. Contact Our Privacy Officer</h2>
+                    <p>
+                      For inquiries or data correction/deletion requests, contact our administrative team at <a href="mailto:info@jadmaa.com" className="text-[#B12B2B] font-semibold underline">info@jadmaa.com</a> or call <span className="font-mono text-[#2B2521]">+91 93452 20020</span>.
                     </p>
                   </section>
                 </>

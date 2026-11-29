@@ -825,7 +825,7 @@ export const Home: React.FC = () => {
               <p className="font-body text-[16px] text-[#5C5148] leading-[1.6]">
                 <EditableText 
                   settingKey="home.wellness.description" 
-                  defaultText="JADMAA also offers traditional Varma treatment and wellness sessions focused on improving mobility, relaxation, and overall well-being. Treatment is provided according to practitioner assessment and individual needs." 
+                  defaultText="Varmakalai treatment is a traditional Tamil healing system that works by stimulating vital energy points (Varma Points) in the human body through controlled pressure and therapeutic touch. It is part of the ancient Siddha tradition associated with sages like Agathiyar — offering natural, drug-free therapy that improves energy circulation and provides fast pain relief without harmful side effects." 
                   multiline={true} 
                 />
               </p>
