@@ -122,69 +122,58 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
   }, [expiryString]);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#1C0D0A] via-[#28110D] to-[#140907] text-[#FAF6F0] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
+    <section className="relative overflow-hidden min-h-[calc(100vh-112px)] flex items-center py-10 sm:py-12 lg:py-14 bg-gradient-to-br from-[#1C0D0A] via-[#2B120D] to-[#130806] text-[#FAF6F0] px-4 sm:px-6 lg:px-10 select-none">
       {/* Ambient crimson & warm gold radial auras */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_35%,rgba(177,43,43,0.28),transparent_55%)] pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_60%,rgba(217,119,6,0.12),transparent_50%)] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+      <div className="max-w-7xl mx-auto w-full relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* ============================================================ */}
-          {/* LEFT: DEEP HERITAGE MAROON VISUAL CARD                       */}
+          {/* LEFT: LUXURY EDITORIAL IMAGE SHOWCASE HOLDER                 */}
           {/* ============================================================ */}
-          <div className="lg:col-span-6 flex justify-center order-1">
-            <div className="relative w-full max-w-[460px] bg-gradient-to-b from-[#2E1510] to-[#190B08] border border-[#D97706]/30 rounded-2xl p-3 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.55)]">
-              {/* Image Framing (object-top prevents head cropping) */}
-              <div className="h-[250px] sm:h-[290px] w-full rounded-xl overflow-hidden bg-[#FAF6F0] relative flex items-center justify-center group">
-                {campaign.imageFit === 'contain' && (
-                  <div
-                    className="absolute inset-0 bg-cover bg-center filter blur-xl opacity-30 scale-110 pointer-events-none"
-                    style={{ backgroundImage: `url(${heroImage})` }}
-                  />
-                )}
+          <div className="lg:col-span-5 flex justify-center order-1">
+            <div className="relative mx-auto w-full max-w-[380px] rounded-[24px] p-3 bg-gradient-to-b from-[#3A1912] via-[#240F0B] to-[#170907] border border-[#D4AF37]/35 shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+              {/* Subtle decorative corner accent */}
+              <div className="absolute inset-2 rounded-[18px] border border-[#D4AF37]/20 pointer-events-none" />
+
+              {/* Portrait/Campaign Visual (Zero Head Cropping) */}
+              <div className="aspect-[4/4.2] w-full rounded-2xl overflow-hidden bg-gradient-to-b from-[#F5EFE6] to-[#E6DAC8] relative flex items-end justify-center group">
                 <img
                   src={heroImage}
                   alt={headline}
-                  style={{
-                    objectPosition: campaign.imagePosition || 'top',
-                  }}
-                  className={`w-full h-full relative z-5 transition-transform duration-500 ${campaign.imageFit === 'contain' ? 'p-2 object-contain' : 'object-cover object-top group-hover:scale-105'}`}
+                  className="w-full h-full object-contain object-bottom pt-3 transition-transform duration-500 group-hover:scale-[1.03]"
                 />
 
-                {/* Sleek Discount Pill */}
+                {/* Floating Glass Discount Seal */}
                 {discountLabel && (
-                  <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1 bg-[#B12B2B] text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-gradient-to-r from-[#B12B2B] to-[#8F2020] text-white text-xs font-bold tracking-wide px-3.5 py-1.5 rounded-full shadow-lg border border-white/15">
                     <Flame className="w-3.5 h-3.5 fill-current" />
                     <span>{discountLabel}</span>
                   </div>
                 )}
               </div>
 
-              {/* Bottom Card Highlight Strip */}
-              <div className="pt-3 mt-2.5 flex items-center justify-between text-xs border-t border-white/10">
+              {/* Bottom Value Strip */}
+              <div className="mt-3 px-2 pt-2.5 border-t border-[#D4AF37]/20 flex items-center justify-between">
                 {calculatedDiscount > 0 ? (
                   <>
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-[#FBBF24]/10 border border-[#FBBF24]/30 flex items-center justify-center text-[#FBBF24]">
-                        <Percent className="w-3.5 h-3.5" />
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-[#E8DDD0]/60 uppercase tracking-wider font-semibold">
-                          Offer Discount
-                        </span>
-                        <span className="font-mono font-bold text-[#FBBF24] text-sm">
-                          {calculatedDiscount}% OFF
-                        </span>
-                      </div>
+                    <div>
+                      <span className="block text-[10px] tracking-widest text-[#E8DDD0]/60 uppercase font-semibold">
+                        Offer Discount
+                      </span>
+                      <span className="text-sm font-bold text-[#FBBF24]">
+                        {calculatedDiscount}% OFF
+                      </span>
                     </div>
 
                     {campaign.originalPrice && campaign.promotionalPrice && campaign.originalPrice > campaign.promotionalPrice && (
                       <div className="text-right">
-                        <span className="block text-[10px] text-[#34D399]/80 uppercase tracking-wider font-semibold">
+                        <span className="block text-[10px] tracking-widest text-[#E8DDD0]/60 uppercase font-semibold">
                           Total Savings
                         </span>
-                        <span className="font-mono font-bold text-[#34D399] text-sm">
+                        <span className="text-sm font-bold text-emerald-400">
                           Save ₹{(campaign.originalPrice - campaign.promotionalPrice).toLocaleString('en-IN')}
                         </span>
                       </div>
@@ -200,9 +189,9 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
           </div>
 
           {/* ============================================================ */}
-          {/* RIGHT: HIGH-CONTRAST LUXURY OFFER STACK                      */}
+          {/* RIGHT: LUXURY OFFER STACK & SPLIT-FLAP CHRONOMETER TIMER     */}
           {/* ============================================================ */}
-          <div className="lg:col-span-6 order-2 text-left">
+          <div className="lg:col-span-7 order-2 text-left">
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#F59E0B] mb-1.5 block">
               {badgeText}
             </span>
@@ -215,37 +204,42 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               {subheadline}
             </p>
 
-            {/* Premium Countdown Timer Box */}
-            <div className="mt-4 bg-black/35 border border-[#D97706]/25 rounded-xl px-4 py-3 max-w-md">
-              <div className="text-[10px] font-semibold uppercase tracking-widest text-[#FBBF24] mb-2 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" />
-                <span>Special Promotional Pricing Ends In:</span>
+            {/* Split-Flap Gold-Accented Chronometer Countdown Timer */}
+            <div className="mt-5 inline-block w-full max-w-md rounded-2xl p-4 sm:p-5 bg-gradient-to-b from-white/[0.06] to-black/40 border border-[#D4AF37]/30 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FBBF24] mb-3 flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B12B2B] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F59E0B]" />
+                </span>
+                <span>Special Promotional Pricing Ends In</span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2.5">
+              <div className="flex items-center gap-1.5 sm:gap-2.5">
                 {[
                   { label: 'DAYS', val: timeLeft.days },
                   { label: 'HOURS', val: timeLeft.hours },
                   { label: 'MINS', val: timeLeft.minutes },
                   { label: 'SECS', val: timeLeft.seconds },
-                ].map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-[#160A08] border border-white/10 rounded-lg py-2 text-center shadow-inner"
-                  >
-                    <span className="text-xl sm:text-2xl font-bold text-white tabular-nums block leading-none">
-                      {String(item.val).padStart(2, '0')}
-                    </span>
-                    <span className="text-[9px] uppercase tracking-wider text-[#E8DDD0]/60 mt-1 block">
-                      {item.label}
-                    </span>
-                  </div>
+                ].map((item, idx, arr) => (
+                  <React.Fragment key={item.label}>
+                    <div className="flex-1 relative rounded-xl bg-gradient-to-b from-[#26110D] to-[#120705] border border-[#D4AF37]/30 py-2.5 sm:py-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_rgba(0,0,0,0.5)] after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:h-[1px] after:bg-black/60">
+                      <span className="relative z-10 text-2xl sm:text-3xl font-bold text-[#FAF6F0] tabular-nums tracking-tight block leading-none">
+                        {String(item.val).padStart(2, '0')}
+                      </span>
+                      <span className="relative z-10 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.15em] text-[#D4AF37]/80 mt-1 block">
+                        {item.label}
+                      </span>
+                    </div>
+                    {idx < arr.length - 1 && (
+                      <span className="text-[#D4AF37]/60 font-bold text-lg select-none">:</span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             </div>
 
             {/* Pricing & Action Buttons */}
-            <div className="mt-4">
+            <div className="mt-5">
               {(campaign.originalPrice || campaign.promotionalPrice) && (
                 <div className="flex items-baseline gap-3">
                   {campaign.promotionalPrice !== undefined && (
