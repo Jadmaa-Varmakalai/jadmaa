@@ -388,11 +388,8 @@ export const Home: React.FC = () => {
             
             {/* Right Column (on desktop): About Content */}
             <div className="lg:col-span-8 order-1 lg:order-2 space-y-5">
-              <span className="text-[12px] md:text-[13px] font-bold text-[#B12B2B] uppercase tracking-[1.4px] font-body block">
-                <EditableText settingKey="home.about.eyebrow" defaultText="About JADMAA Varmakalai" />
-              </span>
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
-                <EditableText settingKey="home.about.title" defaultText="Ancient Power. Modern Training." />
+                <EditableText settingKey="home.about.title" defaultText="About JADMAA Varmakalai" />
               </h2>
               <div className="space-y-4 font-body text-[16px] md:text-[16.5px] text-[#554A42] leading-[1.7] max-w-3xl">
                 <p>
@@ -449,9 +446,6 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
             <div className="lg:col-span-6 space-y-4">
-              <span className="text-[12px] md:text-[13px] font-bold text-[#B12B2B] uppercase tracking-[1.2px] font-body block">
-                <EditableText settingKey="home.why.eyebrow" defaultText="EXCELLENCE & INTEGRITY" />
-              </span>
               <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.2]">
                 <EditableText settingKey="home.why.title" defaultText="Why Choose JADMAA?" />
               </h2>
@@ -522,9 +516,6 @@ export const Home: React.FC = () => {
 
             {/* Left Column (on desktop): Section Heading, Subtitle & Content */}
             <div className="lg:col-span-7 order-1 lg:order-1 space-y-4" data-aos="fade-up" data-aos-delay="100">
-              <span className="text-[12px] md:text-[13px] font-bold text-[#B12B2B] uppercase tracking-[1.2px] font-body block">
-                <EditableText settingKey="home.training.eyebrow" defaultText="ACADEMY SYLLABUS" />
-              </span>
               <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[36px] text-[#2B2521] leading-[1.15]">
                 <EditableText settingKey="home.training.title_v2" defaultText="Martial Arts Training at JADMAA Varmakalai" />
               </h2>
@@ -654,10 +645,7 @@ export const Home: React.FC = () => {
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4" data-aos="fade-up">
             <div>
-              <span className="text-[12px] md:text-[13px] font-bold text-[#B12B2B] uppercase tracking-[1.2px] font-body block">
-                <EditableText settingKey="home.courses.eyebrow" defaultText="STRUCTURED CURRICULUM" />
-              </span>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] mt-1 leading-[1.2]">
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.2]">
                 <EditableText settingKey="home.courses.title" defaultText="Featured Courses" />
               </h2>
               <p className="text-[16px] text-[#5C5148] mt-1 font-body">
@@ -788,11 +776,6 @@ export const Home: React.FC = () => {
       {/* 6. VARMA WELLNESS & TRADITIONAL THERAPY SECTION */}
       <section className="py-8 sm:py-12 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left overflow-hidden">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6">
-          
-          <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]" data-aos="fade-up">
-            <EditableText settingKey="home.wellness.title" defaultText="Varma Treatment & Traditional Wellness" />
-          </h2>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
             {/* Left Column (on desktop): Therapy Session Image */}
@@ -822,6 +805,9 @@ export const Home: React.FC = () => {
 
             {/* Right Column (on desktop): Wellness Content */}
             <div className="lg:col-span-8 order-2 lg:order-2 space-y-5 flex flex-col" data-aos="fade-up" data-aos-delay="100">
+              <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]">
+                <EditableText settingKey="home.wellness.title" defaultText="Varma Treatment & Traditional Wellness" />
+              </h2>
               <p className="font-body text-[16px] text-[#5C5148] leading-[1.6]">
                 <EditableText 
                   settingKey="home.wellness.description" 
