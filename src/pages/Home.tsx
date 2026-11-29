@@ -796,7 +796,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
             {/* Left Column (on desktop): Therapy Session Image */}
-            <div className="lg:col-span-4 order-2 lg:order-1 flex justify-center items-center relative" data-aos="fade-up">
+            <div className="lg:col-span-4 order-1 lg:order-1 flex justify-center items-center relative" data-aos="fade-up">
               <div className="relative group text-center max-w-[360px] sm:max-w-[420px] lg:max-w-full">
                 <picture>
                   <source
@@ -821,7 +821,7 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Right Column (on desktop): Wellness Content */}
-            <div className="lg:col-span-8 order-1 lg:order-2 space-y-5 flex flex-col" data-aos="fade-up" data-aos-delay="100">
+            <div className="lg:col-span-8 order-2 lg:order-2 space-y-5 flex flex-col" data-aos="fade-up" data-aos-delay="100">
               <p className="font-body text-[16px] text-[#5C5148] leading-[1.6]">
                 <EditableText 
                   settingKey="home.wellness.description" 
