@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { UploadCloud, X, RefreshCw, Loader2, AlertCircle, AlertTriangle, CheckCircle2, Copy } from 'lucide-react';
+import { UploadCloud, X, RefreshCw, Loader2, AlertCircle, AlertTriangle, CheckCircle2, Copy, Crop } from 'lucide-react';
 import { uploadApi } from '../../../lib/api/uploadApi';
+import { ImageCropModal } from '../../../components/common/ImageCropModal';
 
 interface CampaignImageUploaderProps {
   label: string;
@@ -78,6 +79,7 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
   previewHeightClass
 }) => {
   const [isDragging, setIsDragging] = useState(false);
+  const [isCropOpen, setIsCropOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -269,7 +271,16 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
 
           {/* Hover Action Controls Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3 text-white z-20">
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsCropOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold backdrop-blur-xs transition cursor-pointer"
+                title="Crop & adjust image"
+              >
+                <Crop className="w-3 h-3" />
+                <span>Crop / Adjust</span>
+              </button>
               <button
                 type="button"
                 onClick={() => onChange('')}
@@ -377,6 +388,19 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+      )}
+
+      {isCropOpen && value && (
+        <ImageCropModal
+          isOpen={isCropOpen}
+          onClose={() => setIsCropOpen(false)}
+          imageUrl={value}
+          aspectRatioPreset={expectedAspect === '1:1' ? '1:1' : expectedAspect === '16:9' ? '16:9' : '1:1'}
+          onSave={async (croppedUrl) => {
+            onChange(croppedUrl);
+            setIsCropOpen(false);
+          }}
+        />
       )}
     </div>
   );
