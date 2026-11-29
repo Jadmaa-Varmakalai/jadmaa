@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { offerApi } from '../../lib/api/offerApi';
@@ -452,21 +453,32 @@ export const OfferLandingPage: React.FC = () => {
         )}
 
         {/* REGISTRATION / ENQUIRY MODAL (For Treatments, Offline Classes, Camps, Events) */}
-        {isEnquiryModalOpen && (
-          <div className="campaign-modal-overlay">
-            <div className="campaign-modal-content">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsEnquiryModalOpen(false);
-                  setEnquirySuccessData(null);
-                  setEnquiryError(null);
-                }}
-                className="campaign-modal-close"
-                aria-label="Close dialog"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        {isEnquiryModalOpen && typeof document !== 'undefined' && createPortal(
+          <div className="fixed inset-0 z-[9999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto" onClick={() => { setIsEnquiryModalOpen(false); setEnquirySuccessData(null); setEnquiryError(null); }}>
+            <div className="relative w-full max-w-md bg-[#FAF6F0] border border-[#E8DDD0] rounded-2xl shadow-2xl overflow-hidden my-auto max-h-[88vh] flex flex-col text-left" onClick={(e) => e.stopPropagation()}>
+              <div className="px-6 pt-5 pb-3 border-b border-[#E8DDD0]/70 flex items-center justify-between bg-[#FAF6F0] shrink-0">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#B12B2B] block">
+                    {campaignData.category}
+                  </span>
+                  <h3 className="font-heading font-bold text-lg text-[#2B2521] leading-tight">
+                    {enquirySuccessData ? 'Registration Confirmed!' : campaignData.primaryCtaText}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEnquiryModalOpen(false);
+                    setEnquirySuccessData(null);
+                    setEnquiryError(null);
+                  }}
+                  className="p-2 rounded-full hover:bg-black/5 text-[#5C5148] hover:text-[#2B2521] transition cursor-pointer"
+                  aria-label="Close dialog"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="px-6 py-4 overflow-y-auto flex-1">
 
               {enquirySuccessData ? (
                 <div className="campaign-modal-success">
@@ -605,8 +617,10 @@ export const OfferLandingPage: React.FC = () => {
                   </form>
                 </>
               )}
+              </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
         {/* Dynamic Dark Luxury Campaign Claim Modal */}
         <CampaignClaimModal
