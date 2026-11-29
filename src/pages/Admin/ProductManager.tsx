@@ -1026,10 +1026,24 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
                       {downloadUrl && (
                         <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between text-xs text-emerald-800">
-                          <span className="font-semibold truncate">✓ File uploaded: {fileName || downloadUrl}</span>
+                          <span className="font-semibold truncate">✓ File ready: {fileName || downloadUrl}</span>
                           <span className="text-[10px] text-emerald-600 font-mono ml-2 shrink-0">{fileSize || ''}</span>
                         </div>
                       )}
+
+                      {/* Fallback Google Drive / External Link */}
+                      <div className="mt-3">
+                        <label className="block font-bold text-gray-700 mb-1 text-[11px]">
+                          Or Paste Google Drive / Direct Download Link (Fallback if upload fails)
+                        </label>
+                        <input
+                          type="url"
+                          value={downloadUrl}
+                          onChange={(e) => setDownloadUrl(e.target.value)}
+                          placeholder="https://drive.google.com/file/d/... or direct download URL"
+                          className="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-jadmaa-red"
+                        />
+                      </div>
                     </div>
 
                     {/* File Metadata: Display Name & Size */}

@@ -266,7 +266,7 @@ export const Navbar: React.FC = () => {
               <span className="text-[18px] min-[360px]:text-[19px] min-[400px]:text-[20px] text-[#2B2521] tracking-tight leading-none uppercase">
                 JADMAA
               </span>
-              <span className="text-[14.5px] min-[360px]:text-[15.5px] min-[400px]:text-[16.5px] text-[#B12B2B] tracking-tight leading-none mt-1 uppercase">
+              <span className="text-[18px] min-[360px]:text-[19px] min-[400px]:text-[20px] text-[#B12B2B] tracking-tight leading-none mt-1 uppercase">
                 VARMAKALAI
               </span>
             </span>
