@@ -272,7 +272,7 @@ export const CourseOffersManager: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="border-b border-gray-200 flex items-center gap-6 text-sm">
+      <div className="border-b border-gray-200 flex items-center gap-4 sm:gap-6 text-xs sm:text-sm overflow-x-auto scrollbar-none px-1">
         <button
           onClick={() => setActiveTab('offers')}
           className={`pb-3 font-semibold transition border-b-2 flex items-center gap-2 ${
@@ -304,7 +304,7 @@ export const CourseOffersManager: React.FC = () => {
           
           {/* Filters Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-gray-100 shadow-sm">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none px-1">
               {CATEGORY_FILTERS.map(f => (
                 <button
                   key={f.id}
@@ -364,10 +364,10 @@ export const CourseOffersManager: React.FC = () => {
                 return (
                   <div
                     key={offer.id}
-                    className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5"
+                    className="w-full max-w-full overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-5"
                   >
                     {/* Left: Thumbnail & Offer Info */}
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0 w-full">
                       <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 relative">
                         {offer.bannerImageUrl ? (
                           <img
@@ -420,8 +420,8 @@ export const CourseOffersManager: React.FC = () => {
                         )}
 
                         {/* Public Link Pill */}
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <span className="font-mono text-[11px] text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md truncate max-w-xs">
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5 min-w-0">
+                          <span className="font-mono text-[11px] text-gray-600 bg-gray-100 px-2.5 py-1 rounded-md truncate max-w-full sm:max-w-xs">
                             /offers/{offer.slug}
                           </span>
                           <button
@@ -517,9 +517,9 @@ export const CourseOffersManager: React.FC = () => {
                     </div>
 
                     {/* Right: Actions */}
-                    <div className="flex items-center gap-3 shrink-0 w-full lg:w-auto justify-end pt-2 lg:pt-0 border-t lg:border-t-0 border-gray-100">
+                    <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0 w-full lg:w-auto pt-3 lg:pt-0 border-t lg:border-t-0 border-gray-100">
                       {/* Active Toggle Switch */}
-                      <div className="flex items-center gap-2 pr-2 border-r border-gray-200">
+                      <div className="flex items-center gap-2 shrink-0 pr-2 border-r border-gray-200">
                         <label className="relative inline-flex items-center cursor-pointer">
                           <input
                             type="checkbox"
@@ -534,6 +534,7 @@ export const CourseOffersManager: React.FC = () => {
                         </span>
                       </div>
 
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <a
                         href={`/offers/${offer.slug}?preview=true`}
                         target="_blank"
@@ -571,6 +572,7 @@ export const CourseOffersManager: React.FC = () => {
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
+                      </div>
                     </div>
                   </div>
                 );

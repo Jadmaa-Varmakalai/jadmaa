@@ -94,20 +94,23 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-[46px] sm:h-[62px] md:h-[76px] w-auto max-w-[85%] object-contain transition-transform duration-300 hover:scale-105"
+            className="h-[54px] sm:h-[72px] md:h-[88px] w-auto max-w-[90%] object-contain transition-transform duration-300 hover:scale-105"
             loading="eager"
           />
-          <div className="mt-1 sm:mt-2 text-center leading-none">
+          <div className="mt-1.5 sm:mt-2 text-center leading-none">
             <div>
-              <span className="text-[#2B2521] text-[8.5px] sm:text-[11px] md:text-[13px] font-extrabold tracking-[0.14em] uppercase">
+              <span className="text-[#2B2521] text-[10px] sm:text-[13px] md:text-[15px] font-extrabold tracking-[0.14em] uppercase">
                 JADMAA{' '}
               </span>
-              <span className="text-[#B12B2B] text-[8.5px] sm:text-[11px] md:text-[13px] font-bold tracking-[0.14em] uppercase">
+              <span className="text-[#B12B2B] text-[10px] sm:text-[13px] md:text-[15px] font-bold tracking-[0.14em] uppercase">
                 VARMAKALAI
               </span>
             </div>
-            <p className="mt-0.5 sm:mt-1 text-[#5C5148] text-[6.5px] sm:text-[8.5px] md:text-[10px] font-semibold tracking-[0.06em] uppercase">
+            <p className="mt-0.5 sm:mt-1 text-[#5C5148] text-[7.5px] sm:text-[9.5px] md:text-[11px] font-semibold tracking-[0.06em] uppercase">
               Ancient Power. Modern Training.
+            </p>
+            <p className="mt-1 sm:mt-1.5 text-[#B12B2B] text-[7.5px] sm:text-[10px] md:text-[11.5px] font-extrabold tracking-[0.04em] whitespace-nowrap">
+              Varma Aasan BOJAGARAJAN
             </p>
           </div>
         </div>

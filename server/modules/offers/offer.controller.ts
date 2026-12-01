@@ -94,7 +94,7 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
       where: {
         isEnabled: true,
         showPopup: true,
-        status: { in: ['PUBLISHED', 'SCHEDULED'] }
+        status: { not: 'ARCHIVED' }
       },
       include: {
         course: {
@@ -115,11 +115,9 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
 
     const now = new Date();
 
-    // Filter by strict publication and validity rules
+    // Filter out expired offers while allowing any enabled + showPopup campaign
     const validOffer: any = candidates.find(offer => {
-      const computed = computeOfferStatus(offer);
-      if (computed !== 'PUBLISHED') return false;
-      if (offer.course && offer.course.status !== 'PUBLISHED') return false;
+      if (offer.endDate && new Date(offer.endDate) <= now) return false;
       return true;
     });
 

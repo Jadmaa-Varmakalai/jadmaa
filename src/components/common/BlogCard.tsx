@@ -99,20 +99,23 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-[34px] sm:h-[40px] lg:h-[44px] w-auto max-w-[85%] object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-[40px] sm:h-[46px] lg:h-[52px] w-auto max-w-[90%] object-contain transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
-            <div className="mt-0.5 text-center leading-none">
+            <div className="mt-1 text-center leading-none">
               <div>
-                <span className="text-[#2B2521] text-[7.5px] sm:text-[8.5px] font-extrabold tracking-[0.14em] uppercase">
+                <span className="text-[#2B2521] text-[8.5px] sm:text-[9.5px] font-extrabold tracking-[0.14em] uppercase">
                   JADMAA{' '}
                 </span>
-                <span className="text-[#B12B2B] text-[7.5px] sm:text-[8.5px] font-bold tracking-[0.14em] uppercase">
+                <span className="text-[#B12B2B] text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.14em] uppercase">
                   VARMAKALAI
                 </span>
               </div>
-              <p className="mt-0.5 text-[#5C5148] text-[6px] sm:text-[7px] font-semibold tracking-[0.05em] uppercase">
+              <p className="mt-0.5 text-[#5C5148] text-[6.5px] sm:text-[7.5px] font-semibold tracking-[0.05em] uppercase">
                 Ancient Power. Modern Training.
+              </p>
+              <p className="mt-0.5 text-[#B12B2B] text-[6.5px] sm:text-[7.5px] font-extrabold tracking-[0.03em] whitespace-nowrap">
+                Varma Aasan BOJAGARAJAN
               </p>
             </div>
           </div>
