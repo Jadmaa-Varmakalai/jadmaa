@@ -99,7 +99,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-[40px] sm:h-[46px] lg:h-[52px] w-auto max-w-[90%] object-contain transition-transform duration-300 group-hover:scale-105"
+              className="w-16 h-16 sm:w-20 sm:h-20 object-contain mx-auto mb-1.5 transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
             <div className="mt-1 text-center leading-none">

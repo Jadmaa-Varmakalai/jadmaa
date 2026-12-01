@@ -94,7 +94,7 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-[54px] sm:h-[72px] md:h-[88px] w-auto max-w-[90%] object-contain transition-transform duration-300 hover:scale-105"
+            className="w-24 h-24 md:w-28 md:h-28 object-contain mx-auto mb-2 transition-transform duration-300 hover:scale-105"
             loading="eager"
           />
           <div className="mt-1.5 sm:mt-2 text-center leading-none">
