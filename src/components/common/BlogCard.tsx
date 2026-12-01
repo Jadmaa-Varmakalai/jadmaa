@@ -87,9 +87,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
         {/* RIGHT (50%) — 3-Zone Brand Header + Logo + Bottom Attribution */}
         <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-2.5 py-3 text-center overflow-hidden border-l border-[#E8DDD0]">
-          {/* 1. Top Zone: Fixed-height uniform title slot (no truncation) */}
-          <div className="h-[52px] sm:h-[58px] lg:h-[54px] xl:h-[60px] w-full flex items-center justify-center shrink-0 overflow-hidden">
-            <p className="text-[#2B2521] text-[9.5px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-bold leading-[1.3] text-center break-words">
+          {/* 1. Top Zone: Uniform top-aligned title slot (fits within 3 lines, no clipping) */}
+          <div className="w-full pt-3 lg:pt-2.5 xl:pt-3 px-2 flex flex-col justify-start items-center text-center shrink-0 h-[50px] sm:h-[58px] lg:h-[46px] xl:h-[52px]">
+            <p className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[8.5px] xl:text-[9.5px] font-bold leading-[1.28] text-center break-words">
               {displayTopic}
             </p>
           </div>
@@ -117,11 +117,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             </div>
           </div>
 
-          {/* 3. Bottom Zone: Single-Line Attribution With Clean Breathing Room */}
-          <div className="mt-2 pt-1.5 border-t border-[#E8DDD0]/60 w-4/5 text-center shrink-0">
-            <p className="text-[#B12B2B] text-[9.5px] sm:text-[11px] lg:text-[7.5px] xl:text-[8.5px] font-bold whitespace-nowrap tracking-wide leading-none">
+          {/* 3. Bottom Zone: Dead-Centered Single-Line Attribution */}
+          <div className="w-full pt-1.5 mt-1 border-t border-[#E8DDD0]/60 flex items-center justify-center text-center shrink-0">
+            <span className="text-[9.5px] sm:text-[11px] lg:text-[7px] xl:text-[8px] font-bold text-[#B12B2B] whitespace-nowrap tracking-normal text-center leading-none">
               Varma Aasan BOJAGARAJAN
-            </p>
+            </span>
           </div>
         </div>
       </Link>

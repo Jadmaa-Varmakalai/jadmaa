@@ -82,9 +82,9 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
 
       {/* RIGHT — 3-Zone Blog Title + Logo + Brand Text + Bottom Attribution */}
       <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-3 py-3 sm:px-5 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
-        {/* 1. Top Zone: Fixed-height uniform title slot (no truncation) */}
-        <div className="h-[64px] sm:h-[76px] md:h-[84px] w-full flex items-center justify-center shrink-0 overflow-hidden">
-          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.3] text-center break-words`}>
+        {/* 1. Top Zone: Uniform top-aligned title slot */}
+        <div className="w-full pt-2 sm:pt-3 px-2 flex flex-col justify-start items-center text-center shrink-0 h-[64px] sm:h-[76px] md:h-[84px]">
+          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.28] text-center break-words`}>
             {displayTitle}
           </p>
         </div>
@@ -112,11 +112,11 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           </div>
         </div>
 
-        {/* 3. Bottom Zone: Single-Line Attribution With Clean Breathing Room */}
-        <div className="mt-2 pt-1.5 border-t border-[#E8DDD0]/60 w-4/5 text-center shrink-0">
-          <p className="text-[#B12B2B] text-[8px] sm:text-[9.5px] md:text-[11px] font-bold tracking-wide whitespace-nowrap leading-none">
+        {/* 3. Bottom Zone: Dead-Centered Single-Line Attribution */}
+        <div className="w-full pt-1.5 mt-2 border-t border-[#E8DDD0]/60 flex items-center justify-center text-center shrink-0">
+          <span className="text-[#B12B2B] text-[8px] sm:text-[9.5px] md:text-[11px] font-bold tracking-normal whitespace-nowrap text-center leading-none">
             Varma Aasan BOJAGARAJAN
-          </p>
+          </span>
         </div>
       </div>
     </div>
