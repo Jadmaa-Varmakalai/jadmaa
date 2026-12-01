@@ -99,19 +99,19 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-11 sm:h-12 lg:h-11 xl:h-12 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="h-16 sm:h-20 lg:h-11 xl:h-12 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
-            <div className="mt-1 text-center leading-none">
+            <div className="mt-1.5 lg:mt-1 text-center leading-none">
               <div className="leading-none">
-                <span className="text-[#2B2521] text-[7.5px] xl:text-[8.5px] font-extrabold tracking-[0.12em] uppercase leading-none">
+                <span className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[7.5px] xl:text-[8.5px] font-extrabold tracking-[0.12em] uppercase leading-none">
                   JADMAA{' '}
                 </span>
-                <span className="text-[#B12B2B] text-[7.5px] xl:text-[8.5px] font-bold tracking-[0.12em] uppercase leading-none">
+                <span className="text-[#B12B2B] text-[10px] sm:text-xs lg:text-[7.5px] xl:text-[8.5px] font-bold tracking-[0.12em] uppercase leading-none">
                   VARMAKALAI
                 </span>
               </div>
-              <p className="mt-0.5 text-[#6B5E54] text-[5.5px] xl:text-[6.5px] font-semibold tracking-[0.08em] uppercase leading-none">
+              <p className="mt-0.5 text-[#6B5E54] text-[7px] sm:text-[8px] lg:text-[5.5px] xl:text-[6.5px] font-semibold tracking-[0.08em] uppercase leading-none">
                 Ancient Power. Modern Training.
               </p>
             </div>
@@ -119,7 +119,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
           {/* 3. Bottom Zone: Single-Line Attribution With Clean Breathing Room */}
           <div className="mt-2 pt-1.5 border-t border-[#E8DDD0]/60 w-4/5 text-center shrink-0">
-            <p className="text-[#B12B2B] text-[7.5px] xl:text-[8.5px] font-bold whitespace-nowrap tracking-wide leading-none">
+            <p className="text-[#B12B2B] text-[9.5px] sm:text-[11px] lg:text-[7.5px] xl:text-[8.5px] font-bold whitespace-nowrap tracking-wide leading-none">
               Varma Aasan BOJAGARAJAN
             </p>
           </div>
