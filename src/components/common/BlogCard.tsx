@@ -86,9 +86,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({
         </div>
 
         {/* RIGHT (50%) — 3-Zone Brand Header + Logo + Bottom Attribution */}
-        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-2.5 py-3 text-center overflow-hidden border-l border-[#E8DDD0]">
-          {/* 1. Top Zone: Uniform top-aligned title slot (fits within 3 lines, no clipping) */}
-          <div className="w-full pt-3 lg:pt-2.5 xl:pt-3 px-2 flex flex-col justify-start items-center text-center shrink-0 h-[50px] sm:h-[58px] lg:h-[46px] xl:h-[52px]">
+        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-1.5 sm:px-2 py-3 text-center overflow-hidden border-l border-[#E8DDD0]">
+          {/* 1. Top Zone: Uniform top-aligned title slot (wide ~90% width, fits within 3 lines) */}
+          <div className="w-full pt-3 lg:pt-2.5 xl:pt-3 px-1.5 sm:px-2 flex flex-col justify-start items-center text-center shrink-0 h-[50px] sm:h-[58px] lg:h-[46px] xl:h-[52px]">
             <p className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[8.5px] xl:text-[9.5px] font-bold leading-[1.28] text-center break-words">
               {displayTopic}
             </p>

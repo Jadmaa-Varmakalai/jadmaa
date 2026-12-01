@@ -429,9 +429,9 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       }
     }
 
-    // 3. Prepare Right Panel Typography (Guaranteed <= 3 lines, well above logo)
+    // 3. Prepare Right Panel Typography (Wide ~90% wrap, <= 3 lines, well above logo)
     const rawTitle = (blog.title || '').trim();
-    const lines = wrapBlogTitle(rawTitle, 24, 3);
+    const lines = wrapBlogTitle(rawTitle, 28, 3);
     const fontSize = lines.length <= 2 ? 32 : 28;
     const lineHeight = Math.round(fontSize * 1.35);
     const totalTextHeight = lines.length * lineHeight;
