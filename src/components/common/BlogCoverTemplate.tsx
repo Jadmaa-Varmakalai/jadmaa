@@ -82,9 +82,9 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
 
       {/* RIGHT — 3-Zone Blog Title + Logo + Brand Text + Bottom Attribution */}
       <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-3 py-3 sm:px-5 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
-        {/* 1. Top Zone: Full Blog title (no truncation) */}
-        <div className="w-full flex items-start justify-center shrink-0">
-          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.35] text-center break-words`}>
+        {/* 1. Top Zone: Fixed-height uniform title slot (no truncation) */}
+        <div className="h-[64px] sm:h-[76px] md:h-[84px] w-full flex items-center justify-center shrink-0 overflow-hidden">
+          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.3] text-center break-words`}>
             {displayTitle}
           </p>
         </div>
