@@ -407,9 +407,9 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         .toBuffer();
     }
 
-    // 2. Load JADMAA logo
+    // 2. Load JADMAA logo (trimmed to remove excess transparent padding)
     let logoBuf: Buffer | null = null;
-    const logoSize = 130;
+    const logoSize = 150;
     const logoCandidates = [
       path.join(process.cwd(), 'public', 'logo.png'),
       path.join(process.cwd(), 'public', 'images', 'logo-1.png'),
@@ -421,6 +421,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       if (lp && fs.existsSync(lp)) {
         try {
           logoBuf = await sharp(lp)
+            .trim()
             .resize(logoSize, logoSize, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
             .toBuffer();
           break;
@@ -428,13 +429,13 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       }
     }
 
-    // 3. Prepare Right Panel Typography
+    // 3. Prepare Right Panel Typography (Guaranteed <= 3 lines, well above logo)
     const rawTitle = (blog.title || '').trim();
-    const lines = wrapBlogTitle(rawTitle, 22, 4);
-    const fontSize = lines.length <= 2 ? 38 : 32;
-    const lineHeight = Math.round(fontSize * 1.45);
+    const lines = wrapBlogTitle(rawTitle, 24, 3);
+    const fontSize = lines.length <= 2 ? 32 : 28;
+    const lineHeight = Math.round(fontSize * 1.35);
     const totalTextHeight = lines.length * lineHeight;
-    const startY = Math.round(210 - totalTextHeight / 2 + fontSize * 0.85);
+    const startY = Math.round(145 - totalTextHeight / 2 + fontSize * 0.85);
 
     const tspanLines = lines.map((line, idx) => {
       const escaped = line.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '\'': '&apos;', '"': '&quot;' }[c] || c));
@@ -485,6 +486,14 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
               fill: #5C5148;
               text-anchor: middle;
             }
+            .attribution {
+              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', sans-serif;
+              font-size: 16px;
+              font-weight: 800;
+              letter-spacing: 0.8px;
+              fill: #B12B2B;
+              text-anchor: middle;
+            }
           </style>
         </defs>
         <rect width="${rightWidth}" height="${height}" fill="#FFFFFF" />
@@ -495,11 +504,13 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           ${tspanLines}
         </text>
 
-        <!-- Bottom Half: Branding below logo (logo is at y=480, height=130 -> bottom 610) -->
-        <text x="300" y="650" text-anchor="middle">
+        <!-- Middle/Bottom: Branding below logo (logo at top=290, height=150 -> bottom 440) -->
+        <text x="300" y="485" text-anchor="middle">
           <tspan class="brand-jadmaa">JADMAA </tspan><tspan dx="8" class="brand-varmakalai">VARMAKALAI</tspan>
         </text>
-        <text x="300" y="685" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
+        <text x="300" y="518" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
+        <line x1="120" y1="565" x2="480" y2="565" stroke="#E8DDD0" stroke-width="1.2" />
+        <text x="300" y="610" class="attribution">Varma Aasan BOJAGARAJAN</text>
       </svg>
     `);
 
@@ -511,7 +522,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
     if (logoBuf) {
       composites.push({
         input: logoBuf,
-        top: 480,
+        top: 290,
         left: leftWidth + Math.round((rightWidth - logoSize) / 2)
       });
     }
