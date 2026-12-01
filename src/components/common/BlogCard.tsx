@@ -86,40 +86,40 @@ export const BlogCard: React.FC<BlogCardProps> = ({
         </div>
 
         {/* RIGHT (50%) — 3-Zone Brand Header + Logo + Bottom Attribution */}
-        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-2 py-2 sm:px-3 sm:py-2.5 text-center overflow-hidden border-l border-[#E8DDD0]">
-          {/* 1. Top Zone: Blog title */}
+        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-2.5 py-3 text-center overflow-hidden border-l border-[#E8DDD0]">
+          {/* 1. Top Zone: Full Blog title (no truncation) */}
           <div className="w-full flex items-start justify-center shrink-0">
-            <p className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[13px] font-bold leading-snug line-clamp-3 text-center break-words">
+            <p className="text-[#2B2521] text-[9.5px] sm:text-[10.5px] lg:text-[10px] xl:text-[11px] font-bold leading-[1.35] text-center break-words">
               {displayTopic}
             </p>
           </div>
 
-          {/* 2. Middle Zone: Larger JADMAA logo + Brand Name + Tagline */}
+          {/* 2. Middle Zone: JADMAA logo + Brand Name + Tagline */}
           <div className="flex flex-col items-center justify-center my-auto shrink-0">
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[70px] lg:h-[70px] object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="h-11 sm:h-12 lg:h-11 xl:h-12 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
-            <div className="mt-1 space-y-0.5 text-center leading-none">
+            <div className="mt-1 text-center leading-none">
               <div className="leading-none">
-                <span className="text-[#2B2521] text-[8.5px] sm:text-[9.5px] font-extrabold tracking-wide uppercase leading-none">
+                <span className="text-[#2B2521] text-[7.5px] xl:text-[8.5px] font-extrabold tracking-[0.12em] uppercase leading-none">
                   JADMAA{' '}
                 </span>
-                <span className="text-[#B12B2B] text-[8.5px] sm:text-[9.5px] font-bold tracking-wide uppercase leading-none">
+                <span className="text-[#B12B2B] text-[7.5px] xl:text-[8.5px] font-bold tracking-[0.12em] uppercase leading-none">
                   VARMAKALAI
                 </span>
               </div>
-              <p className="text-[#5C5148] text-[6px] sm:text-[7px] font-semibold tracking-wider uppercase leading-none">
+              <p className="mt-0.5 text-[#6B5E54] text-[5.5px] xl:text-[6.5px] font-semibold tracking-[0.08em] uppercase leading-none">
                 Ancient Power. Modern Training.
               </p>
             </div>
           </div>
 
-          {/* 3. Bottom Zone: Single-Line Attribution (Guaranteed Visible) */}
-          <div className="w-full shrink-0 pt-0.5">
-            <p className="text-[#B12B2B] text-[7.5px] sm:text-[8.5px] lg:text-[9.5px] font-bold whitespace-nowrap tracking-tight leading-none">
+          {/* 3. Bottom Zone: Single-Line Attribution With Clean Breathing Room */}
+          <div className="mt-2 pt-1.5 border-t border-[#E8DDD0]/60 w-4/5 text-center shrink-0">
+            <p className="text-[#B12B2B] text-[7.5px] xl:text-[8.5px] font-bold whitespace-nowrap tracking-wide leading-none">
               Varma Aasan BOJAGARAJAN
             </p>
           </div>

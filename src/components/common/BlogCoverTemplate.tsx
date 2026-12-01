@@ -80,41 +80,41 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
         />
       </div>
 
-      {/* RIGHT — 3-Zone Blog Title + Larger Logo + Brand Text + Bottom Attribution */}
-      <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-2.5 py-2.5 sm:px-4 sm:py-3.5 md:px-5 md:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
-        {/* 1. Top Zone: Blog title */}
+      {/* RIGHT — 3-Zone Blog Title + Logo + Brand Text + Bottom Attribution */}
+      <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-3 py-3 sm:px-5 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
+        {/* 1. Top Zone: Full Blog title (no truncation) */}
         <div className="w-full flex items-start justify-center shrink-0">
-          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-snug line-clamp-3 text-center break-words`}>
+          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.35] text-center break-words`}>
             {displayTitle}
           </p>
         </div>
 
-        {/* 2. Middle Zone: Larger JADMAA logo + branding + tagline */}
+        {/* 2. Middle Zone: JADMAA logo + branding + tagline */}
         <div className="flex flex-col items-center justify-center my-auto shrink-0">
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
+            className="h-16 sm:h-20 md:h-24 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
             loading="eager"
           />
-          <div className="mt-1.5 space-y-0.5 text-center leading-none">
+          <div className="mt-1.5 text-center leading-none">
             <div className="leading-none">
-              <span className="text-[#2B2521] text-[10px] sm:text-[13px] md:text-[15px] font-extrabold tracking-wide uppercase leading-none">
+              <span className="text-[#2B2521] text-[9px] sm:text-[11px] md:text-[13px] font-extrabold tracking-[0.12em] uppercase leading-none">
                 JADMAA{' '}
               </span>
-              <span className="text-[#B12B2B] text-[10px] sm:text-[13px] md:text-[15px] font-bold tracking-wide uppercase leading-none">
+              <span className="text-[#B12B2B] text-[9px] sm:text-[11px] md:text-[13px] font-bold tracking-[0.12em] uppercase leading-none">
                 VARMAKALAI
               </span>
             </div>
-            <p className="text-[#5C5148] text-[7.5px] sm:text-[9.5px] md:text-[11px] font-semibold tracking-wider uppercase leading-none">
+            <p className="mt-0.5 text-[#6B5E54] text-[7px] sm:text-[8.5px] md:text-[10px] font-semibold tracking-[0.08em] uppercase leading-none">
               Ancient Power. Modern Training.
             </p>
           </div>
         </div>
 
-        {/* 3. Bottom Zone: Single-Line Attribution */}
-        <div className="w-full shrink-0 pt-1">
-          <p className="text-[#B12B2B] text-[8px] sm:text-[10px] md:text-[11.5px] font-extrabold tracking-tight whitespace-nowrap leading-none">
+        {/* 3. Bottom Zone: Single-Line Attribution With Clean Breathing Room */}
+        <div className="mt-2 pt-1.5 border-t border-[#E8DDD0]/60 w-4/5 text-center shrink-0">
+          <p className="text-[#B12B2B] text-[8px] sm:text-[9.5px] md:text-[11px] font-bold tracking-wide whitespace-nowrap leading-none">
             Varma Aasan BOJAGARAJAN
           </p>
         </div>
