@@ -296,13 +296,14 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
       setFormError('Product name is required');
       return;
     }
-    const numPrice = parseFloat(price);
-    if (isNaN(numPrice) || numPrice < 0) {
+    const isExternal = productType === 'DIGITAL_EXTERNAL';
+    const numPrice = isExternal ? 0 : parseFloat(price);
+    if (!isExternal && (isNaN(numPrice) || numPrice < 0)) {
       setFormError('Valid price is required');
       return;
     }
-    const numQty = parseInt(stockQuantity, 10);
-    if (isNaN(numQty) || numQty < 0) {
+    const numQty = isExternal ? 0 : parseInt(stockQuantity, 10);
+    if (!isExternal && (isNaN(numQty) || numQty < 0)) {
       setFormError('Valid quantity is required');
       return;
     }

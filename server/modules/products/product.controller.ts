@@ -342,12 +342,13 @@ export const createProduct = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: { message: 'Product name is required' } });
     }
 
-    const numPrice = parseFloat(price);
-    if (isNaN(numPrice) || numPrice < 0) {
+    const isExternalDigital = productType === 'DIGITAL_EXTERNAL';
+    const numPrice = isExternalDigital ? 0 : parseFloat(price);
+    if (!isExternalDigital && (isNaN(numPrice) || numPrice < 0)) {
       return res.status(400).json({ success: false, error: { message: 'Valid positive price is required' } });
     }
 
-    const initialStock = Math.max(0, parseInt(stockQuantity, 10) || 0);
+    const initialStock = isExternalDigital ? 0 : Math.max(0, parseInt(stockQuantity, 10) || 0);
     const threshold = Math.max(0, parseInt(lowStockThreshold, 10) || 5);
 
     // Auto-resolve or create category if needed
@@ -945,6 +946,7 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
 
     const response = await fetch(parsed.toString(), {
       signal: controller.signal,
+      redirect: 'follow',
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -980,7 +982,7 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
 
     let title = extractMeta('og:title');
     if (!title) {
-      const amzTitle = html.match(/id=["']productTitle["'][^>]*>([^<]+)</i);
+      const amzTitle = html.match(/id=["'](?:productTitle|ebooksProductTitle)["'][^>]*>([^<]+)</i);
       if (amzTitle?.[1]) title = decodeHtml(amzTitle[1]);
     }
     if (!title) {
@@ -990,7 +992,11 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
 
     let coverImage = extractMeta('og:image');
     if (!coverImage) {
-      const imgMatch = html.match(/id=["'](?:landingImage|imgBlkFront)["'][^>]+src=["']([^"']+)["']/i);
+      const hiresMatch = html.match(/data-old-hires=["']([^"']+)["']/i);
+      if (hiresMatch?.[1]) coverImage = hiresMatch[1].trim();
+    }
+    if (!coverImage) {
+      const imgMatch = html.match(/id=["'](?:landingImage|imgBlkFront|ebooksImgBlkFront)["'][^>]+src=["']([^"']+)["']/i);
       if (imgMatch?.[1]) coverImage = imgMatch[1].trim();
     }
 
@@ -1000,7 +1006,11 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
     return res.json({
       success: true,
       data: {
-        title: title.replace(/\s*:\s*Amazon\.in.*$/i, '').replace(/\s*\|\s*Amazon\.com.*$/i, '').trim(),
+        title: title
+          .replace(/\s*:\s*Amazon\.(?:in|com)[^:]*:\s*Kindle Store.*$/i, '')
+          .replace(/\s*:\s*Amazon\.in.*$/i, '')
+          .replace(/\s*\|\s*Amazon\.com.*$/i, '')
+          .trim(),
         description,
         coverImage,
         suggestedCta: isAmazon ? 'Buy this Book on Amazon' : 'Buy Book Externally',
