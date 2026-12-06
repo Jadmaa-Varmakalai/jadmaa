@@ -34,6 +34,10 @@ export const OrderManager: React.FC = () => {
   const [newPaymentStatus, setNewPaymentStatus] = useState<PaymentStatus>('PENDING');
   const [trackingNumber, setTrackingNumber] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
+  const [deliveryStatus, setDeliveryStatus] = useState('ORDER_CONFIRMED');
+  const [estimatedDeliveryDate, setEstimatedDeliveryDate] = useState('');
+  const [deliveryOtpInput, setDeliveryOtpInput] = useState('');
+  const [updatingDelivery, setUpdatingDelivery] = useState(false);
   const [modalMsg, setModalMsg] = useState('');
 
   useEffect(() => {
@@ -70,6 +74,10 @@ export const OrderManager: React.FC = () => {
         setNewPaymentStatus(res.data.paymentStatus);
         setTrackingNumber(res.data.trackingNumber || '');
         setAdminNotes(res.data.notes || '');
+        setDeliveryStatus((res.data as any).deliveryStatus || 'ORDER_CONFIRMED');
+        const edd = (res.data as any).estimatedDeliveryDate;
+        setEstimatedDeliveryDate(edd ? new Date(edd).toISOString().split('T')[0] : '');
+        setDeliveryOtpInput('');
       }
     } catch (err) {
       console.error('Failed to fetch order detail', err);
@@ -553,6 +561,94 @@ export const OrderManager: React.FC = () => {
                       className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none font-mono"
                     />
                   </div>
+                </div>
+
+                {/* Physical Delivery Schedule & 6-Digit OTP Verification */}
+                <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-amber-950 text-xs">
+                      Physical Delivery Schedule &amp; OTP Handover
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-900">
+                      {selectedOrder.paymentMethod === 'COD' ? 'Physical (COD)' : 'Physical / Online'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-bold text-gray-700 mb-1 text-[11px]">Delivery Stage</label>
+                      <select
+                        value={deliveryStatus}
+                        onChange={(e) => setDeliveryStatus(e.target.value)}
+                        className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold"
+                      >
+                        <option value="ORDER_CONFIRMED">Order Confirmed</option>
+                        <option value="PACKED">Packed</option>
+                        <option value="IN_TRANSIT">In Transit</option>
+                        <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                        <option value="DELIVERED">Delivered (Requires Customer OTP)</option>
+                        <option value="CANCELLED">Cancelled</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-gray-700 mb-1 text-[11px]">Estimated Delivery Date</label>
+                      <input
+                        type="date"
+                        value={estimatedDeliveryDate}
+                        onChange={(e) => setEstimatedDeliveryDate(e.target.value)}
+                        className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
+
+                  {deliveryStatus === 'DELIVERED' && (
+                    <div className="p-3 bg-white border border-red-200 rounded-xl space-y-1.5">
+                      <label className="block font-bold text-red-800 text-[11px]">
+                        Enter Customer's 6-Digit Delivery OTP to Confirm Handover
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={deliveryOtpInput}
+                        onChange={(e) => setDeliveryOtpInput(e.target.value.replace(/\D/g, ''))}
+                        placeholder="e.g. 482910"
+                        className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-mono font-bold tracking-widest focus:outline-none focus:border-jadmaa-red"
+                      />
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={updatingDelivery}
+                    onClick={async () => {
+                      if (!selectedOrder) return;
+                      try {
+                        setUpdatingDelivery(true);
+                        setModalMsg('');
+                        const res = await orderApi.adminUpdateOrderDelivery(selectedOrder.id, {
+                          deliveryStatus,
+                          estimatedDeliveryDate: estimatedDeliveryDate || undefined,
+                          otp: deliveryStatus === 'DELIVERED' ? deliveryOtpInput : undefined,
+                        });
+                        if (res.success && res.data) {
+                          setSelectedOrder(res.data);
+                          setModalMsg(res.message || 'Delivery schedule updated & customer notified.');
+                          await loadOrders();
+                        } else {
+                          throw new Error((res as any)?.error?.message || 'Failed to update delivery');
+                        }
+                      } catch (err: any) {
+                        setModalMsg(err?.message || 'Failed to update delivery');
+                      } finally {
+                        setUpdatingDelivery(false);
+                      }
+                    }}
+                    className="px-4 py-2 bg-amber-800 hover:bg-amber-900 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                  >
+                    {updatingDelivery ? 'Saving...' : 'Save Delivery Schedule'}
+                  </button>
+                </div>
 
                   <div>
                     <label className="block font-bold text-gray-700 mb-1">Admin / Order Notes</label>
@@ -564,7 +660,6 @@ export const OrderManager: React.FC = () => {
                       className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none"
                     />
                   </div>
-                </div>
 
                 <div className="flex justify-end gap-3 pt-2">
                   <button

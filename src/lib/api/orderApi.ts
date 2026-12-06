@@ -159,4 +159,19 @@ export const orderApi = {
       body: JSON.stringify(data),
     });
   },
+
+  adminUpdateOrderDelivery: async (
+    id: string,
+    data: {
+      deliveryStatus?: 'ORDER_CONFIRMED' | 'PACKED' | 'IN_TRANSIT' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'CANCELLED' | string;
+      estimatedDeliveryDate?: string;
+      trackingNotes?: string;
+      otp?: string;
+    }
+  ) => {
+    return fetchApi<{ success: boolean; message: string; data: Order }>(`/orders/admin/${id}/delivery`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  },
 };

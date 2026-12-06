@@ -60,8 +60,12 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
   };
 
   // Digital eBook / File Delivery State
+  const [productType, setProductType] = useState<'PHYSICAL' | 'DIGITAL_DIRECT' | 'DIGITAL_EXTERNAL'>('PHYSICAL');
   const [isDigital, setIsDigital] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState('');
+  const [externalUrl, setExternalUrl] = useState('');
+  const [ctaLabel, setCtaLabel] = useState('Buy this Book on Amazon');
+  const [fetchingMetadata, setFetchingMetadata] = useState(false);
   const [fileType, setFileType] = useState<'rar' | 'zip' | 'pdf' | string>('rar');
   const [fileSize, setFileSize] = useState('');
   const [fileName, setFileName] = useState('');
@@ -155,8 +159,11 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
     setImages([]);
     setIsActive(true);
     setFormError('');
+    setProductType('PHYSICAL');
     setIsDigital(false);
     setDownloadUrl('');
+    setExternalUrl('');
+    setCtaLabel('Buy this Book on Amazon');
     setFileType('rar');
     setFileSize('');
     setFileName('');
@@ -184,8 +191,12 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
       prod.category?.name?.toLowerCase().includes('book') ||
       (prod.category as any)?.slug?.includes('book')
     );
-    setIsDigital(Boolean(prod.isDigital || isEbookCat));
-    setDownloadUrl(prod.downloadUrl || '');
+    const pType = (prod.productType as any) || (prod.externalUrl ? 'DIGITAL_EXTERNAL' : (prod.isDigital || isEbookCat ? 'DIGITAL_DIRECT' : 'PHYSICAL'));
+    setProductType(pType);
+    setIsDigital(pType !== 'PHYSICAL');
+    setDownloadUrl(prod.downloadUrl || prod.driveFileUrl || '');
+    setExternalUrl(prod.externalUrl || '');
+    setCtaLabel(prod.ctaLabel || 'Buy this Book on Amazon');
     setFileType(prod.fileType || 'rar');
     setFileSize(prod.fileSize || '');
     setFileName(prod.fileName || '');
@@ -314,11 +325,15 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
         categoryId: categoryId || (categories.length > 0 ? categories[0].id : undefined),
         images,
         isActive,
-        isDigital,
-        downloadUrl: isDigital && downloadUrl.trim() ? downloadUrl.trim() : null,
-        fileType: isDigital && fileType ? fileType : null,
-        fileSize: isDigital && fileSize.trim() ? fileSize.trim() : null,
-        fileName: isDigital && fileName.trim() ? fileName.trim() : null,
+        productType,
+        isDigital: productType !== 'PHYSICAL',
+        downloadUrl: productType === 'DIGITAL_DIRECT' && downloadUrl.trim() ? downloadUrl.trim() : null,
+        driveFileUrl: productType === 'DIGITAL_DIRECT' && downloadUrl.trim() ? downloadUrl.trim() : null,
+        externalUrl: productType === 'DIGITAL_EXTERNAL' && externalUrl.trim() ? externalUrl.trim() : null,
+        ctaLabel: productType === 'DIGITAL_EXTERNAL' && ctaLabel.trim() ? ctaLabel.trim() : null,
+        fileType: productType === 'DIGITAL_DIRECT' && fileType ? fileType : null,
+        fileSize: productType === 'DIGITAL_DIRECT' && fileSize.trim() ? fileSize.trim() : null,
+        fileName: productType === 'DIGITAL_DIRECT' && fileName.trim() ? fileName.trim() : null,
       };
 
       if (editingProduct) {
@@ -986,6 +1001,90 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                         ))}
                       </div>
                     </div>
+
+                    {/* Product Type Selector (Physical vs Digital Direct vs Digital External) */}
+                    <div className="mb-3">
+                      <label className="block font-bold text-gray-800 mb-1.5 text-xs">Product Type</label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {[
+                          { id: 'PHYSICAL', label: 'Physical Product', sub: 'Shipping + COD/Online + OTP' },
+                          { id: 'DIGITAL_DIRECT', label: 'Digital eBook (Direct)', sub: 'Hosted / Google Drive' },
+                          { id: 'DIGITAL_EXTERNAL', label: 'External eBook Link', sub: 'Amazon / Kindle Redirect' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setProductType(opt.id as any);
+                              setIsDigital(opt.id !== 'PHYSICAL');
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                              productType === opt.id
+                                ? 'border-jadmaa-red bg-red-50/70 text-jadmaa-red shadow-xs'
+                                : 'border-gray-200 bg-white hover:bg-gray-50 text-gray-700'
+                            }`}
+                          >
+                            <div className="text-xs font-bold">{opt.label}</div>
+                            <div className="text-[10px] text-gray-500 mt-0.5">{opt.sub}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {productType === 'DIGITAL_EXTERNAL' && (
+                      <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-3 mb-3">
+                        <div>
+                          <label className="block font-bold text-gray-800 mb-1 text-[11px]">
+                            External Purchase URL (Amazon / Kindle)
+                          </label>
+                          <div className="flex flex-col sm:flex-row gap-2">
+                            <input
+                              type="url"
+                              value={externalUrl}
+                              onChange={(e) => setExternalUrl(e.target.value)}
+                              placeholder="https://www.amazon.in/dp/..."
+                              className="flex-1 p-2.5 bg-white border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-jadmaa-red"
+                            />
+                            <button
+                              type="button"
+                              disabled={fetchingMetadata || !externalUrl.trim()}
+                              onClick={async () => {
+                                try {
+                                  setFetchingMetadata(true);
+                                  const res = await productApi.fetchLinkMetadata(externalUrl.trim());
+                                  if (res.success && res.data) {
+                                    if (res.data.title) setName(res.data.title);
+                                    if (res.data.description) setDescription(res.data.description);
+                                    if (res.data.coverImage) setImages((prev) => [res.data.coverImage, ...prev.filter((i) => i !== res.data.coverImage)]);
+                                    if (res.data.suggestedCta) setCtaLabel(res.data.suggestedCta);
+                                  }
+                                } catch (err: any) {
+                                  alert(err?.message || 'Could not auto-fetch metadata from link.');
+                                } finally {
+                                  setFetchingMetadata(false);
+                                }
+                              }}
+                              className="px-3.5 py-2.5 bg-jadmaa-red hover:bg-red-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer"
+                            >
+                              {fetchingMetadata ? 'Fetching...' : 'Auto-Fetch Details from Link'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block font-bold text-gray-800 mb-1 text-[11px]">
+                            Custom CTA Button Text
+                          </label>
+                          <input
+                            type="text"
+                            value={ctaLabel}
+                            onChange={(e) => setCtaLabel(e.target.value)}
+                            placeholder="Buy this Book on Amazon"
+                            className="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-jadmaa-red"
+                          />
+                        </div>
+                      </div>
+                    )}
 
                     {/* File Upload (Device or Drag & Drop) */}
                     <div>

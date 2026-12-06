@@ -212,6 +212,61 @@ export const StudentOrders: React.FC = () => {
               ))}
             </div>
 
+            {/* Physical Order: 5-Step Tracking Stepper, EDD & 6-Digit Handover OTP */}
+            {order.items.some((i) => !i.product?.isDigital) && (
+              <div className="p-3.5 bg-[#FAF6F0] border border-[#E8DDD0] rounded-xl space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#2B2521] uppercase tracking-wider">
+                    Live Delivery Tracking
+                  </span>
+                  {(order as any).estimatedDeliveryDate && (
+                    <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                      Est. Delivery: {new Date((order as any).estimatedDeliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                  )}
+                </div>
+
+                {/* 5-Step Stepper */}
+                <div className="grid grid-cols-5 gap-1 text-center">
+                  {[
+                    { key: 'ORDER_CONFIRMED', label: 'Confirmed' },
+                    { key: 'PACKED', label: 'Packed' },
+                    { key: 'IN_TRANSIT', label: 'In Transit' },
+                    { key: 'OUT_FOR_DELIVERY', label: 'Out for Delivery' },
+                    { key: 'DELIVERED', label: 'Delivered' },
+                  ].map((step, idx, arr) => {
+                    const currentIdx = arr.findIndex((s) => s.key === ((order as any).deliveryStatus || 'ORDER_CONFIRMED'));
+                    const active = idx <= (currentIdx === -1 ? 0 : currentIdx);
+                    return (
+                      <div key={step.key} className="flex flex-col items-center">
+                        <div className={`w-full h-1.5 rounded-full mb-1 ${active ? 'bg-[#B12B2B]' : 'bg-[#E8DDD0]'}`} />
+                        <span className={`text-[9px] sm:text-[10px] font-bold leading-tight ${active ? 'text-[#2B2521]' : 'text-gray-400'}`}>
+                          {step.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 6-Digit Handover OTP Box */}
+                {(order as any).deliveryOtp && (order as any).deliveryStatus !== 'DELIVERED' && (
+                  <div className="p-2.5 bg-white border border-amber-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">
+                        Your 6-Digit Handover OTP
+                      </span>
+                      <span className="text-[10px] text-gray-500">
+                        Provide this OTP to our delivery partner at the time of delivery
+                      </span>
+                    </div>
+                    <span className="font-mono text-base font-black tracking-[0.2em] text-[#B12B2B] bg-red-50 px-3 py-1 rounded-lg border border-red-200 self-start sm:self-auto">
+                      {(order as any).deliveryOtp}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Footer: Tracking & Delivery */}
             <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50/60 p-3 rounded-xl">
               <div className="space-y-1">

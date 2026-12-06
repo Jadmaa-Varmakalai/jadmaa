@@ -143,7 +143,77 @@ export const createOrder = async (req: Request, res: Response) => {
       },
     });
 
-    // Create pending Order and OrderItems in database
+    const isCod = String(req.body.paymentMethod || '').toUpperCase() === 'COD';
+    if (isCod && !hasPhysicalItems) {
+      return res.status(400).json({ success: false, error: { message: 'Cash on Delivery is only available for physical products.' } });
+    }
+
+    const deliveryOtp = hasPhysicalItems ? Math.floor(100000 + Math.random() * 900000).toString() : null;
+    const estimatedDeliveryDate = hasPhysicalItems ? new Date(Date.now() + 5 * 24 * 60 * 60 * 1000) : null;
+    const defaultTrackingNotes = hasPhysicalItems
+      ? 'Order Confirmed at JADMAA Thanjavur | Preparing & Quality Check | Courier Dispatch | Local Hub Arrival | Out for Handover with OTP'
+      : null;
+
+    if (isCod) {
+      const codOrder = await prisma.order.create({
+        data: {
+          orderNumber,
+          userId: user.id,
+          subtotal,
+          shippingCharge,
+          discountAmount,
+          totalAmount,
+          shippingAddress: finalAddress,
+          shippingPincode: finalPincode,
+          shippingFullName: req.body.shippingFullName?.trim() || user.name || 'Valued Customer',
+          shippingPhone: finalPhone || user.phone || null,
+          shippingAddressLine1: req.body.shippingAddressLine1?.trim() || finalAddress,
+          shippingAddressLine2: req.body.shippingAddressLine2?.trim() || null,
+          shippingCity: req.body.shippingCity?.trim() || null,
+          shippingState: req.body.shippingState?.trim() || null,
+          customerName: req.body.shippingFullName?.trim() || user.name || 'Valued Customer',
+          customerPhone: finalPhone || user.phone || '9999999999',
+          paymentMethod: 'COD',
+          paymentStatus: 'PENDING',
+          orderStatus: 'CONFIRMED',
+          deliveryStatus: 'ORDER_CONFIRMED',
+          estimatedDeliveryDate,
+          trackingNotes: defaultTrackingNotes,
+          deliveryOtp,
+          notes: notes?.trim() || null,
+          items: { create: orderItemSnapshots },
+        },
+        include: { items: true },
+      });
+
+      // Fire-and-forget confirmation & admin alert emails
+      if (user.email) {
+        const eddStr = estimatedDeliveryDate ? estimatedDeliveryDate.toDateString() : '4-5 Business Days';
+        emailService.sendEmail?.({
+          to: user.email,
+          subject: `JADMAA Order Confirmed (${orderNumber}) — Delivery OTP: ${deliveryOtp}`,
+          html: `<p>Dear ${codOrder.customerName},</p><p>Your Cash on Delivery order <strong>${orderNumber}</strong> (₹${totalAmount.toLocaleString('en-IN')}) is confirmed.</p><p><strong>Estimated Delivery Date:</strong> ${eddStr}</p><p><strong>6-Digit Delivery Verification OTP:</strong> <span style="font-size:20px;font-weight:bold;color:#B12B2B;">${deliveryOtp}</span></p><p><em>Share this OTP only with the delivery executive when receiving your package in hand.</em></p>`,
+        }).catch(() => {});
+      }
+
+      return res.status(201).json({
+        success: true,
+        data: {
+          orderId: codOrder.id,
+          orderNumber: codOrder.orderNumber,
+          subtotal: codOrder.subtotal,
+          shippingCharge: codOrder.shippingCharge,
+          totalAmount: codOrder.totalAmount,
+          currency: 'INR',
+          paymentMethod: 'COD',
+          deliveryOtp: codOrder.deliveryOtp,
+          estimatedDeliveryDate: codOrder.estimatedDeliveryDate,
+          customer: { name: user.name, email: user.email, phone: finalPhone },
+        },
+      });
+    }
+
+    // Create pending Order and OrderItems in database (Razorpay)
     const order = await prisma.order.create({
       data: {
         orderNumber,
@@ -154,12 +224,22 @@ export const createOrder = async (req: Request, res: Response) => {
         totalAmount,
         shippingAddress: finalAddress,
         shippingPincode: finalPincode,
+        shippingFullName: req.body.shippingFullName?.trim() || user.name || 'Valued Customer',
+        shippingPhone: finalPhone || user.phone || null,
+        shippingAddressLine1: req.body.shippingAddressLine1?.trim() || finalAddress,
+        shippingAddressLine2: req.body.shippingAddressLine2?.trim() || null,
+        shippingCity: req.body.shippingCity?.trim() || null,
+        shippingState: req.body.shippingState?.trim() || null,
         customerName: user.name || 'Valued Customer',
         customerPhone: finalPhone || user.phone || '9999999999',
         paymentMethod: 'RAZORPAY',
         paymentStatus: 'PENDING',
         merchantOrderId: rzpOrder.id,
         orderStatus: 'PENDING',
+        deliveryStatus: 'ORDER_CONFIRMED',
+        estimatedDeliveryDate,
+        trackingNotes: defaultTrackingNotes,
+        deliveryOtp,
         notes: notes?.trim() || null,
         items: {
           create: orderItemSnapshots,
@@ -668,5 +748,82 @@ export const adminUpdateOrderStatus = async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[Orders:adminUpdateOrderStatus:Error]', err);
     return res.status(500).json({ success: false, error: { message: err?.message || 'Failed to update order status' } });
+  }
+};
+
+/**
+ * 8. Admin: Update Physical Delivery Status, Estimated Delivery Date & Verify Handover OTP
+ */
+export const adminUpdateOrderDelivery = async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const { deliveryStatus, estimatedDeliveryDate, trackingNotes, otp } = req.body || {};
+
+    const order = await prisma.order.findUnique({
+      where: { id },
+      include: { user: { select: { id: true, name: true, email: true } }, items: true },
+    });
+
+    if (!order) {
+      return res.status(404).json({ success: false, error: { message: 'Order not found' } });
+    }
+
+    const validDeliveryStatuses = ['ORDER_CONFIRMED', 'PACKED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'];
+    if (deliveryStatus && !validDeliveryStatuses.includes(deliveryStatus)) {
+      return res.status(400).json({ success: false, error: { message: 'Invalid delivery status' } });
+    }
+
+    // Strict OTP Gate for DELIVERED
+    if (deliveryStatus === 'DELIVERED') {
+      const providedOtp = String(otp || '').trim();
+      const expectedOtp = String(order.deliveryOtp || '').trim();
+      if (!providedOtp || !expectedOtp || providedOtp !== expectedOtp) {
+        return res.status(400).json({
+          success: false,
+          error: { message: 'Invalid Delivery OTP. Product cannot be marked delivered without customer OTP verification.' },
+        });
+      }
+    }
+
+    const updateData: any = {};
+    if (deliveryStatus) updateData.deliveryStatus = deliveryStatus;
+    if (estimatedDeliveryDate) updateData.estimatedDeliveryDate = new Date(estimatedDeliveryDate);
+    if (trackingNotes !== undefined) updateData.trackingNotes = trackingNotes ? String(trackingNotes).trim() : null;
+
+    if (deliveryStatus === 'DELIVERED') {
+      updateData.otpVerifiedAt = new Date();
+      updateData.orderStatus = 'DELIVERED';
+      if (order.paymentMethod === 'COD') {
+        updateData.paymentStatus = 'PAID';
+      }
+    }
+
+    const updated = await prisma.order.update({
+      where: { id },
+      data: updateData,
+      include: { user: { select: { id: true, name: true, email: true } }, items: true },
+    });
+
+    if (updated.user?.email && (deliveryStatus || estimatedDeliveryDate)) {
+      const eddText = updated.estimatedDeliveryDate ? new Date(updated.estimatedDeliveryDate).toDateString() : 'TBD';
+      const subject =
+        deliveryStatus === 'DELIVERED'
+          ? `JADMAA Order Delivered (${updated.orderNumber})`
+          : `JADMAA Delivery Update (${updated.orderNumber}): ${(updated.deliveryStatus || '').replace(/_/g, ' ')}`;
+      emailService.sendEmail?.({
+        to: updated.user.email,
+        subject,
+        html: `<p>Dear ${updated.customerName},</p><p>Your order <strong>${updated.orderNumber}</strong> status is now: <strong>${(updated.deliveryStatus || '').replace(/_/g, ' ')}</strong>.</p><p><strong>Estimated Delivery Date:</strong> ${eddText}</p>`,
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Delivery details updated successfully',
+      data: updated,
+    });
+  } catch (err: any) {
+    console.error('[Orders:adminUpdateOrderDelivery:Error]', err);
+    return res.status(500).json({ success: false, error: { message: err?.message || 'Failed to update delivery details' } });
   }
 };

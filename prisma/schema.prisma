@@ -459,8 +459,13 @@ model Product {
   stockQuantity         Int                    @default(0)
   lowStockThreshold     Int                    @default(5)
   isActive              Boolean                @default(true)
+  productType           String                 @default("PHYSICAL")
   isDigital             Boolean                @default(false)
   downloadUrl           String?
+  driveFileUrl          String?
+  externalUrl           String?
+  ctaLabel              String?
+  shippingNote          String?
   fileType              String?
   fileSize              String?
   fileName              String?
@@ -490,6 +495,12 @@ model Order {
   totalAmount          Float
   shippingAddress      String
   shippingPincode      String
+  shippingFullName     String?
+  shippingPhone        String?
+  shippingAddressLine1 String?
+  shippingAddressLine2 String?
+  shippingCity         String?
+  shippingState        String?
   customerName         String
   customerPhone        String?
   paymentMethod        String                 @default("RAZORPAY")
@@ -497,6 +508,11 @@ model Order {
   paymentTransactionId String?
   merchantOrderId      String?                @unique
   orderStatus          OrderStatus            @default(PENDING)
+  deliveryStatus       String                 @default("ORDER_CONFIRMED")
+  estimatedDeliveryDate DateTime?
+  trackingNotes        String?
+  deliveryOtp          String?
+  otpVerifiedAt        DateTime?
   trackingNumber       String?
   notes                String?
   isStockRestored      Boolean                @default(false)

@@ -8,6 +8,7 @@ import {
   adminGetOrders,
   adminGetOrderById,
   adminUpdateOrderStatus,
+  adminUpdateOrderDelivery,
 } from './order.controller.js';
 
 const router = Router();
@@ -26,5 +27,6 @@ router.get('/my-orders/:id', authenticate, getUserOrderById);
 router.get('/admin/list', authenticate, requireAdmin, adminGetOrders);
 router.get('/admin/:id', authenticate, requireAdmin, adminGetOrderById);
 router.put('/admin/:id/status', authenticate, requireAdmin, adminUpdateOrderStatus);
+router.patch('/admin/:id/delivery', authenticate, requireAdmin, adminUpdateOrderDelivery);
 
 export default router;

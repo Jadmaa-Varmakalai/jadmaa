@@ -458,6 +458,37 @@ export const ProductDetails: React.FC = () => {
                   </div>
                 )}
 
+                {/* External Partner eBook (Amazon / Kindle) */}
+                {(product.productType === 'DIGITAL_EXTERNAL' || Boolean(product.externalUrl)) && product.externalUrl && (
+                  <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                        External Partner Edition
+                      </span>
+                      <span className="text-[10px] font-semibold text-amber-700 bg-white px-2 py-0.5 rounded border border-amber-200">
+                        Official Partner Link
+                      </span>
+                    </div>
+                    <a
+                      href={product.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-3 px-4 bg-[#B12B2B] hover:bg-red-800 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm"
+                    >
+                      <span>{product.ctaLabel || 'Buy this Book on Amazon'}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                )}
+
+                {/* Physical Product Trust Indicators */}
+                {!product.isDigital && product.productType !== 'DIGITAL_DIRECT' && product.productType !== 'DIGITAL_EXTERNAL' && (
+                  <div className="p-3 bg-[#FAF6F0] border border-[#E8DDD0] rounded-xl text-[11px] text-[#5C5148] space-y-1">
+                    <div className="font-bold text-[#2B2521]">✓ Cash on Delivery &amp; Online Payment Available</div>
+                    <div>✓ Estimated Delivery in 4–5 Days • ✓ 6-Digit OTP-Verified Handover</div>
+                  </div>
+                )}
+
                 {/* Admin Mode Controls */}
                 {isAdmin ? (
                   <div className="p-3 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2">

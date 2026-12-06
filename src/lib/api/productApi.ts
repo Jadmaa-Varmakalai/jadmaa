@@ -30,8 +30,13 @@ export interface Product {
   stockQuantity: number;
   lowStockThreshold: number;
   isActive: boolean;
+  productType?: 'PHYSICAL' | 'DIGITAL_DIRECT' | 'DIGITAL_EXTERNAL' | string;
   isDigital?: boolean;
   downloadUrl?: string | null;
+  driveFileUrl?: string | null;
+  externalUrl?: string | null;
+  ctaLabel?: string | null;
+  shippingNote?: string | null;
   fileType?: 'rar' | 'zip' | 'pdf' | string | null;
   fileSize?: string | null;
   fileName?: string | null;
@@ -320,5 +325,20 @@ export const productApi = {
       };
       error?: { message: string };
     };
+  },
+
+  fetchLinkMetadata: async (url: string) => {
+    return fetchApi<{
+      success: boolean;
+      data: {
+        title: string;
+        description: string;
+        coverImage: string;
+        suggestedCta: string;
+      };
+    }>('/products/admin/fetch-link-metadata', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
   },
 };

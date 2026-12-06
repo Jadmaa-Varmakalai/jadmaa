@@ -326,8 +326,13 @@ export const createProduct = async (req: Request, res: Response) => {
       stockQuantity = 0,
       lowStockThreshold = 5,
       isActive = true,
+      productType = 'PHYSICAL',
       isDigital = false,
       downloadUrl = null,
+      driveFileUrl = null,
+      externalUrl = null,
+      ctaLabel = null,
+      shippingNote = null,
       fileType = null,
       fileSize = null,
       fileName = null,
@@ -407,8 +412,13 @@ export const createProduct = async (req: Request, res: Response) => {
           stockQuantity: initialStock,
           lowStockThreshold: threshold,
           isActive: Boolean(isActive),
-          isDigital: Boolean(isDigital),
-          downloadUrl: downloadUrl ? downloadUrl.trim() : null,
+          productType: ['PHYSICAL', 'DIGITAL_DIRECT', 'DIGITAL_EXTERNAL'].includes(productType) ? productType : (isDigital ? 'DIGITAL_DIRECT' : 'PHYSICAL'),
+          isDigital: Boolean(isDigital || productType === 'DIGITAL_DIRECT' || productType === 'DIGITAL_EXTERNAL'),
+          downloadUrl: downloadUrl ? downloadUrl.trim() : (driveFileUrl ? driveFileUrl.trim() : null),
+          driveFileUrl: driveFileUrl ? driveFileUrl.trim() : (downloadUrl ? downloadUrl.trim() : null),
+          externalUrl: externalUrl ? externalUrl.trim() : null,
+          ctaLabel: ctaLabel ? ctaLabel.trim() : null,
+          shippingNote: shippingNote ? shippingNote.trim() : null,
           fileType: fileType ? fileType.trim().toLowerCase() : null,
           fileSize: fileSize ? fileSize.trim() : null,
           fileName: fileName ? fileName.trim() : null,
@@ -540,8 +550,13 @@ export const updateProduct = async (req: Request, res: Response) => {
           stockQuantity: stockUpdate !== undefined ? stockUpdate : undefined,
           lowStockThreshold: lowStockThreshold !== undefined ? Math.max(0, parseInt(lowStockThreshold, 10)) : undefined,
           isActive: isActive !== undefined ? Boolean(isActive) : undefined,
+          productType: req.body.productType !== undefined ? req.body.productType : undefined,
           isDigital: isDigital !== undefined ? Boolean(isDigital) : undefined,
           downloadUrl: downloadUrl !== undefined ? (downloadUrl ? downloadUrl.trim() : null) : undefined,
+          driveFileUrl: req.body.driveFileUrl !== undefined ? (req.body.driveFileUrl ? String(req.body.driveFileUrl).trim() : null) : undefined,
+          externalUrl: req.body.externalUrl !== undefined ? (req.body.externalUrl ? String(req.body.externalUrl).trim() : null) : undefined,
+          ctaLabel: req.body.ctaLabel !== undefined ? (req.body.ctaLabel ? String(req.body.ctaLabel).trim() : null) : undefined,
+          shippingNote: req.body.shippingNote !== undefined ? (req.body.shippingNote ? String(req.body.shippingNote).trim() : null) : undefined,
           fileType: fileType !== undefined ? (fileType ? fileType.trim().toLowerCase() : null) : undefined,
           fileSize: fileSize !== undefined ? (fileSize ? fileSize.trim() : null) : undefined,
           fileName: fileName !== undefined ? (fileName ? fileName.trim() : null) : undefined,
@@ -887,5 +902,115 @@ export const adminUploadEbookFile = async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[Products:adminUploadEbookFile:Error]', err);
     return res.status(500).json({ success: false, error: { message: err?.message || 'Upload failed' } });
+  }
+};
+
+/**
+ * Fetch metadata (title, coverImage, description) from an external Amazon/Kindle/book URL
+ * Protected against SSRF (https:// only, blocks private/loopback IPs)
+ */
+export const fetchLinkMetadata = async (req: Request, res: Response) => {
+  try {
+    const { url } = req.body || {};
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({ success: false, error: { message: 'Valid HTTPS URL is required.' } });
+    }
+
+    let parsed: URL;
+    try {
+      parsed = new URL(url.trim());
+    } catch {
+      return res.status(400).json({ success: false, error: { message: 'Invalid URL format.' } });
+    }
+
+    if (parsed.protocol !== 'https:') {
+      return res.status(400).json({ success: false, error: { message: 'Only HTTPS URLs are allowed.' } });
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host.startsWith('10.') ||
+      host.startsWith('192.168.') ||
+      host.startsWith('172.16.') ||
+      host.endsWith('.local')
+    ) {
+      return res.status(400).json({ success: false, error: { message: 'Private or local network URLs are not permitted.' } });
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
+    const response = await fetch(parsed.toString(), {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+    });
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      return res.status(502).json({
+        success: false,
+        error: { message: `Could not fetch metadata (HTTP ${response.status}). You can still enter details manually.` },
+      });
+    }
+
+    const html = await response.text();
+    const decodeHtml = (str: string) =>
+      str
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    const extractMeta = (prop: string) => {
+      const m1 = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i'));
+      if (m1?.[1]) return decodeHtml(m1[1]);
+      const m2 = html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i'));
+      return m2?.[1] ? decodeHtml(m2[1]) : '';
+    };
+
+    let title = extractMeta('og:title');
+    if (!title) {
+      const amzTitle = html.match(/id=["']productTitle["'][^>]*>([^<]+)</i);
+      if (amzTitle?.[1]) title = decodeHtml(amzTitle[1]);
+    }
+    if (!title) {
+      const titleTag = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+      if (titleTag?.[1]) title = decodeHtml(titleTag[1]);
+    }
+
+    let coverImage = extractMeta('og:image');
+    if (!coverImage) {
+      const imgMatch = html.match(/id=["'](?:landingImage|imgBlkFront)["'][^>]+src=["']([^"']+)["']/i);
+      if (imgMatch?.[1]) coverImage = imgMatch[1].trim();
+    }
+
+    const description = extractMeta('og:description') || extractMeta('description') || '';
+    const isAmazon = host.includes('amazon.');
+
+    return res.json({
+      success: true,
+      data: {
+        title: title.replace(/\s*:\s*Amazon\.in.*$/i, '').replace(/\s*\|\s*Amazon\.com.*$/i, '').trim(),
+        description,
+        coverImage,
+        suggestedCta: isAmazon ? 'Buy this Book on Amazon' : 'Buy Book Externally',
+      },
+    });
+  } catch (err: any) {
+    console.error('[Products:fetchLinkMetadata:Error]', err?.message || err);
+    return res.status(500).json({
+      success: false,
+      error: { message: 'Failed to fetch link metadata. Please enter the book details manually.' },
+    });
   }
 };

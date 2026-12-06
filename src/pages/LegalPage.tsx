@@ -106,7 +106,28 @@ export const LegalPage: React.FC = () => {
                   </section>
 
                   <section className="space-y-3">
-                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">6. Contact Our Privacy Officer</h2>
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">6. Physical Order Fulfillment &amp; Delivery Data</h2>
+                    <p>
+                      When you purchase physical Varmakalai products, we collect your full name, contact phone number, and shipping address (including city, state, and pincode) strictly for order fulfillment, courier dispatch, and Cash on Delivery (COD) coordination.
+                    </p>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">7. Delivery OTP Verification</h2>
+                    <p>
+                      For physical product deliveries, JADMAA generates a one-time 6-digit handover passcode shared via your order confirmation email and account profile. This OTP is used solely to verify that your package is handed over securely to you in person.
+                    </p>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">8. Third-Party Redirects (Amazon / Kindle)</h2>
+                    <p>
+                      Certain digital eBook listings may include external purchase links (such as Amazon or Kindle). Clicking those links redirects you to third-party platforms governed by their respective privacy policies and terms of service.
+                    </p>
+                  </section>
+
+                  <section className="space-y-3">
+                    <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">9. Contact Our Privacy Officer</h2>
                     <p>
                       For inquiries or data correction/deletion requests, contact our administrative team at <a href="mailto:info@jadmaa.com" className="text-[#B12B2B] font-semibold underline">info@jadmaa.com</a> or call <span className="font-mono text-[#2B2521]">+91 93452 20020</span>.
                     </p>
