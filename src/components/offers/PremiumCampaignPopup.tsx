@@ -212,11 +212,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
 
   return (
     <div
-      className="relative w-full overflow-hidden shadow-2xl transition-all duration-300 rounded-2xl md:rounded-3xl border bg-[#FAF6F0] text-[#1E1B18] border-[#E8DDD0]"
-      style={{
-        // Keep 16:9 aspect ratio on desktop screens
-        maxWidth: '1060px',
-      }}
+      className="relative w-[92vw] max-w-[400px] md:w-full md:max-w-[1060px] max-h-[64vh] md:max-h-[82vh] overflow-hidden shadow-2xl transition-all duration-300 rounded-2xl md:rounded-3xl border bg-[#FAF6F0] text-[#1E1B18] border-[#E8DDD0] flex flex-col"
     >
       {/* Upper-right Close Button */}
       {onClose && (
@@ -224,33 +220,48 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
           onClick={onClose}
           type="button"
           aria-label="Close promotional offer"
-          className="absolute top-3.5 right-3.5 md:top-4 md:right-4 z-40 w-8 h-8 rounded-full flex items-center justify-center transition-all bg-white/90 hover:bg-white border border-[#E8DDD0] text-stone-600 hover:text-stone-900 cursor-pointer shadow-xs"
+          className="absolute top-2.5 right-2.5 md:top-4 md:right-4 z-40 w-8 h-8 rounded-full flex items-center justify-center transition-all bg-black/65 md:bg-white/90 hover:bg-black/80 md:hover:bg-white border border-white/20 md:border-[#E8DDD0] text-white md:text-stone-600 md:hover:text-stone-900 cursor-pointer shadow-xs"
         >
           <X className="w-4 h-4" />
         </button>
       )}
 
-      {/* Main 16:9 Split Structure: Left 48% (Artwork), Right 52% (Content) */}
-      <div className="flex flex-col md:flex-row items-stretch w-full md:aspect-[16/9]">
+      {/* Main Split Structure: Top/Left (Artwork), Bottom/Right (Content) */}
+      <div className="flex flex-col md:flex-row items-stretch w-full flex-1 min-h-0 md:aspect-[16/9]">
         {/* ======================================================== */}
-        {/* LEFT PANEL: 48% CAMPAIGN ARTWORK                         */}
+        {/* LEFT / TOP PANEL: CAMPAIGN ARTWORK                       */}
         {/* ======================================================== */}
-        <div className="relative w-full md:w-[48%] min-h-[260px] md:min-h-full overflow-hidden bg-[#F4EDE2] border-b md:border-b-0 md:border-r border-[#E8DDD0] flex items-center justify-center shrink-0">
+        <div className="relative w-full h-32 md:h-auto md:w-[48%] md:min-h-full overflow-hidden bg-[#F4EDE2] border-b md:border-b-0 md:border-r border-[#E8DDD0] flex items-center justify-center shrink-0">
           {/* Main Visual Image */}
           <img
             src={displayImage}
             alt={offer.title || 'Campaign Artwork'}
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-top md:object-center"
           />
 
           {/* Gentle Warm Base Tint */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
+
+          {/* Mobile-only compact pills tucked over bottom-left of image */}
+          <div className="md:hidden absolute bottom-2 left-3 z-10 flex items-center gap-1.5">
+            <span className="px-2 py-0.5 rounded bg-[#EBDDC8]/95 text-[#4A3225] font-bold text-[9px] tracking-wider uppercase shadow-xs">
+              {categoryLabel}
+            </span>
+            {effectiveDiscountPercent > 0 && (
+              <span
+                className="px-2 py-0.5 rounded text-white font-extrabold text-[9px] tracking-wider uppercase shadow-xs"
+                style={{ backgroundColor: primaryBrandColor }}
+              >
+                {effectiveDiscountPercent}% OFF
+              </span>
+            )}
+          </div>
         </div>
 
         {/* ======================================================== */}
-        {/* RIGHT PANEL: 52% EDITORIAL CAMPAIGN CONTENT             */}
+        {/* RIGHT / BODY PANEL: EDITORIAL CAMPAIGN CONTENT           */}
         {/* ======================================================== */}
-        <div className="relative w-full md:w-[52%] p-5 sm:p-7 lg:p-8 flex flex-col justify-between overflow-hidden">
+        <div className="relative w-full md:w-[52%] p-3.5 md:p-7 lg:p-8 flex-1 overflow-y-auto flex flex-col justify-between gap-2 md:gap-0">
           {/* Subtle Decorative Mandala Watermark (SVG) */}
           <div className="absolute -top-12 -right-12 w-64 h-64 pointer-events-none opacity-10 text-[#7D6448]">
             <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="1.2">
@@ -264,8 +275,8 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
           </div>
 
           <div>
-            {/* Top Row: Category and Discount Badges */}
-            <div className="flex flex-wrap items-center gap-2 mb-2 pr-8">
+            {/* Top Row: Category and Discount Badges (Desktop) */}
+            <div className="hidden md:flex flex-wrap items-center gap-2 mb-2 pr-8">
               {/* Category Pill */}
               <span className="px-3 py-1 rounded bg-[#EBDDC8] text-[#4A3225] font-bold text-[10px] md:text-[11px] tracking-wider uppercase shadow-xs">
                 {categoryLabel}
@@ -290,26 +301,27 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
             </div>
 
             {/* Tracking Eyebrow */}
-            <p className="text-[10px] md:text-xs font-semibold tracking-[0.24em] text-[#6E5D52] uppercase mt-2">
+            <p className="text-[10px] md:text-xs font-semibold tracking-[0.16em] md:tracking-[0.24em] text-[#6E5D52] uppercase md:mt-2 truncate">
               {eyebrowText}
+              {offer.category !== 'ONLINE_COURSE' && offer.branchLocation && offer.branchLocation !== 'All Branches' ? ` • ${offer.branchLocation}` : ''}
             </p>
 
             {/* Editorial Serif Heading */}
-            <h2 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-black text-[#1E1B18] tracking-tight leading-[1.08] mt-1 line-clamp-2">
+            <h2 className="font-serif text-base sm:text-xl md:text-3xl lg:text-[34px] font-black text-[#1E1B18] tracking-tight leading-tight md:leading-[1.08] mt-0.5 md:mt-1 line-clamp-2">
               {offer.title || 'Campaign Title'}
             </h2>
 
             {/* Subtitle / Short Description */}
-            <p className="text-xs sm:text-[13px] md:text-sm text-[#4E433E] font-normal leading-relaxed mt-1.5 md:mt-2 line-clamp-2">
+            <p className="text-xs md:text-sm text-[#4E433E] font-normal leading-snug md:leading-relaxed mt-1 md:mt-2 line-clamp-1 md:line-clamp-2">
               {offer.shortDescription ||
                 'Experience authentic traditional training and therapy for a healthier, stronger and disciplined you.'}
             </p>
 
             {/* Pricing Section */}
-            <div className="flex items-baseline mt-2.5 md:mt-3">
+            <div className="flex items-baseline mt-1.5 md:mt-3">
               {isEnquiryOnly ? (
                 <span
-                  className="text-2xl sm:text-3xl font-black tracking-tight"
+                  className="text-xl md:text-3xl font-black tracking-tight"
                   style={{ color: primaryBrandColor }}
                 >
                   Free Registration
@@ -317,13 +329,13 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
               ) : (
                 <>
                   <span
-                    className="text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight"
+                    className="text-xl md:text-3xl lg:text-[34px] font-black tracking-tight"
                     style={{ color: primaryBrandColor }}
                   >
                     ₹{(offer.offerPrice || 0).toLocaleString('en-IN')}
                   </span>
                   {offer.originalPrice > (offer.offerPrice || 0) && (
-                    <span className="text-base sm:text-lg lg:text-xl font-medium line-through text-[#9E958E] ml-3">
+                    <span className="text-xs md:text-lg lg:text-xl font-medium line-through text-[#9E958E] ml-2 md:ml-3">
                       ₹{offer.originalPrice.toLocaleString('en-IN')}
                     </span>
                   )}
@@ -333,10 +345,23 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
           </div>
 
           {/* Bottom Area: Countdown Ticker and Action CTAs */}
-          <div className="mt-3 md:mt-4 space-y-3">
-            {/* 4-Box Countdown Timer */}
+          <div className="mt-1 md:mt-4 space-y-2 md:space-y-3 shrink-0">
+            {/* Compact Single-Row Countdown on Mobile */}
             {offer.countdownEnabled !== false && (
-              <div className="bg-[#FFF5F2] border border-[#FADCD5] rounded-xl px-3.5 py-2">
+              <div className="md:hidden flex items-center justify-between bg-[#FFF5F2] border border-[#FADCD5] rounded-lg px-2.5 py-1.5 text-[11px]">
+                <span className="font-semibold text-[#8C5248] uppercase tracking-wider flex items-center gap-1 text-[10px]">
+                  <Clock className="w-3 h-3 text-[#B71918]" />
+                  Ends In
+                </span>
+                <span className="font-black text-[#1E1B18] tabular-nums">
+                  {String(timeLeft.days).padStart(2, '0')}d : {String(timeLeft.hours).padStart(2, '0')}h : {String(timeLeft.minutes).padStart(2, '0')}m : {String(timeLeft.seconds).padStart(2, '0')}s
+                </span>
+              </div>
+            )}
+
+            {/* 4-Box Countdown Timer (Desktop) */}
+            {offer.countdownEnabled !== false && (
+              <div className="hidden md:block bg-[#FFF5F2] border border-[#FADCD5] rounded-xl px-3.5 py-2">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] md:text-[11px] font-semibold text-[#8C5248] uppercase tracking-wider flex items-center gap-1.5">
                     <Clock className="w-3 h-3 text-[#B71918]" />
@@ -381,24 +406,24 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
             )}
 
             {/* CTA Buttons Row */}
-            <div className="flex items-center gap-2.5">
+            <div className="grid grid-cols-2 md:flex md:items-center gap-2 md:gap-2.5 pt-0.5 shrink-0">
               <button
                 type="button"
                 onClick={onPrimaryCta}
-                className="flex-1 py-2.5 md:py-3 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-[0.99]"
+                className="md:flex-1 py-2.5 md:py-3 px-2.5 md:px-4 rounded-xl text-white font-bold text-xs md:text-sm flex items-center justify-center gap-1.5 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-[0.99] min-w-0"
                 style={{ backgroundColor: primaryBrandColor }}
               >
-                <Calendar className="w-4 h-4 shrink-0" />
+                <Calendar className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 hidden sm:inline" />
                 <span className="truncate">
                   {offer.ctaText || (isEnquiryOnly ? 'Register Now' : 'Book Your Session')}
                 </span>
-                <ArrowRight className="w-4 h-4 shrink-0 ml-0.5" />
+                <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0 hidden sm:inline" />
               </button>
 
               <button
                 type="button"
                 onClick={onSecondaryCta || onPrimaryCta}
-                className="py-2.5 md:py-3 px-4 rounded-xl border border-[#2B231D] text-[#2B231D] hover:bg-[#2B231D]/5 font-semibold text-xs sm:text-sm transition-all duration-200 cursor-pointer shrink-0"
+                className="py-2.5 md:py-3 px-2.5 md:px-4 rounded-xl border border-[#2B231D] text-[#2B231D] hover:bg-[#2B231D]/5 font-semibold text-xs md:text-sm transition-all duration-200 cursor-pointer shrink-0 truncate text-center min-w-0"
               >
                 {offer.secondaryCtaText || 'View Details'}
               </button>
