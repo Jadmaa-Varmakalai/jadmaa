@@ -117,7 +117,11 @@ export const adminApi = {
   getSettings: () => fetchApi('/admin/settings'),
   updateSetting: (key: string, value: string, description?: string) => fetchApi('/admin/settings', {
     method: 'PATCH',
-    body: JSON.stringify({ key, value, description })
+    body: JSON.stringify({ key, value: value ?? '', description })
+  }),
+  updateSettingsBatch: (settings: Array<{ key: string; value: string; description?: string }>) => fetchApi('/admin/settings', {
+    method: 'PATCH',
+    body: JSON.stringify({ settings })
   }),
 
   // Enquiries

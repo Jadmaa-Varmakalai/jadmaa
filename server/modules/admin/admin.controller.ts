@@ -1732,22 +1732,53 @@ export const getAuditLogs = async (req: Request, res: Response) => {
 };
 
 // --- Settings ---
+import { invalidateSettingsCache } from '../../services/settingsCache.service.js';
+
 export const getSettings = async (req: Request, res: Response) => {
   try {
-    const settings = await prisma.systemSetting.findMany();
+    const settings = await prisma.systemSetting.findMany({ orderBy: { key: 'asc' } });
     res.json({ success: true, data: settings });
   } catch (err: any) { res.status(500).json({ success: false, error: { message: err.message } }); }
 };
 
 export const updateSettings = async (req: Request, res: Response) => {
   try {
-    const { key, value, description } = req.body;
+    // Support batch array `{ settings: [{ key, value, description }] }` or single `{ key, value, description }`
+    if (Array.isArray(req.body?.settings)) {
+      const entries = req.body.settings.filter((item: any) => item && typeof item.key === 'string' && item.key.trim().length > 0);
+      if (entries.length === 0) {
+        return res.status(400).json({ success: false, error: { message: 'No valid settings provided' } });
+      }
+      const results = await prisma.$transaction(
+        entries.map((item: any) => {
+          const cleanKey = item.key.trim();
+          const cleanValue = item.value !== undefined && item.value !== null ? String(item.value) : '';
+          return prisma.systemSetting.upsert({
+            where: { key: cleanKey },
+            update: { value: cleanValue, ...(item.description !== undefined ? { description: item.description } : {}) },
+            create: { key: cleanKey, value: cleanValue, description: item.description ?? null }
+          });
+        })
+      );
+      invalidateSettingsCache();
+      await logAdminAction((req as any).user.id, 'UPDATE_SETTINGS_BATCH', 'SystemSetting', 'batch', { keys: entries.map((e: any) => e.key) }, req);
+      return res.json({ success: true, data: results });
+    }
+
+    const { key, value, description } = req.body || {};
+    if (!key || typeof key !== 'string' || !key.trim()) {
+      return res.status(400).json({ success: false, error: { message: 'Setting key is required' } });
+    }
+    const cleanKey = key.trim();
+    const cleanValue = value !== undefined && value !== null ? String(value) : '';
+
     const setting = await prisma.systemSetting.upsert({
-      where: { key },
-      update: { value, description },
-      create: { key, value, description }
+      where: { key: cleanKey },
+      update: { value: cleanValue, ...(description !== undefined ? { description } : {}) },
+      create: { key: cleanKey, value: cleanValue, description: description ?? null }
     });
-    await logAdminAction((req as any).user.id, 'UPDATE_SETTING', 'SystemSetting', setting.id, { key }, req);
+    invalidateSettingsCache();
+    await logAdminAction((req as any).user.id, 'UPDATE_SETTING', 'SystemSetting', setting.id, { key: cleanKey }, req);
     res.json({ success: true, data: setting });
   } catch (err: any) { res.status(500).json({ success: false, error: { message: err.message } }); }
 };

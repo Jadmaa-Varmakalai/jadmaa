@@ -9,32 +9,73 @@ interface EditableTextProps {
   multiline?: boolean;
 }
 
+const stripOuterSpan = (html: string): string => {
+  const trimmed = html.trim();
+  const match = trimmed.match(/^<span>([\s\S]*)<\/span>$/i);
+  return match ? match[1] : trimmed;
+};
+
 export const EditableText: React.FC<EditableTextProps> = ({ settingKey, defaultText, className = '', multiline = false }) => {
   const { settings, isEditing, stageSetting } = useSettings();
-  let text = settings[settingKey] || defaultText;
+  let text = settings[settingKey] !== undefined && settings[settingKey] !== '' ? settings[settingKey] : defaultText;
   if (settingKey === 'home.hero.cta2' && (text === 'Book Demo Class' || !text)) {
     text = 'Book Demo';
   }
-  const contentEditableRef = useRef<HTMLElement>(null);
 
+  const contentEditableRef = useRef<HTMLElement>(null);
+  const isFocusedRef = useRef(false);
+
+  // Sync external settings into contentEditable DOM ONLY when not actively focused
   useEffect(() => {
-    // If the external settings updated, sync to the ref to keep contentEditable in sync
-    if (contentEditableRef.current && contentEditableRef.current.innerText !== text) {
-      if (!multiline && contentEditableRef.current.innerHTML !== text) {
-        contentEditableRef.current.innerHTML = text; // for HTML like <br />
-      } else if (multiline) {
-        contentEditableRef.current.innerText = text;
+    const el = contentEditableRef.current;
+    if (!isEditing || !el || isFocusedRef.current) return;
+
+    if (multiline) {
+      if (el.innerText !== text) {
+        el.innerText = text;
+      }
+    } else {
+      const normalized = stripOuterSpan(text);
+      if (el.innerHTML !== normalized) {
+        el.innerHTML = normalized;
       }
     }
-  }, [text, multiline]);
+  }, [text, multiline, isEditing]);
+
+  const readCurrentValue = (): string => {
+    const el = contentEditableRef.current;
+    if (!el) return text;
+    if (multiline) {
+      return el.innerText;
+    }
+    return stripOuterSpan(el.innerHTML);
+  };
+
+  const handleFocus = () => {
+    isFocusedRef.current = true;
+  };
+
+  const handleInput = () => {
+    const newText = readCurrentValue();
+    stageSetting(settingKey, newText);
+  };
 
   const handleBlur = () => {
-    if (!contentEditableRef.current) return;
-    const newText = multiline ? contentEditableRef.current.innerText : contentEditableRef.current.innerHTML;
-    
-    // Stage the change locally in draftSettings instead of auto-saving to API
-    if (newText !== text) {
-      stageSetting(settingKey, newText);
+    isFocusedRef.current = false;
+    const newText = readCurrentValue();
+    stageSetting(settingKey, newText);
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    // Prevent parent <Link> or <button> from navigating while editing in-place
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!multiline && e.key === 'Enter') {
+      e.preventDefault();
+      contentEditableRef.current?.blur();
     }
   };
 
@@ -45,24 +86,27 @@ export const EditableText: React.FC<EditableTextProps> = ({ settingKey, defaultT
     return <span className={className} dangerouslySetInnerHTML={{ __html: text }} />;
   }
 
-  // Editing Mode Wrapper
+  // Editing Mode Wrapper (never mix React children with imperative innerHTML/innerText)
   const Tag = multiline ? 'div' : 'span';
   return (
-    <div className={`relative group inline-block ${className}`}>
+    <span
+      onClick={handleClick}
+      className={`relative group inline-block ${multiline ? 'w-full' : ''} ${className}`}
+    >
       <Tag
         ref={contentEditableRef as any}
         contentEditable
         suppressContentEditableWarning
+        onFocus={handleFocus}
+        onInput={handleInput}
         onBlur={handleBlur}
-        className={`outline-none border-b-2 border-transparent focus:border-jadmaa-red hover:bg-jadmaa-red/10 hover:shadow-sm transition-colors cursor-text rounded-sm px-1 -mx-1`}
-        style={multiline ? { whiteSpace: 'pre-wrap', display: 'block' } : {}}
-      >
-        {/* We use dangerouslySetInnerHTML for non-multiline to preserve <br> tags in titles */}
-        {multiline ? text : <span dangerouslySetInnerHTML={{ __html: text }} />}
-      </Tag>
-      <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-jadmaa-red text-white p-1 rounded-full pointer-events-none shadow-md z-10">
+        onKeyDown={handleKeyDown}
+        className="outline-none border-b-2 border-dashed border-jadmaa-red/50 focus:border-jadmaa-red focus:bg-white/80 hover:bg-jadmaa-red/10 transition-colors cursor-text rounded-sm px-1 -mx-1 inline-block min-w-[24px]"
+        style={multiline ? { whiteSpace: 'pre-wrap', display: 'block', width: '100%' } : {}}
+      />
+      <span className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-jadmaa-red text-white p-1 rounded-full pointer-events-none shadow-md z-10">
         <Edit3 className="w-3 h-3" />
-      </div>
-    </div>
+      </span>
+    </span>
   );
 };

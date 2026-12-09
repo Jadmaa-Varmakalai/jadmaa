@@ -85,10 +85,7 @@ app.get(['/api/health', '/api/v1/health'], (req, res) => {
 });
 
 import { prisma } from './db.js';
-
-let settingsCache: any = null;
-let settingsCacheTime = 0;
-const SETTINGS_CACHE_TTL = 1000 * 60 * 10; // 10 minutes
+import { getCachedPublicSettings, setCachedPublicSettings } from './services/settingsCache.service.js';
 
 // Explicit allowlist of approved public setting keys and prefixes for frontend CMS & display
 const APPROVED_PUBLIC_SETTING_PREFIXES = [
@@ -109,11 +106,12 @@ const APPROVED_PUBLIC_SETTING_EXACT = [
 
 app.get('/api/v1/settings', async (req, res) => {
   try {
-    // Edge & browser cache: 60s browser, 5m CDN, stale-while-revalidate 10m
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
-    
-    if (settingsCache && Date.now() - settingsCacheTime < SETTINGS_CACHE_TTL) {
-      return res.json({ success: true, data: settingsCache });
+    // Always fetch latest CMS state on page load; in-memory cache makes this <1ms while guaranteeing immediate updates after admin edits
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+
+    const cached = getCachedPublicSettings();
+    if (cached) {
+      return res.json({ success: true, data: cached });
     }
 
     // Security Hardening: Never expose internal configs, credentials, or instructor applications (PII)
@@ -140,8 +138,7 @@ app.get('/api/v1/settings', async (req, res) => {
       return s;
     });
 
-    settingsCache = mappedSettings;
-    settingsCacheTime = Date.now();
+    setCachedPublicSettings(mappedSettings);
     res.json({ success: true, data: mappedSettings });
   } catch (err: any) {
     console.error('[Settings] Error fetching settings:', err);

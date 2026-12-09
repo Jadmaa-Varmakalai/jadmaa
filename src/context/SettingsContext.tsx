@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { fetchApi } from '../lib/api/apiClient';
 import { adminApi } from '../lib/api/adminApi';
 import { defaultCmsContent } from '../lib/cms/defaultContent';
@@ -16,6 +16,7 @@ interface SettingsContextType {
   exitEditMode: () => void;
   setIsEditing: (val: boolean) => void;
   updateSetting: (key: string, value: string) => Promise<void>;
+  refreshSettings: () => Promise<void>;
 }
 
 const SettingsContext = createContext<SettingsContextType>({ 
@@ -30,7 +31,8 @@ const SettingsContext = createContext<SettingsContextType>({
   discardChanges: () => {},
   exitEditMode: () => {},
   setIsEditing: () => {},
-  updateSetting: async () => {}
+  updateSetting: async () => {},
+  refreshSettings: async () => {}
 });
 
 const getInitialSettings = (): Record<string, string> => {
@@ -52,6 +54,10 @@ const getInitialSettings = (): Record<string, string> => {
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [baseSettings, setBaseSettings] = useState<Record<string, string>>(getInitialSettings);
   const [draftSettings, setDraftSettings] = useState<Record<string, string>>({});
+  const draftRef = useRef<Record<string, string>>({});
+  const baseRef = useRef<Record<string, string>>(baseSettings);
+  baseRef.current = baseSettings;
+
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -66,7 +72,6 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   useEffect(() => {
-    // Check URL for edit parameter - also works after page load
     const urlParams = new URLSearchParams(window.location.search);
     const editParam = urlParams.get('edit') === 'true';
     const editSession = sessionStorage.getItem('jadmaa_edit_mode') === 'true';
@@ -77,7 +82,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, []);
 
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     try {
       const res = await fetchApi('/settings');
       const map: Record<string, string> = { ...defaultCmsContent };
@@ -90,6 +95,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         });
       }
       setBaseSettings(map);
+      baseRef.current = map;
       try {
         localStorage.setItem('jadmaa_cms_settings', JSON.stringify(map));
       } catch (_) {}
@@ -98,45 +104,46 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadSettings();
-  }, []);
+  }, [loadSettings]);
 
   const stageSetting = useCallback((key: string, value: string) => {
-    setDraftSettings(prev => {
-      const originalValue = baseSettings[key] ?? defaultCmsContent[key] ?? '';
-      if (value === originalValue) {
-        if (!(key in prev)) return prev;
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      }
-      return { ...prev, [key]: value };
-    });
-  }, [baseSettings]);
+    const originalValue = baseRef.current[key] ?? defaultCmsContent[key] ?? '';
+    const nextDraft = { ...draftRef.current };
+    if (value === originalValue) {
+      if (!(key in nextDraft)) return;
+      delete nextDraft[key];
+    } else {
+      nextDraft[key] = value;
+    }
+    draftRef.current = nextDraft;
+    setDraftSettings(nextDraft);
+  }, []);
 
   const saveAllChanges = async () => {
-    const draftKeys = Object.keys(draftSettings);
+    const currentDraft = { ...draftRef.current };
+    const draftKeys = Object.keys(currentDraft);
     if (draftKeys.length === 0) return;
 
     setIsSaving(true);
     try {
-      // Save all changed keys
-      await Promise.all(
-        draftKeys.map(key => adminApi.updateSetting(key, draftSettings[key]))
+      await adminApi.updateSettingsBatch(
+        draftKeys.map((key) => ({ key, value: currentDraft[key] }))
       );
 
-      // Merge drafts into baseSettings
       setBaseSettings(prev => {
-        const merged = { ...prev, ...draftSettings };
+        const merged = { ...prev, ...currentDraft };
+        baseRef.current = merged;
         try {
           localStorage.setItem('jadmaa_cms_settings', JSON.stringify(merged));
         } catch (_) {}
         return merged;
       });
 
+      draftRef.current = {};
       setDraftSettings({});
     } catch (err) {
       console.error('Failed to save settings', err);
@@ -147,12 +154,14 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const discardChanges = useCallback(() => {
+    draftRef.current = {};
     setDraftSettings({});
   }, []);
 
   const exitEditMode = useCallback(() => {
     sessionStorage.removeItem('jadmaa_edit_mode');
     setIsEditing(false);
+    draftRef.current = {};
     setDraftSettings({});
     const url = new URL(window.location.href);
     url.searchParams.delete('edit');
@@ -160,14 +169,23 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const updateSetting = async (key: string, value: string) => {
+    const safeVal = value ?? '';
     try {
-      setBaseSettings(prev => ({ ...prev, [key]: value }));
-      setDraftSettings(prev => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
+      await adminApi.updateSetting(key, safeVal);
+      setBaseSettings(prev => {
+        const merged = { ...prev, [key]: safeVal };
+        baseRef.current = merged;
+        try {
+          localStorage.setItem('jadmaa_cms_settings', JSON.stringify(merged));
+        } catch (_) {}
+        return merged;
       });
-      await adminApi.updateSetting(key, value);
+      if (key in draftRef.current) {
+        const next = { ...draftRef.current };
+        delete next[key];
+        draftRef.current = next;
+        setDraftSettings(next);
+      }
     } catch (err) {
       console.error(`Failed to update setting ${key}`, err);
       loadSettings();
@@ -210,6 +228,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         exitEditMode,
         setIsEditing: setEditMode,
         updateSetting,
+        refreshSettings: loadSettings
       }}
     >
       {children}
