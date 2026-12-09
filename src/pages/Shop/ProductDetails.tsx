@@ -346,9 +346,6 @@ export const ProductDetails: React.FC = () => {
                 <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#B12B2B] bg-red-50/80 px-2.5 py-0.5 rounded-full border border-red-100">
                   {categoryName}
                 </span>
-                <span className="text-[11px] font-mono text-gray-400">
-                  SKU: {product.sku || 'JADMAA-PROD'}
-                </span>
               </div>
 
               {/* Product Title */}
@@ -663,10 +660,6 @@ export const ProductDetails: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
-                    <span className="text-gray-500 font-medium">Product SKU</span>
-                    <span className="font-bold font-mono text-gray-900">{product.sku || 'JADMAA-PROD'}</span>
-                  </div>
                 </div>
               </div>
             </section>

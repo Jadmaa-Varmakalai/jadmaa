@@ -5,6 +5,7 @@ import type { BlogPost } from '../../lib/api/blogApi';
 import { Plus, Edit, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { ImageUpload } from '../../components/common/ImageUpload';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
 import { useModalHistory } from '../../hooks/useModalHistory';
 
 export const DEFAULT_BLOG_CONTACT_TEMPLATE = `<p>📍 <strong>JADMAA வர்மக்கலை:</strong> கும்பகோணம் | தஞ்சாவூர் | அரியலூர்</p>
@@ -177,14 +178,12 @@ export const BlogManager: React.FC = () => {
               </span>
             </div>
             <p className="text-[11px] text-gray-500 mb-1.5">
-              Write your article normally in plain text. Line breaks and paragraphs are formatted automatically.
+              Format headings, bold, italic, font size, alignment, lists, and links using the toolbar below.
             </p>
-            <textarea 
-              rows={14}
-              placeholder="Write your full article here in plain text..."
+            <RichTextEditor
               value={currentBlog.excerpt || ''}
-              onChange={(e) => setCurrentBlog({...currentBlog, excerpt: e.target.value})}
-              className="w-full px-4 py-3 text-base leading-relaxed font-sans border border-jadmaa-border rounded-lg focus:ring-1 focus:ring-jadmaa-red outline-none"
+              onChange={(html) => setCurrentBlog({ ...currentBlog, excerpt: html })}
+              placeholder="Write your full article here..."
             />
           </div>
 
