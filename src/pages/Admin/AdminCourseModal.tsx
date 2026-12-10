@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
 import { X, Video, PlayCircle, ExternalLink, BookOpen } from 'lucide-react';
 import { adminApi } from '../../lib/api/adminApi';
 import { ImageUpload } from '../../components/common/ImageUpload';
@@ -197,12 +198,11 @@ export const AdminCourseModal: React.FC<AdminCourseModalProps> = ({ isOpen, onCl
 
           <div className="space-y-1">
             <label className="text-sm font-bold text-gray-700">Description *</label>
-            <textarea 
-              required
-              rows={4}
+            <RichTextEditor
               value={formData.description}
-              onChange={e => setFormData({...formData, description: e.target.value})}
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-jadmaa-red resize-none"
+              onChange={(html) => setFormData({ ...formData, description: html })}
+              placeholder="Write the full course description..."
+              minHeight="160px"
             />
           </div>
 

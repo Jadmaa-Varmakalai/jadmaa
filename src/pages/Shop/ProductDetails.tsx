@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RichTextContent } from '../../components/common/RichTextContent';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { ResponsiveImage } from '../../components/common/ResponsiveImage';
@@ -598,11 +599,11 @@ export const ProductDetails: React.FC = () => {
                   </h2>
                 </div>
 
-                <div className="prose prose-sm sm:prose text-[#5C5148] max-w-none leading-relaxed whitespace-pre-line">
-                  {product.description || (
-                    <p className="text-gray-400 italic">No description provided for this product.</p>
-                  )}
-                </div>
+                {product.description ? (
+                  <RichTextContent content={product.description} className="text-[#5C5148] leading-relaxed" />
+                ) : (
+                  <p className="text-gray-400 italic">No description provided for this product.</p>
+                )}
               </div>
             </section>
 

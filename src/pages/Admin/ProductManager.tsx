@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { RichTextEditor } from '../../components/common/RichTextEditor';
 import { Link } from 'react-router-dom';
 import { productApi } from '../../lib/api/productApi';
 import type { Product, ProductCategory } from '../../lib/api/productApi';
@@ -948,13 +949,11 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
               {/* Description */}
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Product Description *</label>
-                <textarea
-                  rows={4}
+                <RichTextEditor
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={setDescription}
                   placeholder="Detail the materials, sizing, purpose, and highlights of this item..."
-                  required
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red"
+                  minHeight="160px"
                 />
               </div>
 

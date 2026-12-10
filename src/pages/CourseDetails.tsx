@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RichTextContent } from '../components/common/RichTextContent';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { SEO, buildCourseSchema } from '../components/common/SEO';
 import { CurriculumAccordion } from '../components/courses/CurriculumAccordion';
@@ -499,9 +500,10 @@ export const CourseDetails: React.FC = () => {
                 
                 {/* Intro Overview */}
                 <div className="space-y-4">
-                  <p className="text-base sm:text-lg text-[#334155] leading-relaxed font-normal">
-                    {course.description || `${displayTitle} is where almost every JADMAA student begins. Over the course period you build the physical base, the movement vocabulary and the discipline that everything else in Varmakalai rests on. No prior martial arts experience is expected — most people who join this course have never trained in anything before.`}
-                  </p>
+                  <RichTextContent
+                    content={course.description || `${displayTitle} is where almost every JADMAA student begins. Over the course period you build the physical base, the movement vocabulary and the discipline that everything else in Varmakalai rests on. No prior martial arts experience is expected — most people who join this course have never trained in anything before.`}
+                    className="text-base sm:text-lg text-[#334155] leading-relaxed font-normal"
+                  />
                 </div>
 
                 {/* Section: What Varmakalai actually is */}

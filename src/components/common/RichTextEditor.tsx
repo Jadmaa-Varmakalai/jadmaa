@@ -20,6 +20,7 @@ interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
+  minHeight?: string;
 }
 
 /**
@@ -42,6 +43,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   value,
   onChange,
   placeholder = 'Write your article content here...',
+  minHeight = '240px',
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const isInternalChange = useRef(false);
@@ -134,6 +136,17 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
 
         <div className="w-px h-5 bg-gray-300 mx-1" />
 
+        {/* Text Color Picker */}
+        <label className="flex items-center gap-1 px-1.5 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-gray-700 cursor-pointer" title="Text Color">
+          <span>A</span>
+          <input
+            type="color"
+            defaultValue="#2B2521"
+            onChange={(e) => exec('foreColor', e.target.value)}
+            className="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer"
+          />
+        </label>
+
         {/* Alignment */}
         <button type="button" onClick={() => exec('justifyLeft')} className={btnClass} title="Align Left">
           <AlignLeft className="w-4 h-4" />
@@ -182,7 +195,8 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         suppressContentEditableWarning
         onInput={emitChange}
         data-placeholder={placeholder}
-        className="min-h-[260px] max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline"
+        style={{ minHeight }}
+        className="max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline"
       />
     </div>
   );
