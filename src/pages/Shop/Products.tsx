@@ -8,7 +8,7 @@ import { productApi } from '../../lib/api/productApi';
 import type { Product } from '../../lib/api/productApi';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { EditableText } from '../../components/common/EditableText';
+import { useSiteContent } from '../../context/SiteContentContext';
 import { PageHeader } from '../../components/common/PageHeader';
 import {
   SlidersHorizontal,
@@ -26,6 +26,8 @@ import {
 
 export const Products: React.FC = () => {
   const { user } = useAuth();
+  const { content } = useSiteContent();
+  const shopCopy = content.shop;
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -124,20 +126,14 @@ export const Products: React.FC = () => {
 
       {/* Hero Banner */}
       <PageHeader
-        eyebrow="Authentic Store & Gear"
+        eyebrow={shopCopy.eyebrow}
         title={
-          <EditableText
-            settingKey="shop.hero.title"
-            defaultText='Dojo Gear & <span class="text-jadmaa-red">Martial Arts Equipment</span>'
-          />
+          <>
+            {shopCopy.titlePrefix}
+            <span className="text-jadmaa-red">{shopCopy.titleHighlight}</span>
+          </>
         }
-        subtitle={
-          <EditableText
-            settingKey="shop.hero.subtitle"
-            defaultText="Equip your journey with authentic uniforms, sparring protection, master belts, and training equipment for practitioners."
-            multiline
-          />
-        }
+        subtitle={shopCopy.subtitle}
       />
 
       {/* Admin Quick Action Banner on Public Store */}
@@ -168,11 +164,11 @@ export const Products: React.FC = () => {
       )}
 
       {/* Main Catalog Section */}
-      <section className="py-10 bg-[#F2EDE4] min-h-screen text-left">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
+      <section className="py-8 sm:py-10 bg-[#F2EDE4] min-h-screen text-left">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6 sm:space-y-8">
           
           {/* Controls: Search, Filter & Sort */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 sm:gap-4">
             
             {/* Search Input with Brand Search Icon */}
             <div className="relative flex-1 w-full md:max-w-md">
@@ -182,7 +178,7 @@ export const Products: React.FC = () => {
                 placeholder="Search products, gear, equipment..."
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 text-xs sm:text-sm rounded-xl border border-[#E8DDD0] bg-[#FAF8F5] text-[#2B2521] placeholder-[#5C5148]/60 focus:bg-white focus:border-jadmaa-red focus:ring-1 focus:ring-jadmaa-red outline-none transition"
+                className="w-full pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-[#E8DDD0] bg-[#FAF8F5] text-[#2B2521] placeholder-[#5C5148]/60 focus:bg-white focus:border-jadmaa-red focus:ring-1 focus:ring-jadmaa-red outline-none transition"
               />
               {searchQuery && (
                 <button
@@ -198,28 +194,28 @@ export const Products: React.FC = () => {
             </div>
 
             {/* Sort & In-Stock Filter */}
-            <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
-              <span className="text-xs font-semibold text-gray-500 shrink-0">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-3">
+              <span className="col-span-2 sm:col-span-1 text-xs font-semibold text-gray-500 shrink-0">
                 Showing {products.length} product{products.length === 1 ? '' : 's'}
               </span>
 
-              <label className="flex items-center gap-2 text-xs font-semibold text-gray-600 cursor-pointer select-none bg-gray-50 px-3 py-2 rounded-xl border border-gray-200/80 hover:bg-gray-100 transition">
+              <label className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs font-semibold text-gray-600 cursor-pointer select-none bg-gray-50 px-2.5 sm:px-3 py-2 rounded-xl border border-gray-200/80 hover:bg-gray-100 transition min-w-0">
                 <input
                   type="checkbox"
                   checked={inStockOnly}
                   onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="w-4 h-4 text-jadmaa-red rounded focus:ring-jadmaa-red border-gray-300"
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-jadmaa-red rounded focus:ring-jadmaa-red border-gray-300 shrink-0"
                 />
-                <span>In Stock Only</span>
+                <span className="truncate">In Stock Only</span>
               </label>
 
-              <div className="flex items-center gap-1.5 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-200/80">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-gray-500" />
-                <span className="text-xs text-gray-500 font-medium">Sort:</span>
+              <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-gray-200/80 min-w-0">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                <span className="text-xs text-gray-500 font-medium hidden sm:inline">Sort:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="text-xs font-bold text-gray-800 bg-transparent focus:outline-none cursor-pointer"
+                  className="text-xs font-bold text-gray-800 bg-transparent focus:outline-none cursor-pointer w-full sm:w-auto min-w-0 truncate"
                 >
                   <option value="featured">Featured</option>
                   <option value="newest">Newest First</option>
@@ -280,7 +276,7 @@ export const Products: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}

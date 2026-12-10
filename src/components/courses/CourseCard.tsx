@@ -61,16 +61,16 @@ export const CourseCard: React.FC<CourseCardProps> = ({ course, hidePrice = fals
   return (
     <div className={`jd-card group w-full flex flex-col bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-[#EBE4DC] shadow-[0_2px_12px_rgba(43,37,33,0.05)] hover:shadow-[0_12px_28px_rgba(177,43,43,0.11)] hover:border-[#E2C7B8] transition-all duration-300 h-full ${className}`}>
 
-      {/* ── 1. Thumbnail with Badges (Aspect 16/10) ── */}
-      <div className="relative w-full aspect-[16/10] overflow-hidden bg-gray-100 border-b border-[#F0EBE4]">
+      {/* ── 1. Thumbnail with Badges (Compact 16/9 on mobile, 16/10 on tablet+) ── */}
+      <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] overflow-hidden bg-gray-100 border-b border-[#F0EBE4]">
         <ResponsiveImage
           src={thumbnailSrc}
           alt={cleanTitle}
           width={400}
           height={250}
           aspectRatio="16/10"
-          sizes="(max-width: 640px) 78vw, (max-width: 1024px) 33vw, 290px"
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          sizes="(max-width: 640px) 72vw, (max-width: 1024px) 33vw, 290px"
+          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
         />
         {/* Soft bottom gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />

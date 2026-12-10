@@ -144,7 +144,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       {/* Static Sidebar Container (Desktop: fixed static flex child 100vh; Mobile: fixed off-canvas drawer) */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#FAF6F0] border-r border-[#E8DDD0] shadow-md flex flex-col h-screen
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[#FAF6F0] border-r border-[#E8DDD0] shadow-md flex flex-col h-[100dvh]
           lg:static lg:z-auto lg:h-full lg:w-64 lg:shrink-0 lg:shadow-none
           ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           transition-transform duration-200 ease-out lg:transition-none
@@ -244,8 +244,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-[#2B2521] truncate">{user?.name || 'User'}</p>
-              <p className="text-[10px] text-[#5C5148] truncate">{user?.email}</p>
+              <p className="mb-0 text-xs font-bold text-[#2B2521] truncate">{user?.name || 'User'}</p>
+              <p className="mb-0 text-[0.625rem] text-[#5C5148] truncate">{user?.email}</p>
             </div>
 
             <button

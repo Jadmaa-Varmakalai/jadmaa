@@ -7,10 +7,13 @@ import type { BlogPost } from '../lib/api/blogApi';
 import { useAuth } from '../context/AuthContext';
 import { FileText } from 'lucide-react';
 import { PageHeader } from '../components/common/PageHeader';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export const Blog: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { content } = useSiteContent();
+  const blogCopy = content.blog;
   const canManageBlogs = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN' || (user as any)?.isAdmin === true;
 
   const [blogs, setBlogs] = useState<BlogPost[]>(() => blogApi.getCachedBlogs());
@@ -59,9 +62,9 @@ export const Blog: React.FC = () => {
       <div className="bg-[#FAF6F0] min-h-screen text-left text-[#2B2521]">
         {/* Header Container */}
         <PageHeader
-          eyebrow="Knowledge & Insights"
-          title="Varmakalai Blog"
-          subtitle="Insights on Varmakalai (Varma Kalai) martial arts training, self-defence, and traditional Varma treatment — from the JADMAA Varmakalai team."
+          eyebrow={blogCopy.eyebrow}
+          title={blogCopy.title}
+          subtitle={blogCopy.subtitle}
           rightSlot={
             canManageBlogs ? (
               <div className="flex items-center gap-3 shrink-0">
@@ -79,14 +82,14 @@ export const Blog: React.FC = () => {
         />
 
         {/* Blog Posts Grid Section */}
-        <section className="py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
+        <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
             {loading && blogs.length === 0 ? (
               <div className="text-center py-20 text-[#7A6E65]">Loading articles...</div>
             ) : error && blogs.length === 0 ? (
               <div className="text-center py-20 text-[#B12B2B]">Error: {error}</div>
             ) : blogs.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch justify-items-center" data-aos="fade-up">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch justify-items-center" data-aos="fade-up">
                 {blogs.map((blog, idx) => (
                   <div key={blog.id} data-aos="fade-up" data-aos-delay={(idx % 4) * 80} className="w-full flex justify-center">
                     <BlogCard 
@@ -100,9 +103,9 @@ export const Blog: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-20 bg-white rounded-[14px] border border-[#E8DDD0]">
-                <h3 className="font-bold text-xl text-[#2B2521] mb-2">No articles yet</h3>
-                <p className="text-[15px] text-[#7A6E65]">Check back soon for new insights and stories.</p>
+              <div className="text-center py-16 sm:py-20 bg-white rounded-[14px] border border-[#E8DDD0]">
+                <h3 className="font-bold text-xl text-[#2B2521] mb-2">{blogCopy.emptyTitle}</h3>
+                <p className="text-[0.9375rem] text-[#7A6E65]">{blogCopy.emptyDescription}</p>
                 {canManageBlogs && (
                   <button
                     onClick={() => navigate('/admin/blogs')}

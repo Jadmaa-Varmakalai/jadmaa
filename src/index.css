@@ -11,19 +11,27 @@
   --jadmaa-text: #5C5148;
   --jadmaa-cream: #FAF6F0;
   --jadmaa-border: #E8DDD0;
+  --mobile-scale: 1;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
   }
+  @media (max-width: 767px) {
+    html:not(.mobile-desktop-mode) {
+      font-size: clamp(13.5px, calc(6.08px + 2.1017vw), 16px);
+    }
+  }
   body {
     font-family: 'Poppins', sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 400;
     line-height: 1.6;
     color: #2B2521;
@@ -35,7 +43,7 @@
   }
   p {
     font-family: 'Poppins', sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     line-height: 1.65;
     font-weight: 400;
     color: #5C5148;
@@ -85,17 +93,19 @@
   margin-bottom: max(12px, env(safe-area-inset-bottom, 12px));
 }
 
-/* Ensure inputs on mobile have min 16px font to prevent iOS Safari auto-zooming */
-@media screen and (max-width: 768px) {
-  input[type="text"],
-  input[type="email"],
-  input[type="password"],
-  input[type="number"],
-  input[type="tel"],
-  input[type="search"],
-  select,
-  textarea {
-    font-size: 16px !important;
+/* Prevent iOS Safari auto-zoom on form focus without inflating compact Android inputs/selects */
+@supports (-webkit-touch-callout: none) {
+  @media screen and (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="search"],
+    select,
+    textarea {
+      font-size: max(16px, 1rem) !important;
+    }
   }
 }
 
@@ -122,10 +132,10 @@ h1.font-black, h2.font-black {
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 0.875rem;
   line-height: 1.4;
-  padding: 9px 18px;
-  border-radius: 8px;
+  padding: 0.5625rem 1.125rem;
+  border-radius: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -136,8 +146,8 @@ h1.font-black, h2.font-black {
 
 @media (min-width: 640px) {
   .btn-jadmaa-primary {
-    font-size: 15px;
-    padding: 13px 28px;
+    font-size: 0.9375rem;
+    padding: 0.8125rem 1.75rem;
   }
 }
 
@@ -163,10 +173,10 @@ h1.font-black, h2.font-black {
   color: #B12B2B;
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 0.875rem;
   line-height: 1.4;
-  padding: 8px 18px;
-  border-radius: 8px;
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -176,8 +186,8 @@ h1.font-black, h2.font-black {
 
 @media (min-width: 640px) {
   .btn-jadmaa-outline {
-    font-size: 15px;
-    padding: 12px 28px;
+    font-size: 0.9375rem;
+    padding: 0.75rem 1.75rem;
   }
 }
 
@@ -298,7 +308,8 @@ h1.font-black, h2.font-black {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-jd-pop {
+  .animate-jd-pop,
+  .animate-jd-hero-float {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -536,13 +547,13 @@ a[role="button"]:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 18px;
-  border-radius: 8px;
+  padding: 0.5625rem 1.125rem;
+  border-radius: 0.5rem;
   border: 1.5px solid #B12B2B;
   color: #B12B2B;
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
@@ -656,14 +667,14 @@ a[role="button"]:active {
    SECTION SPACING SYSTEM
    Consistent vertical rhythm across pages
    ========================================== */
-.section-sm  { padding-top: 48px;  padding-bottom: 48px; }
-.section-md  { padding-top: 80px;  padding-bottom: 80px; }
-.section-lg  { padding-top: 112px; padding-bottom: 112px; }
+.section-sm  { padding-top: 3rem;  padding-bottom: 3rem; }
+.section-md  { padding-top: 5rem;  padding-bottom: 5rem; }
+.section-lg  { padding-top: 7rem;  padding-bottom: 7rem; }
 
 @media (max-width: 768px) {
-  .section-sm  { padding-top: 32px;  padding-bottom: 32px; }
-  .section-md  { padding-top: 48px;  padding-bottom: 48px; }
-  .section-lg  { padding-top: 64px;  padding-bottom: 64px; }
+  .section-sm  { padding-top: 2rem;  padding-bottom: 2rem; }
+  .section-md  { padding-top: 3rem;  padding-bottom: 3rem; }
+  .section-lg  { padding-top: 4rem;  padding-bottom: 4rem; }
 }
 
 /* ==========================================
@@ -718,7 +729,7 @@ a[role="button"]:active {
    ========================================== */
 .jadmaa-article-content h2 {
   font-family: inherit;
-  font-size: 25px;
+  font-size: 1.5625rem;
   font-weight: 700;
   line-height: 1.3em;
   color: #2B2521;
@@ -728,7 +739,7 @@ a[role="button"]:active {
 
 .jadmaa-article-content h3 {
   font-family: inherit;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.3em;
   color: #2B2521;
@@ -737,7 +748,7 @@ a[role="button"]:active {
 }
 
 .jadmaa-article-content p {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.8;
   color: #334155;
   margin-bottom: 1.25em;
@@ -756,7 +767,7 @@ a[role="button"]:active {
 }
 
 .jadmaa-article-content li {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.8;
   color: #334155;
   margin-bottom: 0.5em;

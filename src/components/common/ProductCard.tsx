@@ -87,28 +87,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       </Link>
 
       {/* ── 2. Card Body (Tightened Padding p-3 sm:p-4) ── */}
-      <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2.5 text-left">
+      <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2 text-left">
         <div>
           {/* Category / Sub-meta */}
-          <div className="flex items-center justify-between text-sm text-[#5C5148] font-medium mb-1.5">
-            <span className="uppercase tracking-wider font-semibold text-[#B12B2B] text-xs">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#5C5148] font-medium mb-1">
+            <span className="uppercase tracking-wider font-semibold text-[#B12B2B] text-[0.6875rem] sm:text-xs truncate">
               {categoryName}
             </span>
             {product.isDigital && (
-              <span className="text-sm text-[#5C5148]">Instant Access</span>
+              <span className="text-[0.6875rem] sm:text-xs text-[#5C5148] shrink-0">Instant Access</span>
             )}
           </div>
 
           {/* Title */}
           <Link to={`/products/${product.slug}`} className="block group-hover:text-jadmaa-red transition-colors">
-            <h3 className="text-lg sm:text-xl font-bold font-serif text-[#2B2521] leading-snug line-clamp-2 min-h-[3rem]">
+            <h3 className="text-base sm:text-lg font-bold font-serif text-[#2B2521] leading-snug line-clamp-2 min-h-[2.6rem] sm:min-h-[3rem]">
               {product.name}
             </h3>
           </Link>
 
           {/* Description */}
           {product.description && (
-            <p className="line-clamp-2 text-sm sm:text-base text-[#5C5148] leading-relaxed font-normal mt-1.5">
+            <p className="line-clamp-2 text-xs sm:text-sm text-[#5C5148] leading-relaxed font-normal mt-1 mb-0">
               {product.description}
             </p>
           )}
@@ -134,7 +134,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   onAddToCart(product);
                 }}
                 disabled={isJustAdded}
-                className={`inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg text-sm font-medium transition-all shadow-2xs cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-medium transition-all shadow-2xs cursor-pointer ${
                   isJustAdded
                     ? 'bg-emerald-600 text-white'
                     : 'bg-[#B12B2B] hover:bg-[#8F2020] text-white active:scale-95'
@@ -155,7 +155,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             )}
 
             {isOutOfStock && (
-              <span className="text-[11px] font-semibold text-gray-400">
+              <span className="text-[0.6875rem] font-semibold text-gray-400">
                 Unavailable
               </span>
             )}

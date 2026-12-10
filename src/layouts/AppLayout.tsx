@@ -10,7 +10,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#FAF6F0]">
+    <div className="h-[100dvh] w-full flex overflow-hidden bg-[#FAF6F0]">
       {/* Static Persistent Sidebar (Desktop: pinned 256px flex sibling; Mobile: off-canvas drawer) */}
       <AppSidebar
         isOpen={isMobileOpen}

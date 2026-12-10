@@ -4,11 +4,13 @@ import { SEO } from '../components/common/SEO';
 import { CourseCard, isOnlineCourse } from '../components/courses/CourseCard';
 import { Search, Filter, BookOpen, Video, MapPin, Layers, X } from 'lucide-react';
 import { courseApi } from '../lib/api/courseApi';
-import { EditableText } from '../components/common/EditableText';
 import { PageHeader } from '../components/common/PageHeader';
+import { useSiteContent } from '../context/SiteContentContext';
 import type { Course } from '../types';
 
 export const Courses: React.FC = () => {
+  const { content } = useSiteContent();
+  const coursesCopy = content.courses;
   const [courses, setCourses] = useState<Course[]>(() => courseApi.getCachedCourses());
   const [loading, setLoading] = useState(() => courseApi.getCachedCourses().length === 0);
   const [error, setError] = useState('');
@@ -104,36 +106,20 @@ export const Courses: React.FC = () => {
 
       {/* Page Header */}
       <PageHeader
-        eyebrow={
-          <EditableText
-            settingKey="courses.hero.eyebrow"
-            defaultText="Our Curriculum"
-          />
-        }
-        title={
-          <EditableText
-            settingKey="courses.hero.title"
-            defaultText="Courses & Training Programs"
-          />
-        }
-        subtitle={
-          <EditableText
-            settingKey="courses.hero.description"
-            defaultText="Recorded online courses for self-paced video learning, and in-person academy classes across our branches in Thanjavur, Kumbakonam, and Ariyalur."
-            multiline
-          />
-        }
+        eyebrow={coursesCopy.eyebrow}
+        title={coursesCopy.title}
+        subtitle={coursesCopy.subtitle}
       />
 
       {/* Course Catalog Content */}
-      <section className="py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
+      <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6 sm:space-y-8">
           
           {/* Top Format Selector (Online vs Branch) */}
-          <div className="flex flex-wrap items-center gap-3 p-1.5 bg-[#F0EBE3] rounded-2xl border border-[#E0D7CC] w-fit" data-aos="fade-up">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-1.5 bg-[#F0EBE3] rounded-2xl border border-[#E0D7CC] w-full sm:w-fit" data-aos="fade-up">
             <button
               onClick={() => setTrainingFilter('all')}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                 trainingFilter === 'all'
                   ? 'bg-white text-[#2B2521] shadow-sm'
                   : 'text-[#5C5148] hover:text-[#2B2521]'
@@ -144,7 +130,7 @@ export const Courses: React.FC = () => {
             </button>
             <button
               onClick={() => setTrainingFilter('online')}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                 trainingFilter === 'online'
                   ? 'bg-emerald-700 text-white shadow-sm'
                   : 'text-[#5C5148] hover:text-emerald-800'
@@ -155,7 +141,7 @@ export const Courses: React.FC = () => {
             </button>
             <button
               onClick={() => setTrainingFilter('branch')}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                 trainingFilter === 'branch'
                   ? 'bg-[#B12B2B] text-white shadow-sm'
                   : 'text-[#5C5148] hover:text-[#B12B2B]'
@@ -167,7 +153,7 @@ export const Courses: React.FC = () => {
           </div>
 
           {/* Filters Bar */}
-          <div className="bg-white p-5 rounded-2xl border border-jadmaa-border shadow-sm space-y-4" data-aos="fade-up">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-jadmaa-border shadow-sm space-y-4" data-aos="fade-up">
             
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               
@@ -244,16 +230,10 @@ export const Courses: React.FC = () => {
             <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-jadmaa-border space-y-3">
               <BookOpen className="w-10 h-10 text-gray-400 mx-auto" />
               <h3 className="font-heading font-extrabold text-lg text-jadmaa-charcoal">
-                <EditableText
-                  settingKey="courses.empty.title"
-                  defaultText="No courses match your criteria"
-                />
+                {coursesCopy.emptyTitle}
               </h3>
               <p className="text-sm text-jadmaa-textMuted max-w-md mx-auto">
-                <EditableText
-                  settingKey="courses.empty.description"
-                  defaultText="Try adjusting your format toggle, category tabs, or search keyword."
-                />
+                {coursesCopy.emptyDescription}
               </p>
               <button
                 onClick={() => { setTrainingFilter('all'); setSelectedCategory('All'); setSelectedLevel('All'); handleSearchChange(''); }}
@@ -264,7 +244,7 @@ export const Courses: React.FC = () => {
             </div>
           ) : trainingFilter === 'all' ? (
             /* ALL PROGRAMS VIEW: Clearly Separated Sections */
-            <div className="space-y-16">
+            <div className="space-y-12 sm:space-y-16">
               
               {/* 1. Recorded Online Courses Section */}
               {onlineCourses.length > 0 && (
@@ -272,17 +252,17 @@ export const Courses: React.FC = () => {
                   <div className="border-b border-[#E8DDD0] pb-4">
                     <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold uppercase tracking-wider">
                       <Video className="w-4 h-4" />
-                      <span>Recorded Video Learning</span>
+                      <span>{coursesCopy.onlineSectionEyebrow}</span>
                     </div>
                     <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937] mt-1">
-                      Recorded Online Courses
+                      {coursesCopy.onlineSectionTitle}
                     </h2>
                     <p className="text-sm sm:text-base text-[#4B5563] mt-1 max-w-3xl">
-                      Learn self-paced with recorded video lessons, progress tracking, and verifiable digital certification. Accessible through our online student learning portal.
+                      {coursesCopy.onlineSectionDescription}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch" data-aos="fade-up">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
                     {onlineCourses.map((course, idx) => (
                       <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
                         <CourseCard course={course} />
@@ -298,17 +278,17 @@ export const Courses: React.FC = () => {
                   <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">
                     <div className="flex items-center gap-2 text-[#B12B2B] text-xs font-bold uppercase tracking-wider">
                       <MapPin className="w-4 h-4" />
-                      <span>Academy Branch Training</span>
+                      <span>{coursesCopy.branchSectionEyebrow}</span>
                     </div>
                     <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937] mt-1">
-                      In-Person Branch Training
+                      {coursesCopy.branchSectionTitle}
                     </h2>
                     <p className="text-sm sm:text-base text-[#4B5563] mt-1 max-w-3xl">
-                      Hands-on traditional martial arts instruction under certified Aasans. Regular batches conducted at our branches in Thanjavur, Kumbakonam, and Ariyalur.
+                      {coursesCopy.branchSectionDescription}
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch" data-aos="fade-up">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
                     {branchCourses.map((course, idx) => (
                       <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
                         <CourseCard course={course} />
@@ -324,16 +304,16 @@ export const Courses: React.FC = () => {
             <div className="space-y-6">
               <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">
                 <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937]">
-                  {trainingFilter === 'online' ? 'Recorded Online Courses' : 'In-Person Branch Training'}
+                  {trainingFilter === 'online' ? coursesCopy.onlineSectionTitle : coursesCopy.branchSectionTitle}
                 </h2>
                 <p className="text-sm sm:text-base text-[#4B5563] mt-1">
                   {trainingFilter === 'online'
-                    ? 'Courses accessible via our self-paced recorded video learning with progress tracking and certification.'
-                    : 'Authentic academy training conducted in-person at our Thanjavur, Kumbakonam, and Ariyalur branches.'}
+                    ? coursesCopy.onlineSectionDescription
+                    : coursesCopy.branchSectionDescription}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch" data-aos="fade-up">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
                 {filteredCourses.map((course, idx) => (
                   <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
                     <CourseCard course={course} />
