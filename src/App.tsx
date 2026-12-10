@@ -6,6 +6,7 @@ import { Footer } from './components/layout/Footer';
 import { AppRoutes } from './routes/AppRoutes';
 import { AuthProvider } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
+import { SiteContentProvider } from './context/SiteContentContext';
 import { CartProvider } from './context/CartContext';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { WhatsAppButton } from './components/common/WhatsAppButton';
@@ -71,11 +72,13 @@ export function App() {
     <HelmetProvider>
       <BrowserRouter>
         <SettingsProvider>
-          <AuthProvider>
-            <CartProvider>
-              <AppContent />
-            </CartProvider>
-          </AuthProvider>
+          <SiteContentProvider>
+            <AuthProvider>
+              <CartProvider>
+                <AppContent />
+              </CartProvider>
+            </AuthProvider>
+          </SiteContentProvider>
         </SettingsProvider>
       </BrowserRouter>
     </HelmetProvider>
