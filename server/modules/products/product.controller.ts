@@ -941,24 +941,59 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: { message: 'Private or local network URLs are not permitted.' } });
     }
 
+    const isAmazon = host.includes('amazon.');
+    const suggestedCta = isAmazon ? 'Buy this Book on Amazon' : 'Buy Book Externally';
+
+    // Derive a clean fallback title from URL slug if external site blocks/times out
+    const slugSegment = parsed.pathname
+      .split('/')
+      .find((seg) => seg.length > 3 && !['dp', 'gp', 'product', 'ebook'].includes(seg.toLowerCase()) && !/^B0[A-Z0-9]{8}$/i.test(seg));
+    const fallbackTitle = slugSegment
+      ? decodeURIComponent(slugSegment).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
 
-    const response = await fetch(parsed.toString(), {
-      signal: controller.signal,
-      redirect: 'follow',
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
-      },
-    });
+    let response: globalThis.Response;
+    try {
+      response = await fetch(parsed.toString(), {
+        signal: controller.signal,
+        redirect: 'follow',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+      });
+    } catch (fetchErr: any) {
+      clearTimeout(timeout);
+      console.warn('[Products:fetchLinkMetadata:FetchFallback]', fetchErr?.message || fetchErr);
+      return res.json({
+        success: true,
+        data: {
+          title: fallbackTitle,
+          description: '',
+          coverImage: '',
+          suggestedCta,
+          partial: true,
+          message: 'External site timed out or blocked automated fetch. Title pre-filled from URL — please complete remaining details.',
+        },
+      });
+    }
     clearTimeout(timeout);
 
     if (!response.ok) {
-      return res.status(502).json({
-        success: false,
-        error: { message: `Could not fetch metadata (HTTP ${response.status}). You can still enter details manually.` },
+      return res.json({
+        success: true,
+        data: {
+          title: fallbackTitle,
+          description: '',
+          coverImage: '',
+          suggestedCta,
+          partial: true,
+          message: `External site returned HTTP ${response.status}. Title pre-filled from URL — please complete remaining details.`,
+        },
       });
     }
 
@@ -1001,26 +1036,32 @@ export const fetchLinkMetadata = async (req: Request, res: Response) => {
     }
 
     const description = extractMeta('og:description') || extractMeta('description') || '';
-    const isAmazon = host.includes('amazon.');
 
     return res.json({
       success: true,
       data: {
-        title: title
+        title: (title || fallbackTitle)
           .replace(/\s*:\s*Amazon\.(?:in|com)[^:]*:\s*Kindle Store.*$/i, '')
           .replace(/\s*:\s*Amazon\.in.*$/i, '')
           .replace(/\s*\|\s*Amazon\.com.*$/i, '')
           .trim(),
         description,
         coverImage,
-        suggestedCta: isAmazon ? 'Buy this Book on Amazon' : 'Buy Book Externally',
+        suggestedCta,
       },
     });
   } catch (err: any) {
     console.error('[Products:fetchLinkMetadata:Error]', err?.message || err);
-    return res.status(500).json({
-      success: false,
-      error: { message: 'Failed to fetch link metadata. Please enter the book details manually.' },
+    return res.json({
+      success: true,
+      data: {
+        title: '',
+        description: '',
+        coverImage: '',
+        suggestedCta: 'Buy Book Externally',
+        partial: true,
+        message: 'Could not auto-fetch metadata. Please enter the book details manually.',
+      },
     });
   }
 };
