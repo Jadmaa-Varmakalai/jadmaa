@@ -394,6 +394,49 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       pageCanonical = `${BASE_URL}/blog`;
       pageType = 'website';
     }
+    // 2c. About Page: /about
+    else if (urlPath === '/about') {
+      pageTitle = 'About JADMAA | Varma Aasan Bojagarajan & Thalaimai Aasan R. Rajendran';
+      pageDesc = 'Learn about JADMAA Varmakalai Academy, led by Varma Aasan Bojagarajan under the lineage of Thalaimai Aasan R. Rajendran. Authentic Varmakalai martial arts and Siddha therapy in Thanjavur, Kumbakonam & Ariyalur.';
+      pageImage = `${BASE_URL}/images/hero-master.png`;
+      pageImageMime = 'image/png';
+      pageCanonical = `${BASE_URL}/about`;
+      pageType = 'profile';
+      jsonLdSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        name: pageTitle,
+        description: pageDesc,
+        url: pageCanonical,
+        mainEntity: [
+          {
+            '@type': 'Person',
+            name: 'Varma Aasan Bojagarajan',
+            jobTitle: 'Founder & Chief Instructor, JADMAA Varmakalai',
+            image: pageImage,
+          },
+          {
+            '@type': 'Person',
+            name: 'Thalaimai Aasan R. Rajendran',
+            jobTitle: 'Grandmaster & Lineage Mentor, Varmakalai',
+          },
+        ],
+      };
+    }
+    // 2d. Courses Catalog: /courses
+    else if (urlPath === '/courses') {
+      pageTitle = 'Varmakalai Courses & Certifications | JADMAA Academy';
+      pageDesc = 'Explore structured online and offline Varmakalai courses including the Free Varmakalai Foundation Starter Course, Basic Varmakalai Training, and Varma Therapy.';
+      pageCanonical = `${BASE_URL}/courses`;
+      pageType = 'website';
+    }
+    // 2e. Products / Store Catalog: /products or /shop
+    else if (urlPath === '/products' || urlPath === '/shop') {
+      pageTitle = 'Official JADMAA Store | Varmakalai eBooks, Literature & Training Gear';
+      pageDesc = 'Shop authentic Siddhar Varma eBooks, traditional literature, herbal oils, and Varmakalai training equipment from JADMAA.';
+      pageCanonical = `${BASE_URL}/products`;
+      pageType = 'website';
+    }
     // 3. Campaign Offer: /offers/:slug
     else if (urlPath.startsWith('/offers/')) {
       const slug = urlPath.replace('/offers/', '').split('?')[0].trim();
