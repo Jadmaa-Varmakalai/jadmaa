@@ -504,13 +504,12 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           ${tspanLines}
         </text>
 
-        <!-- Middle/Bottom: Branding below logo (logo at top=290, height=150 -> bottom 440) -->
-        <text x="300" y="485" text-anchor="middle">
+        <!-- Middle/Bottom: Branding below logo (logo at top=310, height=160 -> bottom 470) -->
+        <text x="300" y="510" text-anchor="middle">
           <tspan class="brand-jadmaa">JADMAA </tspan><tspan dx="8" class="brand-varmakalai">VARMAKALAI</tspan>
         </text>
-        <text x="300" y="518" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
-        <line x1="120" y1="565" x2="480" y2="565" stroke="#E8DDD0" stroke-width="1.2" />
-        <text x="300" y="610" class="attribution">Varma Aasan BOJAGARAJAN</text>
+        <line x1="120" y1="560" x2="480" y2="560" stroke="#E8DDD0" stroke-width="1.2" />
+        <text x="300" y="605" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
       </svg>
     `);
 
@@ -522,7 +521,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
     if (logoBuf) {
       composites.push({
         input: logoBuf,
-        top: 290,
+        top: 310,
         left: leftWidth + Math.round((rightWidth - logoSize) / 2)
       });
     }

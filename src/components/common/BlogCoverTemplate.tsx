@@ -89,12 +89,12 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           </p>
         </div>
 
-        {/* 2. Middle Zone: JADMAA logo + branding + tagline */}
-        <div className="flex flex-col items-center justify-center my-auto shrink-0">
+        {/* 2. Middle Zone: Slightly larger JADMAA logo shifted slightly downward + branding */}
+        <div className="flex flex-col items-center justify-center my-auto pt-2 shrink-0">
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-16 sm:h-20 md:h-24 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
+            className="h-20 sm:h-24 md:h-28 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
             loading="eager"
           />
           <div className="mt-1.5 text-center leading-none">
@@ -106,16 +106,13 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
                 VARMAKALAI
               </span>
             </div>
-            <p className="mt-0.5 text-[#6B5E54] text-[7px] sm:text-[8.5px] md:text-[10px] font-semibold tracking-[0.08em] uppercase leading-none">
-              Ancient Power. Modern Training.
-            </p>
           </div>
         </div>
 
-        {/* 3. Bottom Zone: Dead-Centered Single-Line Attribution */}
+        {/* 3. Bottom Zone: Single-Line Tagline */}
         <div className="w-full pt-1.5 mt-2 border-t border-[#E8DDD0]/60 flex items-center justify-center text-center shrink-0">
-          <span className="text-[#B12B2B] text-[8px] sm:text-[9.5px] md:text-[11px] font-bold tracking-normal whitespace-nowrap text-center leading-none">
-            Varma Aasan BOJAGARAJAN
+          <span className="text-[7.5px] sm:text-[9px] md:text-[10px] font-bold text-[#5C5148] tracking-[0.08em] uppercase whitespace-nowrap text-center leading-none">
+            ANCIENT POWER. MODERN TRAINING.
           </span>
         </div>
       </div>

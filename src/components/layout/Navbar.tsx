@@ -531,7 +531,7 @@ export const Navbar: React.FC = () => {
                     Login / Register
                   </Link>
                   <Link
-                    to="/contact"
+                    to="/contact#contact-form"
                     onClick={() => setIsOpen(false)}
                     className="flex items-center justify-center min-h-[44px] w-full py-2 text-xs font-bold text-[#5C5148] hover:text-[#B12B2B] transition"
                   >

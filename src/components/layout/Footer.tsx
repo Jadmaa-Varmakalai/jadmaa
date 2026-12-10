@@ -38,13 +38,13 @@ export const Footer: React.FC = () => {
         
         {/* Mobile: Logo & Social Header (Full width centered above columns) */}
         <div className="w-full flex flex-col items-center text-center mb-8 md:hidden">
-          <Link to="/" className="inline-block mb-1.5">
+          <Link to="/" className="inline-block mb-0.5 overflow-hidden">
             <img
               src="/images/logo-1.png"
               alt="JADMAA Varmakalai Academy logo"
               width={120}
               height={120}
-              className="w-[120px] h-auto block mx-auto object-contain"
+              className="w-[120px] h-[96px] block mx-auto object-cover object-top"
               loading="eager"
               decoding="async"
             />
@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
           <h4 className="font-heading font-bold text-[18px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
             JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
           </h4>
-          <p className="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#E8DDD0]/80 mt-1 mb-4">
+          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#E8DDD0]/80 mt-1 mb-4 whitespace-nowrap">
             ANCIENT POWER. MODERN TRAINING.
           </p>
 
@@ -122,13 +122,13 @@ export const Footer: React.FC = () => {
           
           {/* Desktop Only Column 1: Logo & Socials */}
           <div className="hidden md:flex md:flex-col md:items-center md:text-center">
-            <Link to="/" className="inline-block mb-1.5">
+            <Link to="/" className="inline-block mb-0.5 overflow-hidden">
               <img
                 src="/images/logo-1.png"
                 alt="JADMAA Varmakalai Academy logo"
                 width={125}
                 height={125}
-                className="w-[125px] h-auto block mx-auto object-contain"
+                className="w-[125px] h-[100px] block mx-auto object-cover object-top"
                 loading="eager"
                 decoding="async"
               />
@@ -137,7 +137,7 @@ export const Footer: React.FC = () => {
             <h4 className="font-heading font-bold text-[17px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
               JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
             </h4>
-            <p className="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#E8DDD0]/80 mt-1 mb-3.5">
+            <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#E8DDD0]/80 mt-1 mb-3.5 whitespace-nowrap">
               ANCIENT POWER. MODERN TRAINING.
             </p>
 

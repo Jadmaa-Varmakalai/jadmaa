@@ -9,6 +9,6 @@ export const mainNavItems: NavItem[] = [
   { id: "nav-about", label: "About", href: "/about" },
   { id: "nav-courses", label: "Courses", href: "/courses" },
   { id: "nav-products", label: "Shop", href: "/products" },
-  { id: "nav-contact", label: "Contact", href: "/contact" },
+  { id: "nav-contact", label: "Contact", href: "/contact#contact-form" },
   { id: "nav-blog", label: "Blog", href: "/blog" },
 ];
