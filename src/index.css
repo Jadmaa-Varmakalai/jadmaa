@@ -727,6 +727,16 @@ a[role="button"]:active {
 /* ==========================================
    JADMAA BLOG ARTICLE CONTENT STYLING
    ========================================== */
+.jadmaa-article-content h1 {
+  font-family: inherit;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25em;
+  color: #2B2521;
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+}
+
 .jadmaa-article-content h2 {
   font-family: inherit;
   font-size: 1.5625rem;
@@ -747,12 +757,62 @@ a[role="button"]:active {
   margin-bottom: 0.5em;
 }
 
+.jadmaa-article-content h4 {
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35em;
+  color: #2B2521;
+  margin-top: 1.3em;
+  margin-bottom: 0.45em;
+}
+
 .jadmaa-article-content p {
   font-size: 1rem;
   line-height: 1.8;
   color: #334155;
   margin-bottom: 1.25em;
 }
+
+.jadmaa-article-content b,
+.jadmaa-article-content strong {
+  font-weight: 700;
+  color: inherit;
+}
+
+.jadmaa-article-content i,
+.jadmaa-article-content em {
+  font-style: italic;
+}
+
+.jadmaa-article-content u {
+  text-decoration: underline;
+}
+
+.jadmaa-article-content s,
+.jadmaa-article-content strike {
+  text-decoration: line-through;
+}
+
+.jadmaa-article-content blockquote {
+  border-left: 4px solid #B12B2B;
+  padding-left: 1em;
+  margin: 1.25em 0;
+  color: #5C5148;
+  font-style: italic;
+  background-color: #FAF6F0;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  border-radius: 0 8px 8px 0;
+}
+
+.jadmaa-article-content font[size="1"] { font-size: 12px; }
+.jadmaa-article-content font[size="2"] { font-size: 14px; }
+.jadmaa-article-content font[size="3"] { font-size: 16px; }
+.jadmaa-article-content font[size="4"] { font-size: 18px; }
+.jadmaa-article-content font[size="5"] { font-size: 22px; }
+.jadmaa-article-content font[size="6"] { font-size: 26px; }
+.jadmaa-article-content font[size="7"] { font-size: 32px; }
 
 .jadmaa-article-content ul,
 .jadmaa-article-content ol {

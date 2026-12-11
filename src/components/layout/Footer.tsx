@@ -53,7 +53,7 @@ export const Footer: React.FC = () => {
           <h4 className="font-heading font-bold text-[18px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
             JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
           </h4>
-          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#E8DDD0]/80 mt-1 mb-4 whitespace-nowrap">
+          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#FFFFFF] mt-1 mb-4 whitespace-nowrap">
             ANCIENT POWER. MODERN TRAINING.
           </p>
 
@@ -137,7 +137,7 @@ export const Footer: React.FC = () => {
             <h4 className="font-heading font-bold text-[17px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
               JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
             </h4>
-            <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#E8DDD0]/80 mt-1 mb-3.5 whitespace-nowrap">
+            <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#FFFFFF] mt-1 mb-3.5 whitespace-nowrap">
               ANCIENT POWER. MODERN TRAINING.
             </p>
 

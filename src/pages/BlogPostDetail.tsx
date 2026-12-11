@@ -10,6 +10,8 @@ import { blogApi, cleanSlug } from "../lib/api/blogApi";
 import type { BlogPost } from '../lib/api/blogApi';
 import { useAuth } from '../context/AuthContext';
 import ReactMarkdown from 'react-markdown';
+import { RichTextContent } from '../components/common/RichTextContent';
+import { normalizeBlogContentForDisplay, stripHtmlTags } from '../utils/richTextUtils';
 
 interface FaqItem {
   question: string;
@@ -114,18 +116,9 @@ export const BlogPostDetail: React.FC = () => {
   }, [blog, allBlogs]);
 
   // Clean HTML check & stripped content (strip internal meta tags)
-  const cleanedContent = useMemo(() => {
-    if (!blog?.content) return '';
-    return blog.content
-      .replace(/^<!--topic:.*?-->\s*/, '')
-      .replace(/^<!--insideImage:.*?-->\s*/, '')
-      .replace(/<!--insideImage:.*?-->\s*/g, '');
+  const { content: cleanedContent, isHtml: isHtmlContent } = useMemo(() => {
+    return normalizeBlogContentForDisplay(blog?.content || '');
   }, [blog?.content]);
-
-  const isHtmlContent = useMemo(() => {
-    if (!cleanedContent) return false;
-    return /<[a-z][\s\S]*>/i.test(cleanedContent);
-  }, [cleanedContent]);
 
   // Resolve featured image URL (authentic thumbnail assigned to the blog card)
   const featuredImageUrl = useMemo(() => {
@@ -170,14 +163,14 @@ export const BlogPostDetail: React.FC = () => {
     <>
       <SEO 
         title={(blog as any).metaTitle || `${blog.title} | JADMAA`}
-        description={(blog as any).metaDesc || blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 160)}
+        description={(blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160)}
         keywords={(blog as any).keywords || 'traditional martial arts, wellness, jadmaa article'}
         image={`https://jadmaa.com/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`}
         url={`/blog/${encodeURIComponent(blog.slug)}`}
         type="article"
         schema={buildArticleSchema({
           title: blog.title,
-          description: (blog as any).metaDesc || (blog.excerpt ? blog.excerpt.slice(0, 160) : '') || blog.content.replace(/<[^>]+>/g, '').slice(0, 160),
+          description: (blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160),
           slug: blog.slug,
           authorName: blog.author?.name || 'Aasan Mr. Bojagarajan',
           datePublished: blog.createdAt,
@@ -233,12 +226,13 @@ export const BlogPostDetail: React.FC = () => {
                 />
               </div>
 
-              {/* 4. Blog Article Content (Plain-Text Body + Contact Details Template) */}
+              {/* 4. Blog Article Content (Rich Text Body + Contact Details Template) */}
               <div className="text-[15px] sm:text-[16px] text-[#334155] leading-[1.8] space-y-6 font-normal">
                 {blog.excerpt && blog.excerpt.trim() && (
-                  <div className="whitespace-pre-line text-[#334155] leading-[1.85]">
-                    {blog.excerpt}
-                  </div>
+                  <RichTextContent
+                    content={blog.excerpt}
+                    className="jadmaa-article-content"
+                  />
                 )}
 
                 {cleanedContent && (

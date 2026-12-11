@@ -14,10 +14,23 @@ const BLOGS_CACHE_TTL = 1000 * 60 * 5; // 5 minutes
 
 const defaultBlogs: any[] = defaultBlogsData as unknown as any[];
 
+function normalizeEncodedHtmlTags(raw: string): string {
+  if (!raw) return '';
+  const hasEscapedTags = /&lt;\/?(?:p|b|strong|i|em|u|s|span|div|h[1-6]|ul|ol|li|br|a|blockquote|font)\b[^&]*&gt;/i.test(raw);
+  if (!hasEscapedTags) return raw;
+  return raw
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/gi, "'")
+    .replace(/&amp;/g, '&');
+}
+
 function formatBlogResponse(b: any) {
   if (!b) return b;
   let topic = b.topic;
-  let content = b.content || '';
+  let content = normalizeEncodedHtmlTags(b.content || '');
+  const excerpt = b.excerpt ? normalizeEncodedHtmlTags(b.excerpt) : b.excerpt;
   const match = content.match(/^<!--topic:(.*?)-->\s*/);
   if (match) {
     topic = topic || match[1];
@@ -42,6 +55,8 @@ function formatBlogResponse(b: any) {
 
   return {
     ...b,
+    content,
+    excerpt,
     topic: topic || b.topic,
     thumbnailUrl,
     insideImageUrl
@@ -709,7 +724,8 @@ export const createBlog = async (req: Request, res: Response) => {
     const generatedSlug = generateSeoSlug(trimmedTitle, slug);
     const cleanSlugVal = await getUniqueSlug(prisma.blogPost, generatedSlug);
 
-    let finalContent = content || '';
+    let finalContent = normalizeEncodedHtmlTags(content || '');
+    const finalExcerpt = excerpt ? normalizeEncodedHtmlTags(excerpt) : null;
     if (topic && topic.trim()) {
       finalContent = finalContent.replace(/^<!--topic:.*?-->\s*/, '');
       finalContent = `<!--topic:${topic.trim()}-->\n` + finalContent;
@@ -720,10 +736,10 @@ export const createBlog = async (req: Request, res: Response) => {
         title: trimmedTitle,
         slug: cleanSlugVal,
         content: finalContent,
-        excerpt: excerpt || null,
+        excerpt: finalExcerpt,
         thumbnailUrl: thumbnailUrl || null,
         metaTitle: metaTitle?.trim() || `${trimmedTitle} | JADMAA Blog`,
-        metaDesc: metaDesc?.trim() || excerpt || finalContent.replace(/<[^>]+>/g, '').slice(0, 160),
+        metaDesc: metaDesc?.trim() || (finalExcerpt || finalContent).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160),
         keywords: keywords?.trim() || 'martial arts, wellness, traditional healing',
         published: published ?? true,
         authorId: userId
@@ -756,7 +772,8 @@ export const updateBlog = async (req: Request, res: Response) => {
       where: { OR: conditions }
     });
 
-    let finalContent = content !== undefined ? content : (existing?.content || '');
+    let finalContent = normalizeEncodedHtmlTags(content !== undefined ? content : (existing?.content || ''));
+    const normalizedExcerpt = excerpt !== undefined ? (excerpt ? normalizeEncodedHtmlTags(excerpt) : null) : existing?.excerpt;
     if (topic !== undefined) {
       finalContent = finalContent.replace(/^<!--topic:.*?-->\s*/, '');
       if (topic && topic.trim()) {
@@ -781,7 +798,7 @@ export const updateBlog = async (req: Request, res: Response) => {
           title: title ?? existing.title,
           slug: updatedSlug,
           content: finalContent,
-          excerpt: excerpt !== undefined ? excerpt : existing.excerpt,
+          excerpt: normalizedExcerpt,
           thumbnailUrl: thumbnailUrl !== undefined ? thumbnailUrl : existing.thumbnailUrl,
           metaTitle: metaTitle !== undefined ? (metaTitle ? metaTitle.trim() : null) : existing.metaTitle,
           metaDesc: metaDesc !== undefined ? (metaDesc ? metaDesc.trim() : null) : existing.metaDesc,
@@ -799,7 +816,7 @@ export const updateBlog = async (req: Request, res: Response) => {
           title: title || defaultMatch?.title || 'Untitled Article',
           slug: slug || defaultMatch?.slug || normalized,
           content: finalContent || defaultMatch?.content || '',
-          excerpt: excerpt !== undefined ? excerpt : (defaultMatch?.excerpt || null),
+          excerpt: normalizedExcerpt !== undefined ? normalizedExcerpt : (defaultMatch?.excerpt || null),
           thumbnailUrl: thumbnailUrl !== undefined ? thumbnailUrl : (defaultMatch?.thumbnailUrl || null),
           metaTitle: metaTitle !== undefined ? metaTitle : (defaultMatch?.metaTitle || `${title || 'Article'} | JADMAA Blog`),
           metaDesc: metaDesc !== undefined ? metaDesc : (defaultMatch?.metaDesc || null),

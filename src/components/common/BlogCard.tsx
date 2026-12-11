@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { ResponsiveImage } from './ResponsiveImage';
 import { ShareButton } from './ShareButton';
 import { ArrowRight, Edit, Trash2 } from 'lucide-react';
+import { stripHtmlTags } from '../../utils/richTextUtils';
 
 interface BlogCardProps {
   blog: BlogPost;
@@ -143,7 +144,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           {/* Excerpt — hidden on mobile to maintain compact scannability */}
           {blog.excerpt && (
             <p className="hidden sm:line-clamp-2 text-xs text-[#5C5148] leading-relaxed mt-1.5">
-              {blog.excerpt}
+              {stripHtmlTags(blog.excerpt)}
             </p>
           )}
         </div>
