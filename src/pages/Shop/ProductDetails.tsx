@@ -17,7 +17,6 @@ import {
   Plus,
   ArrowLeft,
   ChevronRight,
-  ChevronDown,
   AlertCircle,
   PackageCheck,
   Trash2,
@@ -25,9 +24,7 @@ import {
   Download,
   BookOpen,
   CheckCircle,
-  ShieldCheck,
   FileText,
-  Sparkles,
   Truck,
   Layers,
 } from 'lucide-react';
@@ -45,7 +42,6 @@ export const ProductDetails: React.FC = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
-  const [openPolicy, setOpenPolicy] = useState<string | null>('download');
 
   const [downloadAccess, setDownloadAccess] = useState<{
     hasAccess: boolean;
@@ -665,109 +661,7 @@ export const ProductDetails: React.FC = () => {
               </div>
             </section>
 
-            {/* Section 3: Policies & Support (Collapsible Accordion) */}
-            <section id="policies" className="scroll-mt-36">
-              <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E8DDD0] p-6 sm:p-10 shadow-2xs space-y-6">
-                <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
-                  <ShieldCheck className="w-5 h-5 text-[#B12B2B]" />
-                  <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#2B2521]">
-                    Policies, Delivery & Support
-                  </h2>
-                </div>
-
-                <div className="space-y-3">
-                  {/* Accordion 1: Delivery & Download Process */}
-                  <div className="border border-gray-200 rounded-xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setOpenPolicy(openPolicy === 'download' ? null : 'download')}
-                      className="w-full p-4 bg-gray-50 hover:bg-gray-100/80 transition flex items-center justify-between text-left cursor-pointer"
-                    >
-                      <span className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2">
-                        <Download className="w-4 h-4 text-[#B12B2B]" />
-                        <span>Instant Download & Delivery Process</span>
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-gray-500 transition-transform ${
-                          openPolicy === 'download' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {openPolicy === 'download' && (
-                      <div className="p-4 sm:p-5 bg-white text-xs sm:text-sm text-[#5C5148] leading-relaxed border-t border-gray-100 space-y-2">
-                        <p>
-                          For digital items, your download link is activated immediately upon successful
-                          Razorpay payment. You can download the complete archive directly from your
-                          order confirmation screen or your student portal anytime.
-                        </p>
-                        <p>
-                          Physical merchandise is safely packed and dispatched within 24–48 hours via
-                          reputed courier services with tracking information sent via SMS and email.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Accordion 2: Authenticity & Lineage Guarantee */}
-                  <div className="border border-gray-200 rounded-xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setOpenPolicy(openPolicy === 'authenticity' ? null : 'authenticity')}
-                      className="w-full p-4 bg-gray-50 hover:bg-gray-100/80 transition flex items-center justify-between text-left cursor-pointer"
-                    >
-                      <span className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#B12B2B]" />
-                        <span>Authenticity & Lineage Guarantee</span>
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-gray-500 transition-transform ${
-                          openPolicy === 'authenticity' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {openPolicy === 'authenticity' && (
-                      <div className="p-4 sm:p-5 bg-white text-xs sm:text-sm text-[#5C5148] leading-relaxed border-t border-gray-100 space-y-2">
-                        <p>
-                          Every publication and training manual is vetted by Master Trainer and senior
-                          lineage disciples of JADMAA Varmakalai. The texts retain original Tamil verses
-                          alongside clear explanatory commentaries for accurate, safe learning.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Accordion 3: Support & Queries Policy */}
-                  <div className="border border-gray-200 rounded-xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setOpenPolicy(openPolicy === 'support' ? null : 'support')}
-                      className="w-full p-4 bg-gray-50 hover:bg-gray-100/80 transition flex items-center justify-between text-left cursor-pointer"
-                    >
-                      <span className="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-[#B12B2B]" />
-                        <span>Support & Replacement Policy</span>
-                      </span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-gray-500 transition-transform ${
-                          openPolicy === 'support' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                    {openPolicy === 'support' && (
-                      <div className="p-4 sm:p-5 bg-white text-xs sm:text-sm text-[#5C5148] leading-relaxed border-t border-gray-100 space-y-2">
-                        <p>
-                          For any queries regarding product downloads, delivery, or replacements, please contact our team via our{' '}
-                          <Link to="/contact" className="text-[#B12B2B] font-semibold underline">Contact page</Link> or email{' '}
-                          <a href="mailto:support@jadmaa.com" className="text-[#B12B2B] font-semibold underline">support@jadmaa.com</a>.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 4: Customer Ratings & Reviews */}
+            {/* Section 3: Customer Ratings & Reviews */}
             <section id="reviews" className="scroll-mt-36">
               <ItemReviewsSection
                 targetType="PRODUCT"
