@@ -345,58 +345,39 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. WHAT IS VARMAKALAI SECTION (Blended Editorial Flow — No Separate Cards) */}
+      {/* 2. WHAT IS VARMAKALAI SECTION (Clean Flowing Editorial Paragraphs) */}
       <section className="py-12 lg:py-16 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
-          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
-            What is Varmakalai
-          </h2>
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+          <div className="max-w-4xl space-y-5">
+            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
+              What is Varmakalai
+            </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* The Sacred Science of Varma */}
-            <div className="space-y-4">
-              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
-                {about.sacredScience.eyebrow}
-              </span>
-              <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
-                {about.sacredScience.quote}
-              </blockquote>
-              <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line">
+            <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
+              {about.sacredScience.quote}
+            </blockquote>
+
+            <div className="space-y-4 font-body text-[15px] md:text-base text-[#5C5148] leading-[1.75]">
+              <p className="whitespace-pre-line">
                 {about.sacredScience.description}
               </p>
-              <div className="pt-1">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#2B2521] mb-1.5">
-                  {about.sacredScience.expressionsLabel}
-                </p>
-                <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed mb-0">
-                  {about.sacredScience.expressionsList}
-                </p>
-              </div>
-            </div>
 
-            {/* Lineage & Training Philosophy */}
-            <div className="space-y-4">
-              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
-                {about.lineage.eyebrow}
-              </span>
-              <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line">
+              <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed">
+                <strong className="text-[#2B2521]">{about.sacredScience.expressionsLabel}: </strong>
+                {about.sacredScience.expressionsList}
+              </p>
+
+              <p className="whitespace-pre-line">
                 {about.lineage.description}
               </p>
-            </div>
-          </div>
 
-          {/* Southern & Northern Traditions */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 pt-6 border-t border-[#E8DDD0]">
-            {about.traditions.map((tradition, idx) => (
-              <div key={`${tradition.title}-${idx}`} className="space-y-2.5">
-                <h3 className="font-heading font-semibold text-[22px] text-[#2B2521]">
-                  {tradition.title}
-                </h3>
-                <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line mb-0">
+              {about.traditions.map((tradition, idx) => (
+                <p key={`${tradition.title}-${idx}`} className="whitespace-pre-line">
+                  <strong className="text-[#2B2521] font-heading text-lg">{tradition.title}: </strong>
                   {tradition.description}
                 </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>
