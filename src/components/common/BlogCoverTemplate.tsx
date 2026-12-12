@@ -89,19 +89,19 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           </p>
         </div>
 
-        {/* 2. Middle Zone: Larger JADMAA logo shifted slightly downward */}
-        <div className="flex flex-col items-center justify-center my-auto mt-3 sm:mt-4 shrink-0">
+        {/* 2. Middle Zone: Enlarged, trimmed logo shifted slightly downward */}
+        <div className="flex flex-col items-center justify-center my-auto mt-3 sm:mt-4 shrink-0 overflow-hidden">
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-24 sm:h-28 md:h-32 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
+            className="h-24 sm:h-28 md:h-32 w-auto object-contain scale-125 mx-auto shrink-0 transition-transform duration-300 hover:scale-[1.3]"
             loading="eager"
           />
         </div>
 
-        {/* 3. Bottom Zone: Single-Line Tagline (No divider) */}
-        <div className="w-full text-center px-2 mx-auto pt-1.5 shrink-0">
-          <span className="text-[7.5px] sm:text-[10px] lg:text-[11px] font-semibold text-[#5C5148] tracking-[0.06em] sm:tracking-[0.12em] uppercase whitespace-nowrap leading-tight block">
+        {/* 3. Bottom Zone: Single-Line Tagline */}
+        <div className="w-full max-w-full px-1.5 text-center box-border overflow-hidden pt-1.5 shrink-0">
+          <span className="text-[6.5px] sm:text-[8.5px] lg:text-[10px] font-semibold text-[#5C5148] tracking-[0.03em] sm:tracking-[0.08em] uppercase whitespace-nowrap leading-none block">
             ANCIENT POWER. MODERN TRAINING.
           </span>
         </div>
