@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { useSettings } from './SettingsContext';
 import { mockBranches } from '../data/branches';
+import { sanitizePlainCmsText } from '../utils/richTextUtils';
 import type { Branch } from '../types';
 
 export interface SiteContentData {
@@ -109,8 +110,6 @@ export interface SiteContentData {
     lineage: {
       eyebrow: string;
       description: string;
-      quote: string;
-      motto: string;
     };
     traditions: Array<{
       title: string;
@@ -159,52 +158,76 @@ const SiteContentContext = createContext<SiteContentContextValue | undefined>(un
 export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useSettings();
 
-  const content = useMemo<SiteContentData>(() => ({
+  const content = useMemo<SiteContentData>(() => {
+    const clean = (key: string, fallback: string, multiline = false): string => {
+      const raw = settings[key];
+      if (!raw || !raw.trim()) return fallback;
+      const sanitized = sanitizePlainCmsText(raw, multiline);
+      return sanitized || fallback;
+    };
+
+    return {
     home: {
       hero: {
-        eyebrow: settings['home.hero.eyebrow'] || '1000+ Year Old Mother of Martial Arts',
-        title: settings['home.hero.title'] || 'Learn the Ancient Science of Varmakalai',
-        subtitle:
-          settings['home.hero.subtitle'] ||
+        eyebrow: clean('home.hero.eyebrow', '1000+ Year Old Mother of Martial Arts'),
+        title: clean('home.hero.title', 'Learn the Ancient Science of Varmakalai'),
+        subtitle: clean(
+          'home.hero.subtitle',
           'Empower your body, sharpen your mind, and preserve a timeless tradition through professional Varmakalai (Varma Kalai) martial arts training.',
-        primaryCtaLabel: settings['home.hero.cta1'] || 'Join Now',
+          true
+        ),
+        primaryCtaLabel: clean('home.hero.cta1', 'Join Now'),
         primaryCtaHref: '/contact',
-        secondaryCtaLabel: settings['home.hero.cta2'] || 'Book Demo',
+        secondaryCtaLabel: clean('home.hero.cta2', 'Book Demo'),
         secondaryCtaHref: '/contact',
       },
       stats: {
-        traditionValue: settings['home.stats.tradition.value'] || '1000',
-        traditionLabel: settings['home.stats.tradition'] || 'Years of Tradition',
-        branchesValue: settings['home.stats.branches.value'] || '3',
-        branchesLabel: settings['home.stats.branches'] || 'Branches',
-        coursesFallbackValue: settings['home.stats.courses.value'] || '5',
-        coursesLabel: settings['home.stats.courses'] || 'Structured Courses',
-        experienceValue: settings['home.stats.experience.value'] || '10',
-        experienceLabel: settings['home.stats.experience'] || 'Years Aasan Experience',
+        traditionValue: clean('home.stats.tradition.value', '1000'),
+        traditionLabel: clean('home.stats.tradition', 'Years of Tradition'),
+        branchesValue: clean('home.stats.branches.value', '3'),
+        branchesLabel: clean('home.stats.branches', 'Branches'),
+        coursesFallbackValue: clean('home.stats.courses.value', '5'),
+        coursesLabel: clean('home.stats.courses', 'Structured Courses'),
+        experienceValue: clean('home.stats.experience.value', '10'),
+        experienceLabel: clean('home.stats.experience', 'Years Aasan Experience'),
       },
       about: {
-        title: settings['home.about.title'] || 'Ancient Power. Modern Training.',
-        paragraph1:
-          settings['home.about.description'] ||
+        title: (() => {
+          const val = clean('home.about.title', 'About JADMAA Varmakalai');
+          return val === 'Ancient Power. Modern Training.' ? 'About JADMAA Varmakalai' : val;
+        })(),
+        paragraph1: clean(
+          'home.about.description',
           'JADMAA is dedicated to preserving and promoting the ancient Tamil martial art of Varmakalai (Varma Kalai / Varmakkalai) through structured, professional, and practical training. Our mission is to empower people of all ages with self-defence skills, physical fitness, discipline, confidence, and mental strength while preserving the rich cultural heritage passed down through generations.',
-        paragraph2:
-          settings['home.about.description_p2'] ||
+          true
+        ),
+        paragraph2: clean(
+          'home.about.description_p2',
           'Our training programs are carefully designed for children, teenagers, women, and adults, combining traditional Varma techniques with modern teaching methods in a safe and supportive learning environment.',
-        ctaLabel: settings['home.about.cta'] || 'Learn More',
+          true
+        ),
+        ctaLabel: clean('home.about.cta', 'Learn More'),
       },
       training: {
-        title: settings['home.training.title_v2'] || settings['home.training.title'] || 'Martial Arts Training at JADMAA Varmakalai',
-        subtitle:
-          settings['home.training.subtitle'] ||
+        title: clean(
+          'home.training.title_v2',
+          clean('home.training.title', 'Martial Arts Training at JADMAA Varmakalai')
+        ),
+        subtitle: clean(
+          'home.training.subtitle',
           'What we teach, who it is for, and what you gain from consistent practice.',
-        description:
-          settings['home.training.description'] ||
+          true
+        ),
+        description: clean(
+          'home.training.description',
           'At JADMAA, our authentic Varmakalai syllabus unites classical martial art discipline, vital point knowledge, effective self-defence techniques, and mental focus. Training is structured systematically from fundamentals to advanced applications under experienced Aasan guidance, ensuring safe practice for learners of all ages.',
+          true
+        ),
         highlights: [
-          settings['home.training.highlight1'] || 'Authentic Tamil Lineage',
-          settings['home.training.highlight2'] || 'Certified Aasan Guidance',
-          settings['home.training.highlight3'] || 'Systematic Level Progression',
-          settings['home.training.highlight4'] || 'All Age Groups & Backgrounds',
+          clean('home.training.highlight1', 'Authentic Tamil Lineage'),
+          clean('home.training.highlight2', 'Certified Aasan Guidance'),
+          clean('home.training.highlight3', 'Systematic Level Progression'),
+          clean('home.training.highlight4', 'All Age Groups & Backgrounds'),
         ],
         cards: [
           {
@@ -256,22 +279,27 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ],
       },
       courses: {
-        title: settings['home.courses.title'] || 'Featured Courses',
-        subtitle:
-          settings['home.courses.subtitle'] ||
-          'Online Recorded Courses • Offline Branch Training — explore our self-paced & guided programs.',
-        viewAllLabel: settings['home.courses.cta'] || 'View all courses',
+        title: clean('home.courses.title', 'Featured Courses'),
+        subtitle: clean(
+          'home.courses.subtitle',
+          'Online Recorded Courses • Offline Branch Training — explore our self-paced & guided programs.'
+        ),
+        viewAllLabel: clean('home.courses.cta', 'View all courses'),
       },
       wellness: {
-        title: settings['home.wellness.title'] || 'Varma Treatment & Traditional Wellness',
-        description:
-          settings['home.wellness.description'] ||
+        title: clean('home.wellness.title', 'Varma Treatment & Traditional Wellness'),
+        description: clean(
+          'home.wellness.description',
           'Varmakalai treatment is a traditional Tamil healing system that works by stimulating vital energy points (Varma Points) in the human body through controlled pressure and therapeutic touch. It is part of the ancient Siddha tradition associated with sages like Agathiyar — offering natural, drug-free therapy that improves energy circulation and provides fast pain relief without harmful side effects.',
+          true
+        ),
         ctaLabel: 'Enquire for Varma Treatment',
         ctaHref: '/contact?type=treatment',
-        disclaimer:
-          settings['home.wellness.disclaimer'] ||
+        disclaimer: clean(
+          'home.wellness.disclaimer',
           'Disclaimer: Varma treatment sessions are intended to support general well-being and are not a substitute for professional medical diagnosis or emergency care. Treatment outcomes vary based on individual assessment and condition.',
+          true
+        ),
         cards: [
           {
             id: 'pain-management',
@@ -322,45 +350,58 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
         ],
       },
       whyChoose: {
-        title: settings['home.why.title'] || 'Why Choose JADMAA?',
-        description:
-          settings['home.why.description'] ||
+        title: clean('home.why.title', 'Why Choose JADMAA?'),
+        description: clean(
+          'home.why.description',
           'We bridge ancient Tamil martial traditions with modern structured pedagogy, ensuring safe, effective, and transformative training for all age groups.',
-        ctaLabel: settings['home.why.cta'] || 'Learn More',
-        boxTitle: settings['home.why.box.title'] || 'Why Students Choose JADMAA',
+          true
+        ),
+        ctaLabel: clean('home.why.cta', 'Learn More'),
+        boxTitle: clean('home.why.box.title', 'Why Students Choose JADMAA'),
         points: [
-          settings['home.why.point1'] || 'Authentic Gurukulam Varma Training preserved free from commercial dilution.',
-          settings['home.why.point2'] || 'Experienced Instructors under qualified Aasan guidance.',
-          settings['home.why.point3'] || 'Dedicated branch centers in Thanjavur, Kumbakonam, and Ariyalur.',
-          settings['home.why.point4'] || 'Systematic level progression & recognized academy certifications.',
+          clean('home.why.point1', 'Authentic Gurukulam Varma Training preserved free from commercial dilution.'),
+          clean('home.why.point2', 'Experienced Instructors under qualified Aasan guidance.'),
+          clean('home.why.point3', 'Dedicated branch centers in Thanjavur, Kumbakonam, and Ariyalur.'),
+          clean('home.why.point4', 'Systematic level progression & recognized academy certifications.'),
         ],
       },
       branches: {
-        eyebrow: settings['home.branches.eyebrow'] || 'BRANCH LOCATIONS',
-        title: settings['home.branches.title'] || 'Our Training Centers',
-        subtitle:
-          settings['home.branches.subtitle'] ||
+        eyebrow: clean('home.branches.eyebrow', 'BRANCH LOCATIONS'),
+        title: clean('home.branches.title', 'Our Training Centers'),
+        subtitle: clean(
+          'home.branches.subtitle',
           'Visit our academies across Tamil Nadu for in-person training.',
+          true
+        ),
       },
       testimonials: {
-        eyebrow: settings['home.testimonials.eyebrow'] || 'STUDENT REVIEWS',
-        title: settings['home.testimonials.title'] || 'What Our Students Say',
+        eyebrow: clean('home.testimonials.eyebrow', 'STUDENT REVIEWS'),
+        title: clean('home.testimonials.title', 'What Our Students Say'),
       },
     },
     about: {
-      eyebrow: settings['about.eyebrow'] || 'Tradition & Lineage',
-      title: settings['about.title'] || 'About JADMAA Varmakalai',
-      tagline: settings['about.tagline'] || 'Preserving Tradition. Empowering Generations.',
+      eyebrow: clean('about.eyebrow', 'Tradition & Lineage'),
+      title: clean('about.title', 'About JADMAA Varmakalai'),
+      tagline: clean('about.tagline', 'Preserving Tradition. Empowering Generations.'),
       introParagraphs: [
-        settings['about.intro.p1'] ||
+        clean(
+          'about.intro.p1',
           'JADMAA Varmakalai is dedicated to preserving and promoting the ancient Tamil martial art of Varmakalai (also spelled Varma Kalai or Varmakkalai) through structured, professional, and practical training. Our mission is to empower people of all ages with self-defence skills, physical fitness, discipline, confidence, and mental strength while preserving the rich cultural heritage passed down through generations.',
-        settings['about.intro.p2'] ||
+          true
+        ),
+        clean(
+          'about.intro.p2',
           'Our training programs are carefully designed for children, teenagers, women, and adults, combining traditional Varmakalai techniques with modern teaching methods in a safe and supportive learning environment. Every student receives step-by-step guidance from experienced instructors.',
-        settings['about.intro.p3'] ||
+          true
+        ),
+        clean(
+          'about.intro.p3',
           'At JADMAA, we believe martial arts are more than combat techniques — they are a way of building character, improving focus, enhancing physical health, and developing leadership qualities.',
+          true
+        ),
       ],
       founder: {
-        heading: settings['about.founder.heading'] || 'Meet Our Founder',
+        heading: clean('about.founder.heading', 'Meet Our Founder'),
         photoCaption: 'Bojagarajan with his master, Aasan R. Rajendran of Madurai',
         roleLabel: 'Founder & Chief Instructor',
         name: 'Bojagarajan',
@@ -409,9 +450,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       lineage: {
         eyebrow: 'Our Lineage & Training Philosophy',
         description:
-          'Varmakalai is traditionally attributed to Agastya Siddhar of the Podhigai Hills, expanded by enlightened Siddhars including Bogar, Pulipaani, and Theraiyar. Founded by Bojagarajan, a direct disciple of Grandmaster R. Rajendran (Madurai), JADMAA carries forward 14+ years of dedicated training.',
-        quote: '“Keep him as a disciple for twelve years; if he proves wise and devoted, then impart the knowledge.”',
-        motto: 'Discipline before technique. Character before combat. Control before power.',
+          'Varmakalai is traditionally attributed to Agastya Siddhar of the Podhigai Hills, expanded by enlightened Siddhars including Bogar, Pulipaani, and Theraiyar.',
       },
       traditions: [
         {
@@ -430,15 +469,18 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ctaButtonLabel: 'Join Now',
     },
     courses: {
-      eyebrow: settings['courses.hero.eyebrow'] || 'Structured Curriculum',
-      title: settings['courses.hero.title'] || 'Varmakalai Training Programs',
-      subtitle:
-        settings['courses.hero.subtitle'] ||
+      eyebrow: clean('courses.hero.eyebrow', 'Structured Curriculum'),
+      title: clean('courses.hero.title', 'Varmakalai Training Programs'),
+      subtitle: clean(
+        'courses.hero.subtitle',
         'From foundational stances to master-level Siddha vital point sciences — select your learning pathway below.',
-      emptyTitle: settings['courses.empty.title'] || 'No courses match your criteria',
-      emptyDescription:
-        settings['courses.empty.description'] ||
-        'Try adjusting your format toggle, category tabs, or search keyword.',
+        true
+      ),
+      emptyTitle: clean('courses.empty.title', 'No courses match your criteria'),
+      emptyDescription: clean(
+        'courses.empty.description',
+        'Try adjusting your format toggle, category tabs, or search keyword.'
+      ),
       onlineSectionEyebrow: 'Recorded Video Learning',
       onlineSectionTitle: 'Recorded Online Courses',
       onlineSectionDescription:
@@ -466,7 +508,8 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     contact: {
       branches: mockBranches,
     },
-  }), [settings]);
+    };
+  }, [settings]);
 
   return (
     <SiteContentContext.Provider value={{ content }}>

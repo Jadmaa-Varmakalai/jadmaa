@@ -2,6 +2,32 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 import { fetchApi } from '../lib/api/apiClient';
 import { adminApi } from '../lib/api/adminApi';
 import { defaultCmsContent } from '../lib/cms/defaultContent';
+import { sanitizePlainCmsText } from '../utils/richTextUtils';
+
+const isPlainTextCmsKey = (key: string): boolean => {
+  if (!key) return false;
+  if (key === 'shop.hero.title') return false;
+  if (key.startsWith('legal.')) return false;
+  if (key.endsWith('.image') || key.endsWith('.logo') || key.endsWith('.link') || key.endsWith('.visible') || key.endsWith('.enabled')) return false;
+  if (key.includes('.social.')) return false;
+  return (
+    key.startsWith('home.') ||
+    key.startsWith('about.') ||
+    key.startsWith('courses.') ||
+    key.startsWith('contact.') ||
+    key.startsWith('site.header.') ||
+    key.startsWith('site.footer.')
+  );
+};
+
+const isMultilineCmsKey = (key: string): boolean =>
+  key.includes('subtitle') || key.includes('description') || key.includes('disclaimer') || key.includes('intro.p');
+
+const sanitizeSettingValue = (key: string, value: string): string => {
+  if (typeof value !== 'string') return '';
+  if (!isPlainTextCmsKey(key)) return value;
+  return sanitizePlainCmsText(value, isMultilineCmsKey(key));
+};
 
 interface SettingsContextType {
   settings: Record<string, string>;
@@ -44,7 +70,15 @@ const getInitialSettings = (): Record<string, string> => {
       if (parsed['home.training.title'] === 'Training at JADMAA') {
         parsed['home.training.title'] = 'Martial Arts Training at JADMAA Varmakalai';
       }
+      if (parsed['home.about.title'] === 'Ancient Power. Modern Training.') {
+        parsed['home.about.title'] = 'About JADMAA Varmakalai';
+      }
       delete parsed['home.training.title_v2'];
+      Object.keys(parsed).forEach((k) => {
+        if (typeof parsed[k] === 'string') {
+          parsed[k] = sanitizeSettingValue(k, parsed[k]);
+        }
+      });
       Object.assign(map, parsed);
     }
   } catch (_) {}
@@ -90,7 +124,12 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       if (res.data) {
         res.data.forEach((s: any) => {
           if (s.value !== undefined && s.value !== null) {
-            map[s.key] = s.value;
+            const sanitized = sanitizeSettingValue(s.key, String(s.value));
+            if (s.key === 'home.about.title' && sanitized === 'Ancient Power. Modern Training.') {
+              map[s.key] = 'About JADMAA Varmakalai';
+            } else {
+              map[s.key] = sanitized;
+            }
           }
         });
       }
@@ -111,13 +150,14 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [loadSettings]);
 
   const stageSetting = useCallback((key: string, value: string) => {
+    const cleanVal = sanitizeSettingValue(key, value);
     const originalValue = baseRef.current[key] ?? defaultCmsContent[key] ?? '';
     const nextDraft = { ...draftRef.current };
-    if (value === originalValue) {
+    if (cleanVal === originalValue) {
       if (!(key in nextDraft)) return;
       delete nextDraft[key];
     } else {
-      nextDraft[key] = value;
+      nextDraft[key] = cleanVal;
     }
     draftRef.current = nextDraft;
     setDraftSettings(nextDraft);
@@ -169,7 +209,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const updateSetting = async (key: string, value: string) => {
-    const safeVal = value ?? '';
+    const safeVal = sanitizeSettingValue(key, value ?? '');
     try {
       await adminApi.updateSetting(key, safeVal);
       setBaseSettings(prev => {

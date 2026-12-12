@@ -48,7 +48,7 @@ export const defaultCmsContent: Record<string, string> = {
 
   // Home: About Teaser
   'home.about.eyebrow': 'ABOUT JADMAA',
-  'home.about.title': 'Ancient Power. Modern Training.',
+  'home.about.title': 'About JADMAA Varmakalai',
   'home.about.description': 'JADMAA is dedicated to preserving and promoting the ancient Tamil martial art of Varmakalai (Varma Kalai / Varmakkalai) through structured, professional, and practical training. Formulated originally by Tamil Siddha masters, Varmakalai combines combat tactics with therapeutic pressure point rejuvenation.',
   'home.about.cta': 'Learn More',
 

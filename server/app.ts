@@ -131,11 +131,48 @@ app.get('/api/v1/settings', async (req, res) => {
       },
     });
 
+    const cleanPublicCmsValue = (key: string, val: string): string => {
+      if (!val || typeof val !== 'string') return val;
+      const isPlain =
+        key !== 'shop.hero.title' &&
+        !key.startsWith('legal.') &&
+        !key.endsWith('.image') &&
+        !key.endsWith('.logo') &&
+        !key.endsWith('.link') &&
+        !key.endsWith('.visible') &&
+        !key.endsWith('.enabled') &&
+        !key.includes('.social.') &&
+        (key.startsWith('home.') ||
+          key.startsWith('about.') ||
+          key.startsWith('courses.') ||
+          key.startsWith('contact.') ||
+          key.startsWith('site.header.') ||
+          key.startsWith('site.footer.'));
+      if (!isPlain) return val;
+      const isMultiline = key.includes('subtitle') || key.includes('description') || key.includes('disclaimer') || key.includes('intro.p');
+      return val
+        .replace(/<br\s*\/?>/gi, isMultiline ? '\n' : ' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\u00A0/g, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#8217;|&#39;|&#x27;/gi, "'")
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+    };
+
     const mappedSettings = settings.map((s) => {
-      if (s.key === 'home.hero.cta2' && (s.value === 'Book Demo Class' || !s.value)) {
+      const cleanedVal = cleanPublicCmsValue(s.key, s.value);
+      if (s.key === 'home.hero.cta2' && (cleanedVal === 'Book Demo Class' || !cleanedVal)) {
         return { ...s, value: 'Book Demo' };
       }
-      return s;
+      if (s.key === 'home.about.title' && cleanedVal === 'Ancient Power. Modern Training.') {
+        return { ...s, value: 'About JADMAA Varmakalai' };
+      }
+      return cleanedVal !== s.value ? { ...s, value: cleanedVal } : s;
     });
 
     setCachedPublicSettings(mappedSettings);

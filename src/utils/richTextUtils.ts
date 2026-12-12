@@ -244,12 +244,67 @@ export function stripHtmlTags(input: string): string {
   return decoded
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
+    .replace(/\u00A0/g, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
-    .replace(/&#8217;|&#39;/gi, "'")
+    .replace(/&#8217;|&#39;|&#x27;/gi, "'")
     .replace(/&mdash;/gi, '—')
+    .replace(/&ndash;/gi, '–')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/**
+ * Cleans CMS plain-text settings that may have legacy inline-editor HTML tags
+ * (e.g. "<span>Why Choose JADMAA ?</span>", "<div>...</div>", "<br>", "&nbsp;")
+ * so literal tags never appear on screen in React JSX text nodes.
+ */
+export function sanitizePlainCmsText(input: string, multiline = false): string {
+  if (!input || typeof input !== 'string') return '';
+
+  let decoded = unescapeHtmlIfEncoded(input);
+  // Decode any single-tag or partial entity-encoded HTML tags too
+  if (/&lt;\/?(?:span|div|p|b|strong|i|em|u|br|font|a|h[1-6])\b/i.test(decoded)) {
+    decoded = decoded
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;/gi, "'")
+      .replace(/&amp;/g, '&');
+  }
+
+  if (multiline) {
+    decoded = decoded
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li|h[1-6])>\s*<(?:p|div|li|h[1-6])\b[^>]*>/gi, '\n')
+      .replace(/<\/(?:p|div|li|h[1-6])>/gi, '\n');
+  } else {
+    decoded = decoded.replace(/<br\s*\/?>/gi, ' ');
+  }
+
+  decoded = decoded
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\u00A0/g, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#8217;|&#39;|&#x27;/gi, "'")
+    .replace(/&mdash;/gi, '—')
+    .replace(/&ndash;/gi, '–');
+
+  if (multiline) {
+    return decoded
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  return decoded.replace(/\s+/g, ' ').trim();
+}
+

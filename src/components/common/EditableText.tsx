@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useSettings } from '../../context/SettingsContext';
+import { sanitizePlainCmsText } from '../../utils/richTextUtils';
 import { Edit3 } from 'lucide-react';
 
 interface EditableTextProps {
@@ -9,15 +10,10 @@ interface EditableTextProps {
   multiline?: boolean;
 }
 
-const stripOuterSpan = (html: string): string => {
-  const trimmed = html.trim();
-  const match = trimmed.match(/^<span>([\s\S]*)<\/span>$/i);
-  return match ? match[1] : trimmed;
-};
-
 export const EditableText: React.FC<EditableTextProps> = ({ settingKey, defaultText, className = '', multiline = false }) => {
   const { settings, isEditing, stageSetting } = useSettings();
-  let text = settings[settingKey] !== undefined && settings[settingKey] !== '' ? settings[settingKey] : defaultText;
+  const rawText = settings[settingKey] !== undefined && settings[settingKey] !== '' ? settings[settingKey] : defaultText;
+  let text = sanitizePlainCmsText(rawText, multiline);
   if (settingKey === 'home.hero.cta2' && (text === 'Book Demo Class' || !text)) {
     text = 'Book Demo';
   }
@@ -30,25 +26,15 @@ export const EditableText: React.FC<EditableTextProps> = ({ settingKey, defaultT
     const el = contentEditableRef.current;
     if (!isEditing || !el || isFocusedRef.current) return;
 
-    if (multiline) {
-      if (el.innerText !== text) {
-        el.innerText = text;
-      }
-    } else {
-      const normalized = stripOuterSpan(text);
-      if (el.innerHTML !== normalized) {
-        el.innerHTML = normalized;
-      }
+    if (el.innerText !== text) {
+      el.innerText = text;
     }
   }, [text, multiline, isEditing]);
 
   const readCurrentValue = (): string => {
     const el = contentEditableRef.current;
     if (!el) return text;
-    if (multiline) {
-      return el.innerText;
-    }
-    return stripOuterSpan(el.innerHTML);
+    return sanitizePlainCmsText(el.innerText, multiline);
   };
 
   const handleFocus = () => {
@@ -83,7 +69,7 @@ export const EditableText: React.FC<EditableTextProps> = ({ settingKey, defaultT
     if (multiline) {
       return <span className={className} style={{ whiteSpace: 'pre-wrap' }}>{text}</span>;
     }
-    return <span className={className} dangerouslySetInnerHTML={{ __html: text }} />;
+    return <span className={className}>{text}</span>;
   }
 
   // Editing Mode Wrapper (never mix React children with imperative innerHTML/innerText)

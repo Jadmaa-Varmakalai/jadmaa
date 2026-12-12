@@ -191,64 +191,6 @@ export const About: React.FC = () => {
           </div>
         </section>
 
-        {/* Section 6.5: Sacred Science of Varma, Lineage, Philosophy & Traditions */}
-        <section className="py-12 bg-[#FAF6F0] border-b border-[#E8DDD0]">
-          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* The Sacred Science of Varma */}
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4">
-                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
-                  {about.sacredScience.eyebrow}
-                </span>
-                <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
-                  {about.sacredScience.quote}
-                </blockquote>
-                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65] whitespace-pre-line">
-                  {about.sacredScience.description}
-                </p>
-                <div className="pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#2B2521] mb-2">
-                    {about.sacredScience.expressionsLabel}
-                  </p>
-                  <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed">
-                    {about.sacredScience.expressionsList}
-                  </p>
-                </div>
-              </div>
-
-              {/* Lineage & Training Philosophy */}
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4">
-                <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
-                  {about.lineage.eyebrow}
-                </span>
-                <p className="font-body text-[15px] text-[#5C5148] leading-[1.65] whitespace-pre-line">
-                  {about.lineage.description}
-                </p>
-                <blockquote className="font-body text-sm text-[#2B2521] bg-[#FAF6F0] p-4 rounded-xl border border-[#E8DDD0] italic">
-                  {about.lineage.quote}
-                </blockquote>
-                <p className="font-body text-sm font-semibold text-[#2B2521]">
-                  {about.lineage.motto}
-                </p>
-              </div>
-            </div>
-
-            {/* Northern & Southern Traditions */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {about.traditions.map((tradition, idx) => (
-                <div key={`${tradition.title}-${idx}`} className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
-                  <h3 className="font-heading font-semibold text-[22px] text-[#2B2521]">
-                    {tradition.title}
-                  </h3>
-                  <p className="font-body text-[15px] text-[#5C5148] leading-[1.65] whitespace-pre-line">
-                    {tradition.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* Section 7: Join Now CTA */}
         <section className="py-12 sm:py-16 bg-[#FAF6F0]">
           <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">

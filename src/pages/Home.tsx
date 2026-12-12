@@ -12,7 +12,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 
 export const Home: React.FC = () => {
   const { content } = useSiteContent();
-  const { home, contact } = content;
+  const { home, contact, about } = content;
 
   // Read static stats from canonical SiteContent with safe numeric parsing
   const traditionValue = parseInt(home.stats.traditionValue || '1000', 10) || 1000;
@@ -345,8 +345,64 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. ABOUT JADMAA TEASER SECTION */}
-      <section className="py-14 lg:py-20 bg-[#F2EDE4] border-b border-[#EBE3D7] text-left overflow-hidden relative">
+      {/* 2. WHAT IS VARMAKALAI SECTION (Blended Editorial Flow — No Separate Cards) */}
+      <section className="py-12 lg:py-16 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
+          <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
+            What is Varmakalai
+          </h2>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            {/* The Sacred Science of Varma */}
+            <div className="space-y-4">
+              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
+                {about.sacredScience.eyebrow}
+              </span>
+              <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
+                {about.sacredScience.quote}
+              </blockquote>
+              <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line">
+                {about.sacredScience.description}
+              </p>
+              <div className="pt-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#2B2521] mb-1.5">
+                  {about.sacredScience.expressionsLabel}
+                </p>
+                <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed mb-0">
+                  {about.sacredScience.expressionsList}
+                </p>
+              </div>
+            </div>
+
+            {/* Lineage & Training Philosophy */}
+            <div className="space-y-4">
+              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block">
+                {about.lineage.eyebrow}
+              </span>
+              <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line">
+                {about.lineage.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Southern & Northern Traditions */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 pt-6 border-t border-[#E8DDD0]">
+            {about.traditions.map((tradition, idx) => (
+              <div key={`${tradition.title}-${idx}`} className="space-y-2.5">
+                <h3 className="font-heading font-semibold text-[22px] text-[#2B2521]">
+                  {tradition.title}
+                </h3>
+                <p className="font-body text-[15px] md:text-base text-[#5C5148] leading-[1.7] whitespace-pre-line mb-0">
+                  {tradition.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. ABOUT JADMAA TEASER SECTION */}
+      <section className="py-14 lg:py-20 bg-[#FAF6F0] border-b border-[#EBE3D7] text-left overflow-hidden relative">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             

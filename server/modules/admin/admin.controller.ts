@@ -1734,10 +1734,45 @@ export const getAuditLogs = async (req: Request, res: Response) => {
 // --- Settings ---
 import { invalidateSettingsCache } from '../../services/settingsCache.service.js';
 
+const sanitizePlainCmsSetting = (key: string, val: string): string => {
+  const isPlain =
+    key !== 'shop.hero.title' &&
+    !key.startsWith('legal.') &&
+    !key.endsWith('.image') &&
+    !key.endsWith('.logo') &&
+    !key.endsWith('.link') &&
+    !key.endsWith('.visible') &&
+    !key.endsWith('.enabled') &&
+    !key.includes('.social.') &&
+    (key.startsWith('home.') ||
+      key.startsWith('about.') ||
+      key.startsWith('courses.') ||
+      key.startsWith('contact.') ||
+      key.startsWith('site.header.') ||
+      key.startsWith('site.footer.'));
+  if (!isPlain) return val;
+  return val
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\u00A0/g, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#8217;|&#39;|&#x27;/gi, "'")
+    .replace(/[ \t]+/g, ' ')
+    .trim();
+};
+
 export const getSettings = async (req: Request, res: Response) => {
   try {
     const settings = await prisma.systemSetting.findMany({ orderBy: { key: 'asc' } });
-    res.json({ success: true, data: settings });
+    const sanitized = settings.map((s) => ({
+      ...s,
+      value: sanitizePlainCmsSetting(s.key, s.value),
+    }));
+    res.json({ success: true, data: sanitized });
   } catch (err: any) { res.status(500).json({ success: false, error: { message: err.message } }); }
 };
 
@@ -1752,7 +1787,8 @@ export const updateSettings = async (req: Request, res: Response) => {
       const results = await prisma.$transaction(
         entries.map((item: any) => {
           const cleanKey = item.key.trim();
-          const cleanValue = item.value !== undefined && item.value !== null ? String(item.value) : '';
+          const rawValue = item.value !== undefined && item.value !== null ? String(item.value) : '';
+          const cleanValue = sanitizePlainCmsSetting(cleanKey, rawValue);
           return prisma.systemSetting.upsert({
             where: { key: cleanKey },
             update: { value: cleanValue, ...(item.description !== undefined ? { description: item.description } : {}) },
@@ -1770,7 +1806,8 @@ export const updateSettings = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: { message: 'Setting key is required' } });
     }
     const cleanKey = key.trim();
-    const cleanValue = value !== undefined && value !== null ? String(value) : '';
+    const rawValue = value !== undefined && value !== null ? String(value) : '';
+    const cleanValue = sanitizePlainCmsSetting(cleanKey, rawValue);
 
     const setting = await prisma.systemSetting.upsert({
       where: { key: cleanKey },
