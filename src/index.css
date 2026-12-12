@@ -888,3 +888,17 @@ html.mobile-desktop-mode body {
   min-width: 1200px !important;
   width: 1200px !important;
 }
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: float 3.8s ease-in-out infinite;
+  will-change: transform;
+}

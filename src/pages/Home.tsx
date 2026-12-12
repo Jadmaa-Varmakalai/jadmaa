@@ -325,7 +325,7 @@ export const Home: React.FC = () => {
 
             {/* Right Column (on desktop): Hero Practitioner Kick Image (balanced hero size with safe clearance below CTAs, no top head clipping) */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[320px] lg:min-h-[420px] mt-7 sm:mt-8 lg:mt-0 pt-4 pb-2 lg:pt-2 lg:pb-0 lg:mr-4 xl:mr-6 overflow-visible">
-              <div className="relative group cursor-pointer animate-jd-hero-float inline-flex justify-center w-full max-w-full text-center will-change-transform">
+              <div className="relative group cursor-pointer animate-float inline-flex justify-center w-full max-w-full text-center will-change-transform">
                 <picture className="block max-w-full">
                   <source type="image/avif" srcSet="/images/optimized/hero-kick-action-transparent-386w.avif 386w, /images/optimized/hero-kick-action-transparent.avif 386w" />
                   <source type="image/webp" srcSet="/images/optimized/hero-kick-action-transparent-386w.webp 386w, /images/optimized/hero-kick-action-transparent.webp 386w" />
@@ -335,7 +335,7 @@ export const Home: React.FC = () => {
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
-                    className="h-[285px] sm:h-[360px] lg:h-[440px] xl:h-[480px] max-w-full w-auto object-contain object-top mx-auto drop-shadow-[0_20px_40px_rgba(177,43,43,0.22)] hover:scale-[1.03] transition-transform duration-500 ease-out"
+                    className="h-[365px] sm:h-[410px] lg:h-[540px] xl:h-[580px] max-h-[365px] sm:max-h-[410px] lg:max-h-[540px] xl:max-h-[580px] max-w-full w-auto object-contain object-top mx-auto drop-shadow-[0_20px_40px_rgba(177,43,43,0.22)] hover:scale-[1.03] transition-transform duration-500 ease-out"
                   />
                 </picture>
               </div>
