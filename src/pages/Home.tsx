@@ -264,9 +264,9 @@ export const Home: React.FC = () => {
 
               {/* Shared Width Wrapper for Single-Row Stats + CTA Buttons */}
               <div className="w-full max-w-full sm:max-w-[24rem] lg:max-w-xl border-t border-[#E8DDD0] pt-4 mt-4">
-                <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-6 text-left">
+                <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-6 text-center">
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-start contain-layout">
+                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-center contain-layout">
                       <CountUp end={traditionValue} suffix="+" />
                     </div>
                     <div className="font-body text-[0.625rem] sm:text-xs text-[#5C5148] leading-snug mt-0.5 font-medium">
@@ -275,7 +275,7 @@ export const Home: React.FC = () => {
                   </div>
 
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-start contain-layout">
+                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-center contain-layout">
                       <CountUp end={branchesValue} />
                     </div>
                     <div className="font-body text-[0.625rem] sm:text-xs text-[#5C5148] leading-snug mt-0.5 font-medium">
@@ -284,7 +284,7 @@ export const Home: React.FC = () => {
                   </div>
 
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-start contain-layout">
+                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-center contain-layout">
                       <CountUp end={coursesValue} />
                     </div>
                     <div className="font-body text-[0.625rem] sm:text-xs text-[#5C5148] leading-snug mt-0.5 font-medium">
@@ -295,7 +295,7 @@ export const Home: React.FC = () => {
                   </div>
 
                   <div className="min-w-0">
-                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-start contain-layout">
+                    <div className="font-heading font-bold text-base sm:text-lg lg:text-2xl text-[#2B2521] leading-tight min-h-[1.25em] flex items-center justify-center contain-layout">
                       <CountUp end={experienceValue} suffix="+" />
                     </div>
                     <div className="font-body text-[0.625rem] sm:text-xs text-[#5C5148] leading-snug mt-0.5 font-medium">
@@ -323,8 +323,8 @@ export const Home: React.FC = () => {
 
             </div>
 
-            {/* Right Column (on desktop): Hero Practitioner Kick Image (balanced hero size with safe clearance below CTAs, no top head clipping) */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[320px] lg:min-h-[420px] mt-7 sm:mt-8 lg:mt-0 pt-4 pb-2 lg:pt-2 lg:pb-0 lg:mr-4 xl:mr-6 overflow-visible">
+            {/* Right Column (on desktop): Hero Practitioner Kick Image (nudged right on desktop, compact above-the-fold on mobile) */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[300px] lg:min-h-[420px] mt-4 sm:mt-6 lg:mt-0 pt-2 pb-1 lg:pt-2 lg:pb-0 lg:pl-8 xl:pl-12 lg:mr-0 xl:mr-0 overflow-visible">
               <div className="relative group cursor-pointer animate-float inline-flex justify-center w-full max-w-full text-center will-change-transform">
                 <picture className="block max-w-full">
                   <source type="image/avif" srcSet="/images/optimized/hero-kick-action-transparent-386w.avif 386w, /images/optimized/hero-kick-action-transparent.avif 386w" />
@@ -335,7 +335,7 @@ export const Home: React.FC = () => {
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
-                    className="h-[365px] sm:h-[410px] lg:h-[540px] xl:h-[580px] max-h-[365px] sm:max-h-[410px] lg:max-h-[540px] xl:max-h-[580px] max-w-full w-auto object-contain object-top mx-auto drop-shadow-[0_20px_40px_rgba(177,43,43,0.22)] hover:scale-[1.03] transition-transform duration-500 ease-out"
+                    className="h-[260px] sm:h-[300px] lg:h-[540px] xl:h-[580px] max-h-[260px] sm:max-h-[300px] lg:max-h-[540px] xl:max-h-[580px] max-w-full w-auto object-contain object-top mx-auto drop-shadow-[0_20px_40px_rgba(177,43,43,0.22)] hover:scale-[1.03] transition-transform duration-500 ease-out"
                   />
                 </picture>
               </div>
@@ -641,45 +641,45 @@ export const Home: React.FC = () => {
 
       {/* 6. VARMA WELLNESS & TRADITIONAL THERAPY SECTION */}
       <section className="py-12 sm:py-16 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left overflow-hidden">
-        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-5 sm:space-y-6">
-          
-          {/* 1. Section Heading & Paragraph */}
-          <div className="max-w-4xl space-y-3" data-aos="fade-up">
-            <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]">
-              {home.wellness.title}
-            </h2>
-            <p className="font-body text-base text-[#5C5148] leading-[1.65] mb-0 whitespace-pre-line">
-              {home.wellness.description}
-            </p>
-          </div>
-
-          {/* 2. Varma Treatment Image (Centered below paragraph, above cards) */}
-          <div className="my-4 sm:my-6 flex justify-center items-center" data-aos="fade-up" data-aos-delay="50">
-            <div className="relative group text-center">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcSet="/images/optimized/wellness-transparent-360w.avif 360w, /images/optimized/wellness-transparent-480w.avif 480w, /images/optimized/wellness-transparent-682w.avif 682w, /images/optimized/wellness-transparent.avif 1024w"
-                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 340px"
-                />
-                <source
-                  type="image/webp"
-                  srcSet="/images/optimized/wellness-transparent-360w.webp 360w, /images/optimized/wellness-transparent-480w.webp 480w, /images/optimized/wellness-transparent-682w.webp 682w, /images/optimized/wellness-transparent.webp 1024w"
-                  sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 340px"
-                />
-                <img 
-                  src="/images/wellness-transparent.png" 
-                  alt="Traditional Varma therapy session at JADMAA Varmakalai" 
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[250px] sm:h-[320px] lg:h-[360px] max-w-full w-auto mx-auto object-contain object-top rounded-xl drop-shadow-[0_16px_32px_rgba(43,37,33,0.14)] hover:scale-[1.03] transition-transform duration-500 ease-out"
-                />
-              </picture>
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Column (on desktop): Varma Treatment Image */}
+            <div className="lg:col-span-4 flex justify-center items-center lg:sticky lg:top-24" data-aos="fade-up" data-aos-delay="50">
+              <div className="relative group text-center">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet="/images/optimized/wellness-transparent-360w.avif 360w, /images/optimized/wellness-transparent-480w.avif 480w, /images/optimized/wellness-transparent-682w.avif 682w, /images/optimized/wellness-transparent.avif 1024w"
+                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 420px"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/images/optimized/wellness-transparent-360w.webp 360w, /images/optimized/wellness-transparent-480w.webp 480w, /images/optimized/wellness-transparent-682w.webp 682w, /images/optimized/wellness-transparent.webp 1024w"
+                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 420px"
+                  />
+                  <img 
+                    src="/images/wellness-transparent.png" 
+                    alt="Traditional Varma therapy session at JADMAA Varmakalai" 
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[250px] sm:h-[320px] lg:h-[440px] xl:h-[480px] max-w-full w-auto mx-auto object-contain object-top rounded-xl drop-shadow-[0_16px_32px_rgba(43,37,33,0.14)] hover:scale-[1.03] transition-transform duration-500 ease-out"
+                  />
+                </picture>
+              </div>
             </div>
-          </div>
 
-          {/* 3. The 4 Therapy Cards Grid (Right below the image) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 items-stretch" data-aos="fade-up" data-aos-delay="100">
+            {/* Right Column (on desktop): Heading, Paragraph & 2x2 Therapy Cards */}
+            <div className="lg:col-span-8 space-y-5 sm:space-y-6">
+              <div className="space-y-3" data-aos="fade-up">
+                <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]">
+                  {home.wellness.title}
+                </h2>
+                <p className="font-body text-base text-[#5C5148] leading-[1.65] mb-0 whitespace-pre-line">
+                  {home.wellness.description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 items-stretch" data-aos="fade-up" data-aos-delay="100">
             {wellnessServices.map((service, svcIdx) => (
               <div 
                 key={service.id || svcIdx} 
@@ -714,6 +714,8 @@ export const Home: React.FC = () => {
           <p className="font-body text-sm text-[#5C5148] italic border-t border-[#E8DDD0] pt-4 mb-0 leading-[1.6] whitespace-pre-line">
             {home.wellness.disclaimer}
           </p>
+            </div>
+          </div>
 
         </div>
       </section>
