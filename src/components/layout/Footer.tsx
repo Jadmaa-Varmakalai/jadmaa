@@ -53,11 +53,11 @@ export const Footer: React.FC = () => {
           <h4 className="font-heading font-bold text-[18px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
             JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
           </h4>
-          <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#FFFFFF] mt-1 mb-4 whitespace-nowrap">
+          <p className="text-[8.5px] font-semibold tracking-[0.08em] uppercase text-[#FFFFFF] mt-1 mb-4 whitespace-nowrap">
             ANCIENT POWER. MODERN TRAINING.
           </p>
 
-          <span className="text-xs font-medium text-[#E8DDD0]/85 mb-2.5">
+          <span className="text-xs font-semibold text-[#E8615C] mb-2.5">
             Follow us on
           </span>
 
@@ -137,11 +137,11 @@ export const Footer: React.FC = () => {
             <h4 className="font-heading font-bold text-[17px] text-[#FAF6F0] tracking-[0.5px] leading-tight">
               JADMAA <span className="text-[#E8615C]">VARMAKALAI</span>
             </h4>
-            <p className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#FFFFFF] mt-1 mb-3.5 whitespace-nowrap">
+            <p className="text-[8.5px] font-semibold tracking-[0.08em] uppercase text-[#FFFFFF] mt-1 mb-3.5 whitespace-nowrap">
               ANCIENT POWER. MODERN TRAINING.
             </p>
 
-            <span className="text-xs font-medium text-[#E8DDD0]/85 mb-2.5">
+            <span className="text-xs font-semibold text-[#E8615C] mb-2.5">
               Follow us on
             </span>
 
