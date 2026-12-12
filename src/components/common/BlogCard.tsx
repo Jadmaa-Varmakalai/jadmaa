@@ -95,9 +95,9 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             </p>
           </div>
 
-          {/* 2 & 3. Bottom Lockup: Logo anchored directly above Tagline (closer to tagline, away from title) */}
-          <div className="mt-auto w-full flex flex-col items-center justify-end shrink-0">
-            <div className="flex flex-col items-center justify-center mb-1.5 sm:mb-2 overflow-hidden">
+          {/* 2 & 3. Bottom Lockup: Logo slightly higher than bottom edge, above Tagline */}
+          <div className="my-auto pt-2 sm:pt-3 w-full flex flex-col items-center justify-center shrink-0">
+            <div className="flex flex-col items-center justify-center mb-2 overflow-hidden">
               <img
                 src={logoSrc}
                 alt="JADMAA Varmakalai"

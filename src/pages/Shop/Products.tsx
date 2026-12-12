@@ -166,67 +166,6 @@ export const Products: React.FC = () => {
       {/* Main Catalog Section */}
       <section className="py-8 sm:py-10 bg-[#F2EDE4] min-h-screen text-left">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6 sm:space-y-8">
-          
-          {/* Controls: Search, Filter & Sort */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 sm:gap-4">
-            
-            {/* Search Input with Brand Search Icon */}
-            <div className="relative flex-1 w-full md:max-w-md">
-              <Search className="w-4 h-4 text-[#B12B2B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search products, gear, equipment..."
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="w-full pl-10 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm rounded-xl border border-[#E8DDD0] bg-[#FAF8F5] text-[#2B2521] placeholder-[#5C5148]/60 focus:bg-white focus:border-jadmaa-red focus:ring-1 focus:ring-jadmaa-red outline-none transition"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => handleSearchChange('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-jadmaa-red rounded-lg transition cursor-pointer"
-                  title="Clear search"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Sort & In-Stock Filter */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 sm:gap-3">
-              <span className="col-span-2 sm:col-span-1 text-xs font-semibold text-gray-500 shrink-0">
-                Showing {products.length} product{products.length === 1 ? '' : 's'}
-              </span>
-
-              <label className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs font-semibold text-gray-600 cursor-pointer select-none bg-gray-50 px-2.5 sm:px-3 py-2 rounded-xl border border-gray-200/80 hover:bg-gray-100 transition min-w-0">
-                <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={(e) => setInStockOnly(e.target.checked)}
-                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-jadmaa-red rounded focus:ring-jadmaa-red border-gray-300 shrink-0"
-                />
-                <span className="truncate">In Stock Only</span>
-              </label>
-
-              <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 sm:px-3 py-1.5 rounded-xl border border-gray-200/80 min-w-0">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                <span className="text-xs text-gray-500 font-medium hidden sm:inline">Sort:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="text-xs font-bold text-gray-800 bg-transparent focus:outline-none cursor-pointer w-full sm:w-auto min-w-0 truncate"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="newest">Newest First</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                  <option value="name_asc">Name: A to Z</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
           {/* Product Grid */}
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
