@@ -345,26 +345,31 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. WHAT IS VARMAKALAI SECTION (Clean Flowing Editorial Paragraphs) */}
+      {/* 2. WHAT IS VARMAKALAI SECTION (Balanced Editorial Flow — No Cards) */}
       <section className="py-12 lg:py-16 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-          <div className="max-w-4xl space-y-5">
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
-              What is Varmakalai
-            </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+            {/* Left Column: Heading & Sacred Quote */}
+            <div className="lg:col-span-4 space-y-4">
+              <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
+                What is Varmakalai
+              </h2>
+              <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
+                {about.sacredScience.quote}
+              </blockquote>
+            </div>
 
-            <blockquote className="font-heading text-lg sm:text-xl font-semibold text-[#2B2521] italic border-l-4 border-[#B12B2B] pl-4 py-1">
-              {about.sacredScience.quote}
-            </blockquote>
-
-            <div className="space-y-4 font-body text-[15px] md:text-base text-[#5C5148] leading-[1.75]">
+            {/* Right Column: Flowing Editorial Paragraphs */}
+            <div className="lg:col-span-8 space-y-4 font-body text-[15px] md:text-base text-[#5C5148] leading-[1.75]">
               <p className="whitespace-pre-line">
                 {about.sacredScience.description}
               </p>
 
               <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed">
-                <strong className="text-[#2B2521]">{about.sacredScience.expressionsLabel}: </strong>
-                {about.sacredScience.expressionsList}
+                <strong className="text-[#2B2521]">
+                  {about.sacredScience.expressionsLabel.replace(/:+\s*$/, '')}:{' '}
+                </strong>
+                {about.sacredScience.expressionsList.replace(/\s*•\s*/g, ', ').replace(/\.?$/, '.')}
               </p>
 
               <p className="whitespace-pre-line">
