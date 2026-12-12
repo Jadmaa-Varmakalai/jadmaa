@@ -95,21 +95,22 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             </p>
           </div>
 
-          {/* 2. Middle Zone: Enlarged, trimmed logo shifted slightly downward */}
-          <div className="flex flex-col items-center justify-center my-auto mt-3 sm:mt-4 shrink-0 overflow-hidden">
-            <img
-              src={logoSrc}
-              alt="JADMAA Varmakalai"
-              className="h-20 sm:h-24 lg:h-16 xl:h-[72px] w-auto object-contain scale-125 mx-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.3]"
-              loading="lazy"
-            />
-          </div>
+          {/* 2 & 3. Bottom Lockup: Logo anchored directly above Tagline (closer to tagline, away from title) */}
+          <div className="mt-auto w-full flex flex-col items-center justify-end shrink-0">
+            <div className="flex flex-col items-center justify-center mb-1.5 sm:mb-2 overflow-hidden">
+              <img
+                src={logoSrc}
+                alt="JADMAA Varmakalai"
+                className="h-20 sm:h-24 lg:h-16 xl:h-[72px] w-auto object-contain scale-125 mx-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.3]"
+                loading="lazy"
+              />
+            </div>
 
-          {/* 3. Bottom Zone: Single-Line Tagline (Fits inside narrow 4-col card) */}
-          <div className="w-full max-w-full px-1.5 text-center box-border overflow-hidden pt-1 shrink-0">
-            <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
-              ANCIENT POWER. MODERN TRAINING.
-            </span>
+            <div className="w-full max-w-full px-1.5 text-center box-border overflow-hidden">
+              <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
+                ANCIENT POWER. MODERN TRAINING.
+              </span>
+            </div>
           </div>
         </div>
       </Link>
