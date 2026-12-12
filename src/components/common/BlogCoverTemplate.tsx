@@ -89,29 +89,19 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           </p>
         </div>
 
-        {/* 2. Middle Zone: Slightly larger JADMAA logo shifted slightly downward + branding */}
-        <div className="flex flex-col items-center justify-center my-auto pt-2 shrink-0">
+        {/* 2. Middle Zone: Larger JADMAA logo shifted slightly downward */}
+        <div className="flex flex-col items-center justify-center my-auto mt-3 sm:mt-4 shrink-0">
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-20 sm:h-24 md:h-28 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
+            className="h-24 sm:h-28 md:h-32 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 hover:scale-105"
             loading="eager"
           />
-          <div className="mt-1.5 text-center leading-none">
-            <div className="leading-none">
-              <span className="text-[#2B2521] text-[9px] sm:text-[11px] md:text-[13px] font-extrabold tracking-[0.12em] uppercase leading-none">
-                JADMAA{' '}
-              </span>
-              <span className="text-[#B12B2B] text-[9px] sm:text-[11px] md:text-[13px] font-bold tracking-[0.12em] uppercase leading-none">
-                VARMAKALAI
-              </span>
-            </div>
-          </div>
         </div>
 
-        {/* 3. Bottom Zone: Single-Line Tagline */}
-        <div className="w-full pt-1.5 mt-2 border-t border-[#E8DDD0]/60 flex items-center justify-center text-center shrink-0">
-          <span className="text-[7.5px] sm:text-[9px] md:text-[10px] font-bold text-[#5C5148] tracking-[0.08em] uppercase whitespace-nowrap text-center leading-none">
+        {/* 3. Bottom Zone: Single-Line Tagline (No divider) */}
+        <div className="w-full text-center px-2 mx-auto pt-1.5 shrink-0">
+          <span className="text-[7.5px] sm:text-[10px] lg:text-[11px] font-semibold text-[#5C5148] tracking-[0.06em] sm:tracking-[0.12em] uppercase whitespace-nowrap leading-tight block">
             ANCIENT POWER. MODERN TRAINING.
           </span>
         </div>

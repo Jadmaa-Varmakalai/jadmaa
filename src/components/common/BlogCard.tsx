@@ -95,29 +95,19 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             </p>
           </div>
 
-          {/* 2. Middle Zone: Slightly larger JADMAA logo shifted slightly downward + Brand Name */}
-          <div className="flex flex-col items-center justify-center my-auto pt-2 shrink-0">
+          {/* 2. Middle Zone: Larger JADMAA logo shifted slightly downward */}
+          <div className="flex flex-col items-center justify-center my-auto mt-3 sm:mt-4 shrink-0">
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-[72px] sm:h-[88px] lg:h-[52px] xl:h-[56px] w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="h-20 sm:h-24 lg:h-14 xl:h-16 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
               loading="lazy"
             />
-            <div className="mt-1.5 lg:mt-1 text-center leading-none">
-              <div className="leading-none">
-                <span className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[7.5px] xl:text-[8.5px] font-extrabold tracking-[0.12em] uppercase leading-none">
-                  JADMAA{' '}
-                </span>
-                <span className="text-[#B12B2B] text-[10px] sm:text-xs lg:text-[7.5px] xl:text-[8.5px] font-bold tracking-[0.12em] uppercase leading-none">
-                  VARMAKALAI
-                </span>
-              </div>
-            </div>
           </div>
 
-          {/* 3. Bottom Zone: Single-Line Tagline */}
-          <div className="w-full pt-1.5 mt-1 border-t border-[#E8DDD0]/60 flex items-center justify-center text-center shrink-0">
-            <span className="text-[8px] sm:text-[9px] lg:text-[6px] xl:text-[7px] font-bold text-[#5C5148] whitespace-nowrap tracking-[0.08em] uppercase text-center leading-none">
+          {/* 3. Bottom Zone: Single-Line Tagline (No divider, zero mobile overflow) */}
+          <div className="w-full text-center px-1 mx-auto pt-1 shrink-0">
+            <span className="text-[7.5px] sm:text-[9px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] whitespace-nowrap tracking-[0.04em] sm:tracking-[0.08em] uppercase leading-tight block">
               ANCIENT POWER. MODERN TRAINING.
             </span>
           </div>

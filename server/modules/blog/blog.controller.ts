@@ -519,12 +519,8 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           ${tspanLines}
         </text>
 
-        <!-- Middle/Bottom: Branding below logo (logo at top=310, height=160 -> bottom 470) -->
-        <text x="300" y="510" text-anchor="middle">
-          <tspan class="brand-jadmaa">JADMAA </tspan><tspan dx="8" class="brand-varmakalai">VARMAKALAI</tspan>
-        </text>
-        <line x1="120" y1="560" x2="480" y2="560" stroke="#E8DDD0" stroke-width="1.2" />
-        <text x="300" y="605" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
+        <!-- Middle/Bottom: Tagline below larger trimmed logo (logo at top=330, height=150 -> bottom 480) -->
+        <text x="300" y="565" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
       </svg>
     `);
 
@@ -536,7 +532,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
     if (logoBuf) {
       composites.push({
         input: logoBuf,
-        top: 310,
+        top: 330,
         left: leftWidth + Math.round((rightWidth - logoSize) / 2)
       });
     }
