@@ -90,19 +90,26 @@ export const Checkout: React.FC = () => {
     );
   }
 
+  const hasPhysicalItems = items.some(
+    (i) => !i.product.isDigital && i.product.productType !== 'DIGITAL_DIRECT' && i.product.productType !== 'DIGITAL_EXTERNAL'
+  );
+  const isDigitalOnly = !hasPhysicalItems;
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!shippingAddress.trim() || shippingAddress.trim().length < 5) {
-      setErrorMsg('Please enter a complete delivery address.');
-      return;
-    }
-
     const cleanPincode = shippingPincode.trim();
-    if (!/^\d{6}$/.test(cleanPincode)) {
-      setErrorMsg('Please enter a valid 6-digit postal pincode.');
-      return;
+    if (hasPhysicalItems) {
+      if (!shippingAddress.trim() || shippingAddress.trim().length < 5) {
+        setErrorMsg('Please enter a complete delivery address.');
+        return;
+      }
+
+      if (!/^\d{6}$/.test(cleanPincode)) {
+        setErrorMsg('Please enter a valid 6-digit postal pincode.');
+        return;
+      }
     }
 
     const cleanPhone = contactPhone.trim();
@@ -123,8 +130,8 @@ export const Checkout: React.FC = () => {
       // 2. Create authoritative order on backend
       const orderPayload = {
         items: items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
-        shippingAddress: shippingAddress.trim(),
-        shippingPincode: cleanPincode,
+        shippingAddress: hasPhysicalItems ? shippingAddress.trim() : 'Instant Digital Delivery (eBook Download)',
+        shippingPincode: hasPhysicalItems ? cleanPincode : '000000',
         customerPhone: cleanPhone,
         notes: deliveryNotes.trim() || undefined,
       };
@@ -273,49 +280,57 @@ export const Checkout: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-heading font-extrabold text-base text-gray-900">
-                      Shipping & Delivery Address
+                      {isDigitalOnly ? 'Digital eBook Delivery' : 'Shipping & Delivery Address'}
                     </h3>
-                    <p className="text-xs text-gray-500">Enter where you would like your package delivered</p>
+                    <p className="text-xs text-gray-500">
+                      {isDigitalOnly
+                        ? 'Instant access in your Profile & email — no shipping address required'
+                        : 'Enter where you would like your package delivered'}
+                    </p>
                   </div>
                 </div>
 
                 <div className="space-y-4 text-xs">
-                  {/* Street Address */}
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1.5">
-                      Delivery Address (House/Flat No, Street, Area, Landmark) *
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={shippingAddress}
-                      onChange={(e) => setShippingAddress(e.target.value)}
-                      placeholder="e.g., No. 42, Temple View Cross Street, Anna Nagar, Chennai"
-                      required
-                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-jadmaa-red/20 focus:border-jadmaa-red transition text-xs sm:text-sm"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Postal Pincode */}
+                  {/* Street Address (Physical items only) */}
+                  {hasPhysicalItems && (
                     <div>
                       <label className="block font-bold text-gray-700 mb-1.5">
-                        6-Digit Delivery Postal Pincode *
+                        Delivery Address (House/Flat No, Street, Area, Landmark) *
                       </label>
-                      <input
-                        type="text"
-                        maxLength={6}
-                        value={shippingPincode}
-                        onChange={(e) => setShippingPincode(e.target.value.replace(/\D/g, ''))}
-                        placeholder="e.g., 600040"
+                      <textarea
+                        rows={3}
+                        value={shippingAddress}
+                        onChange={(e) => setShippingAddress(e.target.value)}
+                        placeholder="e.g., No. 42, Temple View Cross Street, Anna Nagar, Chennai"
                         required
-                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-jadmaa-red/20 focus:border-jadmaa-red transition text-xs sm:text-sm font-mono"
+                        className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-jadmaa-red/20 focus:border-jadmaa-red transition text-xs sm:text-sm"
                       />
                     </div>
+                  )}
 
-                    {/* Delivery Contact Number */}
-                    <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {/* Postal Pincode (Physical items only) */}
+                    {hasPhysicalItems && (
+                      <div>
+                        <label className="block font-bold text-gray-700 mb-1.5">
+                          6-Digit Delivery Postal Pincode *
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={6}
+                          value={shippingPincode}
+                          onChange={(e) => setShippingPincode(e.target.value.replace(/\D/g, ''))}
+                          placeholder="e.g., 600040"
+                          required
+                          className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-jadmaa-red/20 focus:border-jadmaa-red transition text-xs sm:text-sm font-mono"
+                        />
+                      </div>
+                    )}
+
+                    {/* Delivery / Buyer Contact Number */}
+                    <div className={isDigitalOnly ? 'sm:col-span-2' : ''}>
                       <label className="block font-bold text-gray-700 mb-1.5">
-                        Contact Phone for Delivery Courier *
+                        {isDigitalOnly ? 'Contact / WhatsApp Number *' : 'Contact Phone for Delivery Courier *'}
                       </label>
                       <input
                         type="tel"
