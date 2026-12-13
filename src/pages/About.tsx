@@ -5,6 +5,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { PageHeader } from '../components/common/PageHeader';
 import { ResponsiveImage } from '../components/common/ResponsiveImage';
 import { useSiteContent } from '../context/SiteContentContext';
+import { ScrollReveal } from '../components/ScrollReveal';
 
 export const About: React.FC = () => {
   const { content } = useSiteContent();
@@ -32,7 +33,7 @@ export const About: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               
               {/* Left Image - Transparent Martial Stance */}
-              <div className="lg:col-span-4 flex justify-center items-center relative" data-aos="fade-up">
+              <ScrollReveal className="lg:col-span-4 flex justify-center items-center relative">
                 <div className="absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-[#B12B2B]/5 blur-3xl pointer-events-none -z-0" />
                 <div className="relative z-10 w-full max-w-[340px] sm:max-w-[380px] flex justify-center">
                   <picture>
@@ -46,7 +47,7 @@ export const About: React.FC = () => {
                     />
                   </picture>
                 </div>
-              </div>
+              </ScrollReveal>
 
               {/* Right Content */}
               <div className="lg:col-span-8 space-y-4 font-body text-[16px] text-[#5C5148] leading-[1.6]">
@@ -71,7 +72,7 @@ export const About: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
               {/* Founder Image & caption */}
-              <div className="lg:col-span-5 space-y-2.5" data-aos="fade-up" data-aos-delay="100">
+              <ScrollReveal desktopDelayMs={100} className="lg:col-span-5 space-y-2.5">
                 <div className="w-full overflow-hidden rounded-[14px]">
                   <ResponsiveImage 
                     src="/images/founder.webp" 
@@ -87,7 +88,7 @@ export const About: React.FC = () => {
                 <p className="font-body text-[14px] text-[#5C5148] italic">
                   {about.founder.photoCaption}
                 </p>
-              </div>
+              </ScrollReveal>
 
               {/* Founder Bio */}
               <div className="lg:col-span-7 space-y-2">

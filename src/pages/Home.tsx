@@ -443,7 +443,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
             {/* Right Column (on desktop): Big Martial Arts Stance Image */}
-            <div className="lg:col-span-5 order-2 lg:order-2 flex justify-center items-center" data-aos="fade-up">
+            <ScrollReveal className="lg:col-span-5 order-2 lg:order-2 flex justify-center items-center">
               <div className="relative group text-center">
                 <picture>
                   <source type="image/avif" srcSet="/images/optimized/training-stance-576w.avif 576w, /images/optimized/training-stance.avif 576w" />
@@ -457,7 +457,7 @@ export const Home: React.FC = () => {
                   />
                 </picture>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Left Column (on desktop): Section Heading, Subtitle & Content */}
             <div className="lg:col-span-7 order-1 lg:order-1 space-y-4" data-aos="fade-up" data-aos-delay="100">
@@ -648,7 +648,7 @@ export const Home: React.FC = () => {
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left Column (on desktop): Varma Treatment Image */}
-            <div className="lg:col-span-4 flex justify-center items-center lg:sticky lg:top-24" data-aos="fade-up" data-aos-delay="50">
+            <ScrollReveal desktopDelayMs={50} className="lg:col-span-4 flex justify-center items-center lg:sticky lg:top-24">
               <div className="relative group text-center">
                 <picture>
                   <source
@@ -670,7 +670,7 @@ export const Home: React.FC = () => {
                   />
                 </picture>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Column (on desktop): Heading, Paragraph & 2x2 Therapy Cards */}
             <div className="lg:col-span-8 space-y-5 sm:space-y-6">
