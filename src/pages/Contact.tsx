@@ -196,7 +196,7 @@ export const Contact: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="JADMAA Instagram"
-                      className="w-10 h-10 rounded-full bg-[#FAF6F0] border border-[#E8DDD0] hover:bg-[#B12B2B] text-[#2B2521] hover:text-white flex items-center justify-center transition-all duration-200"
+                      className="w-10 h-10 rounded-full bg-red-50/80 border border-red-200/80 hover:bg-[#B12B2B] text-[#b91c1c] hover:text-white flex items-center justify-center transition-all duration-200"
                     >
                       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
@@ -207,7 +207,7 @@ export const Contact: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="JADMAA Facebook"
-                      className="w-10 h-10 rounded-full bg-[#FAF6F0] border border-[#E8DDD0] hover:bg-[#B12B2B] text-[#2B2521] hover:text-white flex items-center justify-center transition-all duration-200"
+                      className="w-10 h-10 rounded-full bg-red-50/80 border border-red-200/80 hover:bg-[#B12B2B] text-[#b91c1c] hover:text-white flex items-center justify-center transition-all duration-200"
                     >
                       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.374 14.5 5 15.5 5H18V0h-3.808C10.592 0 9 1.583 9 4.615V8z" />
@@ -218,7 +218,7 @@ export const Contact: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="JADMAA YouTube"
-                      className="w-10 h-10 rounded-full bg-[#FAF6F0] border border-[#E8DDD0] hover:bg-[#B12B2B] text-[#2B2521] hover:text-white flex items-center justify-center transition-all duration-200"
+                      className="w-10 h-10 rounded-full bg-red-50/80 border border-red-200/80 hover:bg-[#B12B2B] text-[#b91c1c] hover:text-white flex items-center justify-center transition-all duration-200"
                     >
                       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
@@ -229,7 +229,7 @@ export const Contact: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="JADMAA WhatsApp Channel"
-                      className="w-10 h-10 rounded-full bg-[#FAF6F0] border border-[#E8DDD0] hover:bg-[#B12B2B] text-[#2B2521] hover:text-white flex items-center justify-center transition-all duration-200"
+                      className="w-10 h-10 rounded-full bg-red-50/80 border border-red-200/80 hover:bg-[#B12B2B] text-[#b91c1c] hover:text-white flex items-center justify-center transition-all duration-200"
                     >
                       <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12.04 2a9.9 9.9 0 0 0-8.54 14.9L2 22l5.25-1.45A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.15 8.15 0 0 1-4.16-1.14l-.3-.18-3.12.86.83-3.04-.2-.31a8.18 8.18 0 1 1 6.95 3.81zm4.48-6.12c-.25-.12-1.45-.72-1.68-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.28.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.45-1.36-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.28.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.75-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.04s.88 2.36 1 2.52c.12.16 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.66-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.28z" />
