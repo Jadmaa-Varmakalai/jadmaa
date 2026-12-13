@@ -33,21 +33,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div
       className={`bg-white rounded-xl sm:rounded-2xl border border-[#EBE4DC] shadow-[0_2px_12px_rgba(43,37,33,0.05)] hover:shadow-[0_12px_28px_rgba(177,43,43,0.11)] hover:border-[#E2C7B8] transition-all duration-300 flex flex-col group overflow-hidden h-full ${className}`}
     >
-      {/* ── 1. Thumbnail Image Area (Aspect 16/10 matching Course & Blog cards) ── */}
+      {/* ── 1. Thumbnail Image Area (Full artwork visible with object-contain) ── */}
       <Link
         to={`/products/${product.slug}`}
-        className="relative block w-full aspect-[16/10] bg-[#FAF6F0] overflow-hidden flex items-center justify-center border-b border-[#F0EBE4]"
+        className="relative block w-full aspect-[4/3] bg-[#FAF8F5] overflow-hidden flex items-center justify-center border-b border-[#F0EBE4]"
         aria-label={`View ${product.name}`}
       >
         {product.images && product.images[0] ? (
           <ResponsiveImage
             src={product.images[0]}
             alt={product.name}
+            priority={true}
             width={400}
-            height={260}
-            aspectRatio="16/10"
+            height={300}
+            aspectRatio="4/3"
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 280px"
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="w-full h-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
             fallbackSrc="/images/course-basic.jpg"
           />
         ) : (
