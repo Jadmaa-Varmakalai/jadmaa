@@ -248,7 +248,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-6 items-center">
             
             {/* Left Column (on desktop): Hero Content */}
-            <div className="lg:col-span-7 space-y-3.5 sm:space-y-4 text-left relative z-20">
+            <div className="lg:col-span-7 space-y-3.5 sm:space-y-4 text-left relative z-20" data-aos="fade-up">
               
               <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block font-body">
                 {home.hero.eyebrow}
@@ -725,7 +725,7 @@ export const Home: React.FC = () => {
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-6 space-y-4" data-aos="fade-up">
               <h2 className="font-heading font-bold text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.2]">
                 {home.whyChoose.title}
               </h2>
@@ -764,7 +764,7 @@ export const Home: React.FC = () => {
       <section className="py-12 sm:py-16 bg-[#FAF6F0] border-b border-[#E8DDD0] text-left">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-8">
           
-          <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="text-center max-w-2xl mx-auto space-y-2" data-aos="fade-up">
             <span className="text-xs md:text-[0.8125rem] font-bold text-[#B12B2B] uppercase tracking-[1.2px] font-body block">
               {home.branches.eyebrow}
             </span>

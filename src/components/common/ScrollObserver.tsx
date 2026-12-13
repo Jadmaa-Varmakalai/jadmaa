@@ -61,9 +61,9 @@ export const ScrollObserver: React.FC = () => {
       const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 
       elements.forEach((el) => {
-        // Immediately reveal elements already inside or near viewport on page load
+        // Immediately reveal elements already inside or above the viewport on page load
         const rect = el.getBoundingClientRect();
-        if (rect.top <= viewportHeight * 1.25) {
+        if (rect.top < viewportHeight * 0.95 && rect.bottom > 0) {
           el.classList.add('aos-animate');
           el.classList.add('is-revealed');
           return;
