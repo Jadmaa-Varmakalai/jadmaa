@@ -545,10 +545,11 @@ export const Contact: React.FC = () => {
                 </div>
                 <div className="w-full h-[220px] rounded-[10px] overflow-hidden border border-[#E8DDD0]">
                   <iframe 
-                    src="https://maps.google.com/maps?q=JADMAA%20Varmakalai%2C%20Ridhanya%20Mahal%2C%20Ariyalur%2C%20Tamil%20Nadu&t=m&z=15&output=embed&iwloc=near"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3542.531015495498!2d79.0807853750471!3d11.141340689030695!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3baadf007df6711f%3A0xcdf40547d7c4746!2sJADMAA%20Varmakalai!5e1!3m2!1sen!2sin!4v1797173900536!5m2!1sen!2sin"
                     title="JADMAA Varmakalai, Ariyalur"
                     className="w-full h-full border-0"
                     loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
                   ></iframe>
                 </div>
               </div>
