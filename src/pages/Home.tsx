@@ -325,7 +325,7 @@ export const Home: React.FC = () => {
             </ScrollReveal>
 
             {/* Right Column (on desktop): Hero Practitioner Kick Image (nudged right on desktop, compact above-the-fold on mobile) */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[300px] lg:min-h-[420px] mt-4 sm:mt-6 lg:mt-0 pt-2 pb-1 lg:pt-2 lg:pb-0 lg:pl-8 xl:pl-12 lg:mr-0 xl:mr-0 overflow-visible">
+            <ScrollReveal immediate desktopDelayMs={100} className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[300px] lg:min-h-[420px] mt-4 sm:mt-6 lg:mt-0 pt-2 pb-1 lg:pt-2 lg:pb-0 lg:pl-8 xl:pl-12 lg:mr-0 xl:mr-0 overflow-visible">
               <div className="relative group cursor-pointer animate-float inline-flex justify-center w-full max-w-full text-center will-change-transform">
                 <picture className="block max-w-full">
                   <source type="image/avif" srcSet="/images/optimized/hero-kick-action-transparent-386w.avif 386w, /images/optimized/hero-kick-action-transparent.avif 386w" />
@@ -340,7 +340,7 @@ export const Home: React.FC = () => {
                   />
                 </picture>
               </div>
-            </div>
+            </ScrollReveal>
 
           </div>
         </div>
@@ -414,7 +414,7 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Left Column (on desktop): Martial Stance Image */}
-            <div className="lg:col-span-4 order-2 lg:order-1 flex justify-center items-center relative">
+            <ScrollReveal className="lg:col-span-4 order-2 lg:order-1 flex justify-center items-center relative">
               {/* Subtle ambient aura behind martial stance */}
               <div className="absolute w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#B12B2B]/5 blur-3xl pointer-events-none -z-0" />
               <div className="relative z-10 w-full flex justify-center">
@@ -429,7 +429,7 @@ export const Home: React.FC = () => {
                   />
                 </picture>
               </div>
-            </div>
+            </ScrollReveal>
 
           </div>
         </div>
