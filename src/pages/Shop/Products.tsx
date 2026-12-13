@@ -9,6 +9,7 @@ import type { Product } from '../../lib/api/productApi';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useSiteContent } from '../../context/SiteContentContext';
+import { ScrollReveal } from '../../components/ScrollReveal';
 import { PageHeader } from '../../components/common/PageHeader';
 import {
   SlidersHorizontal,
@@ -215,16 +216,17 @@ export const Products: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isAdmin={isAdmin}
-                  isJustAdded={!!addedIds[product.id]}
-                  onAddToCart={(prod) => handleAddToCart({ preventDefault: () => {}, stopPropagation: () => {} } as any, prod)}
-                  onDelete={(prod) => handleDeleteProduct({ preventDefault: () => {}, stopPropagation: () => {} } as any, prod)}
-                />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
+              {products.map((product, idx) => (
+                <ScrollReveal key={product.id} desktopDelayMs={(idx % 4) * 100} className="h-full">
+                  <ProductCard
+                    product={product}
+                    isAdmin={isAdmin}
+                    isJustAdded={!!addedIds[product.id]}
+                    onAddToCart={(prod) => handleAddToCart({ preventDefault: () => {}, stopPropagation: () => {} } as any, prod)}
+                    onDelete={(prod) => handleDeleteProduct({ preventDefault: () => {}, stopPropagation: () => {} } as any, prod)}
+                  />
+                </ScrollReveal>
               ))}
             </div>
           )}

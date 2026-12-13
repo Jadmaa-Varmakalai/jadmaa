@@ -6,6 +6,7 @@ import { Search, Filter, BookOpen, Video, MapPin, Layers, X } from 'lucide-react
 import { courseApi } from '../lib/api/courseApi';
 import { PageHeader } from '../components/common/PageHeader';
 import { useSiteContent } from '../context/SiteContentContext';
+import { ScrollReveal } from '../components/ScrollReveal';
 import type { Course } from '../types';
 
 export const Courses: React.FC = () => {
@@ -160,11 +161,11 @@ export const Courses: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
                     {onlineCourses.map((course, idx) => (
-                      <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
+                      <ScrollReveal key={course.id} desktopDelayMs={(idx % 4) * 100} className="flex h-full">
                         <CourseCard course={course} />
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
@@ -186,11 +187,11 @@ export const Courses: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
                     {branchCourses.map((course, idx) => (
-                      <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
+                      <ScrollReveal key={course.id} desktopDelayMs={(idx % 4) * 100} className="flex h-full">
                         <CourseCard course={course} />
-                      </div>
+                      </ScrollReveal>
                     ))}
                   </div>
                 </div>
@@ -211,11 +212,11 @@ export const Courses: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch" data-aos="fade-up">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-stretch">
                 {filteredCourses.map((course, idx) => (
-                  <div key={course.id} className="flex" data-aos="fade-up" data-aos-delay={(idx % 4) * 80}>
+                  <ScrollReveal key={course.id} desktopDelayMs={(idx % 4) * 100} className="flex h-full">
                     <CourseCard course={course} />
-                  </div>
+                  </ScrollReveal>
                 ))}
               </div>
             </div>

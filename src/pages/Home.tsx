@@ -9,6 +9,7 @@ import type { Course } from '../types';
 import { reviewsApi, type Testimonial } from '../lib/api/reviewsApi';
 import { CountUp } from '../components/common/CountUp';
 import { useSiteContent } from '../context/SiteContentContext';
+import { ScrollReveal } from '../components/ScrollReveal';
 
 export const Home: React.FC = () => {
   const { content } = useSiteContent();
@@ -248,7 +249,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-6 items-center">
             
             {/* Left Column (on desktop): Hero Content */}
-            <div className="lg:col-span-7 space-y-3.5 sm:space-y-4 text-left relative z-20" data-aos="fade-up">
+            <ScrollReveal immediate className="lg:col-span-7 space-y-3.5 sm:space-y-4 text-left relative z-20">
               
               <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block font-body">
                 {home.hero.eyebrow}
@@ -321,7 +322,7 @@ export const Home: React.FC = () => {
                 </div>
               </div>
 
-            </div>
+            </ScrollReveal>
 
             {/* Right Column (on desktop): Hero Practitioner Kick Image (nudged right on desktop, compact above-the-fold on mobile) */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[300px] lg:min-h-[420px] mt-4 sm:mt-6 lg:mt-0 pt-2 pb-1 lg:pt-2 lg:pb-0 lg:pl-8 xl:pl-12 lg:mr-0 xl:mr-0 overflow-visible">
@@ -484,21 +485,23 @@ export const Home: React.FC = () => {
           </div>
 
           {/* Cards below */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch" data-aos="fade-up">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
             {home.training.cards.map((card, cardIdx) => (
-              <div key={card.id || cardIdx} className="bg-white p-5 sm:p-6 rounded-[14px] border border-[#E8DDD0] shadow-sm space-y-3">
-                <h3 className="font-heading font-semibold text-[1.375rem] text-[#2B2521] leading-[1.2]">
-                  {card.title}
-                </h3>
-                <ul className="space-y-2 text-[0.9375rem] text-[#2B2521] font-body">
-                  {card.items.map((item, idx) => (
-                    <li key={`${item}-${idx}`} className="flex items-start space-x-2.5 animate-list-item group">
-                      <CheckCircle2 className="w-4 h-4 text-[#B12B2B] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                      <span className="leading-[1.5] group-hover:text-[#B12B2B] transition-colors">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ScrollReveal key={card.id || cardIdx} desktopDelayMs={(cardIdx % 3) * 100} className="h-full">
+                <div className="h-full bg-white p-5 sm:p-6 rounded-[14px] border border-[#E8DDD0] shadow-sm space-y-3">
+                  <h3 className="font-heading font-semibold text-[1.375rem] text-[#2B2521] leading-[1.2]">
+                    {card.title}
+                  </h3>
+                  <ul className="space-y-2 text-[0.9375rem] text-[#2B2521] font-body">
+                    {card.items.map((item, idx) => (
+                      <li key={`${item}-${idx}`} className="flex items-start space-x-2.5 animate-list-item group">
+                        <CheckCircle2 className="w-4 h-4 text-[#B12B2B] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                        <span className="leading-[1.5] group-hover:text-[#B12B2B] transition-colors">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
 
@@ -603,13 +606,14 @@ export const Home: React.FC = () => {
                   <p className="font-medium">No courses available at this time.</p>
                 </div>
               ) : (
-                featuredCourses.map((course) => (
-                  <div
+                featuredCourses.map((course, idx) => (
+                  <ScrollReveal
                     key={course.id}
+                    desktopDelayMs={(idx % 3) * 100}
                     className="w-[72vw] max-w-[17.5rem] sm:w-[300px] lg:w-[320px] shrink-0 snap-start flex flex-col"
                   >
                     <CourseCard course={course} />
-                  </div>
+                  </ScrollReveal>
                 ))
               )}
             </div>
@@ -679,24 +683,27 @@ export const Home: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 items-stretch" data-aos="fade-up" data-aos-delay="100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 items-stretch">
             {wellnessServices.map((service, svcIdx) => (
-              <div 
-                key={service.id || svcIdx} 
-                className="min-w-0 h-full p-3.5 sm:p-5 bg-white rounded-xl sm:rounded-[14px] border border-[#E8DDD0] shadow-sm flex flex-col"
+              <ScrollReveal
+                key={service.id || svcIdx}
+                desktopDelayMs={(svcIdx % 2) * 100}
+                className="min-w-0 h-full"
               >
-                <h4 className="font-heading font-semibold text-lg text-[#2B2521] leading-snug mb-2 sm:mb-2.5">
-                  {service.title}
-                </h4>
-                <ul className="space-y-1.5 sm:space-y-2 text-[0.9375rem] text-[#2B2521] font-body">
-                  {service.items.map((item, idx) => (
-                    <li key={`${item}-${idx}`} className="flex items-start gap-2.5 animate-list-item group min-w-0">
-                      <CheckCircle2 className="w-4 h-4 text-[#B12B2B] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
-                      <span className="text-[#5C5148] leading-snug group-hover:text-[#2B2521] transition-colors">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                <div className="min-w-0 h-full p-3.5 sm:p-5 bg-white rounded-xl sm:rounded-[14px] border border-[#E8DDD0] shadow-sm flex flex-col">
+                  <h4 className="font-heading font-semibold text-lg text-[#2B2521] leading-snug mb-2 sm:mb-2.5">
+                    {service.title}
+                  </h4>
+                  <ul className="space-y-1.5 sm:space-y-2 text-[0.9375rem] text-[#2B2521] font-body">
+                    {service.items.map((item, idx) => (
+                      <li key={`${item}-${idx}`} className="flex items-start gap-2.5 animate-list-item group min-w-0">
+                        <CheckCircle2 className="w-4 h-4 text-[#B12B2B] flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                        <span className="text-[#5C5148] leading-snug group-hover:text-[#2B2521] transition-colors">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
 
