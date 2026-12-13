@@ -32,7 +32,7 @@ export const About: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               
               {/* Left Image - Transparent Martial Stance */}
-              <div className="lg:col-span-4 flex justify-center items-center relative">
+              <div className="lg:col-span-4 flex justify-center items-center relative" data-aos="fade-up">
                 <div className="absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-[#B12B2B]/5 blur-3xl pointer-events-none -z-0" />
                 <div className="relative z-10 w-full max-w-[340px] sm:max-w-[380px] flex justify-center">
                   <picture>
@@ -64,14 +64,14 @@ export const About: React.FC = () => {
         {/* Section 3: Meet Our Founder */}
         <section className="py-12 bg-[#FAF6F0] border-b border-[#E8DDD0]">
           <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6">
-            <h2 className="font-heading font-medium text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]">
+            <h2 className="font-heading font-medium text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]" data-aos="fade-up">
               {about.founder.heading}
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
               {/* Founder Image & caption */}
-              <div className="lg:col-span-5 space-y-2.5">
+              <div className="lg:col-span-5 space-y-2.5" data-aos="fade-up" data-aos-delay="100">
                 <div className="w-full overflow-hidden rounded-[14px]">
                   <ResponsiveImage 
                     src="/images/founder.webp" 
@@ -109,11 +109,11 @@ export const About: React.FC = () => {
         {/* Section 4: Why Choose JADMAA Varmakalai? */}
         <section className="py-12 bg-[#F2EDE4] border-b border-[#E8DDD0]">
           <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6">
-            <h2 className="font-heading font-medium text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]">
+            <h2 className="font-heading font-medium text-2xl sm:text-3xl lg:text-[34px] text-[#2B2521] leading-[1.15]" data-aos="fade-up">
               {about.whyChooseHeading}
             </h2>
 
-            <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0]">
+            <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0]" data-aos="fade-up" data-aos-delay="100">
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-8 font-body text-[15px] text-[#2B2521]">
                 {about.whyChooseItems.map((item, idx) => (
                   <li key={`${item}-${idx}`} className="flex items-start space-x-2.5 animate-list-item group">
@@ -131,7 +131,7 @@ export const About: React.FC = () => {
           <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3" data-aos="fade-up">
                 <h3 className="font-heading font-medium text-[22px] text-[#2B2521] leading-[1.2]">
                   {about.visionTitle}
                 </h3>
@@ -140,7 +140,7 @@ export const About: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3" data-aos="fade-up" data-aos-delay="100">
                 <h3 className="font-heading font-medium text-[22px] text-[#2B2521] leading-[1.2]">
                   {about.missionTitle}
                 </h3>
@@ -158,7 +158,7 @@ export const About: React.FC = () => {
           <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3">
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-3" data-aos="fade-up">
                 <h3 className="font-heading font-medium text-[22px] text-[#2B2521] leading-[1.2]">
                   {about.holisticTitle}
                 </h3>
@@ -167,7 +167,7 @@ export const About: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4">
+              <div className="bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4" data-aos="fade-up" data-aos-delay="100">
                 <h3 className="font-heading font-medium text-[22px] text-[#2B2521] leading-[1.2]">
                   {about.curriculumTitle}
                 </h3>
@@ -193,7 +193,7 @@ export const About: React.FC = () => {
 
         {/* Section 7: Join Now CTA */}
         <section className="py-12 sm:py-16 bg-[#FAF6F0]">
-          <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5" data-aos="fade-up">
             <p className="font-body text-[16px] text-[#5C5148] leading-[1.6] whitespace-pre-line">
               {about.ctaText}
             </p>

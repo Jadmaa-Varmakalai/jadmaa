@@ -350,7 +350,7 @@ export const Home: React.FC = () => {
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
             {/* Left Column: Heading & Sacred Quote */}
-            <div className="lg:col-span-4 space-y-4">
+            <div className="lg:col-span-4 space-y-4" data-aos="fade-up">
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
                 What is Varmakalai
               </h2>
@@ -360,7 +360,7 @@ export const Home: React.FC = () => {
             </div>
 
             {/* Right Column: Flowing Editorial Paragraphs */}
-            <div className="lg:col-span-8 space-y-4 font-body text-[15px] md:text-base text-[#5C5148] leading-[1.75]">
+            <div className="lg:col-span-8 space-y-4 font-body text-[15px] md:text-base text-[#5C5148] leading-[1.75]" data-aos="fade-up" data-aos-delay="100">
               <p className="whitespace-pre-line">
                 {about.sacredScience.description}
               </p>
@@ -393,7 +393,7 @@ export const Home: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
             {/* Right Column (on desktop): About Content */}
-            <div className="lg:col-span-8 order-1 lg:order-2 space-y-5">
+            <div className="lg:col-span-8 order-1 lg:order-2 space-y-5" data-aos="fade-up" data-aos-delay="100">
               <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-[#241E1B] leading-[1.18] tracking-tight">
                 {home.about.title}
               </h2>

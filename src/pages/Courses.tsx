@@ -114,44 +114,6 @@ export const Courses: React.FC = () => {
       {/* Course Catalog Content */}
       <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6 sm:space-y-8">
-          
-          {/* Top Format Selector (Online vs Branch) */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 p-1.5 bg-[#F0EBE3] rounded-2xl border border-[#E0D7CC] w-full sm:w-fit" data-aos="fade-up">
-            <button
-              onClick={() => setTrainingFilter('all')}
-              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-                trainingFilter === 'all'
-                  ? 'bg-white text-[#2B2521] shadow-sm'
-                  : 'text-[#5C5148] hover:text-[#2B2521]'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>All Programs ({courses.length})</span>
-            </button>
-            <button
-              onClick={() => setTrainingFilter('online')}
-              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-                trainingFilter === 'online'
-                  ? 'bg-emerald-700 text-white shadow-sm'
-                  : 'text-[#5C5148] hover:text-emerald-800'
-              }`}
-            >
-              <Video className="w-4 h-4" />
-              <span>Recorded Online</span>
-            </button>
-            <button
-              onClick={() => setTrainingFilter('branch')}
-              className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
-                trainingFilter === 'branch'
-                  ? 'bg-[#B12B2B] text-white shadow-sm'
-                  : 'text-[#5C5148] hover:text-[#B12B2B]'
-              }`}
-            >
-              <MapPin className="w-4 h-4" />
-              <span>In-Person Branch Training</span>
-            </button>
-          </div>
-
           {loading ? (
             <div className="py-24 text-center text-jadmaa-textMuted flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-3 border-[#B12B2B] border-t-transparent rounded-full animate-spin" />
