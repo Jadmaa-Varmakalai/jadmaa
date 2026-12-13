@@ -33,10 +33,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <div
       className={`bg-white rounded-xl sm:rounded-2xl border border-[#EBE4DC] shadow-[0_2px_12px_rgba(43,37,33,0.05)] hover:shadow-[0_12px_28px_rgba(177,43,43,0.11)] hover:border-[#E2C7B8] transition-all duration-300 flex flex-col group overflow-hidden h-full ${className}`}
     >
-      {/* ── 1. Thumbnail Image Area (Full artwork visible with object-contain) ── */}
+      {/* ── 1. Thumbnail Image Area (1:1 Square Full-Bleed) ── */}
       <Link
         to={`/products/${product.slug}`}
-        className="relative block w-full aspect-[4/3] bg-[#FAF8F5] overflow-hidden flex items-center justify-center border-b border-[#F0EBE4]"
+        className="relative block w-full aspect-square bg-[#FAF8F5] overflow-hidden border-b border-[#F0EBE4]"
         aria-label={`View ${product.name}`}
       >
         {product.images && product.images[0] ? (
@@ -45,11 +45,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             alt={product.name}
             priority={true}
             width={400}
-            height={300}
-            aspectRatio="4/3"
+            height={400}
+            aspectRatio="1/1"
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 280px"
-            className="w-full h-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-105"
+            className="w-full h-full object-cover object-center block transition-transform duration-500 ease-out group-hover:scale-105"
             fallbackSrc="/images/course-basic.jpg"
+            wrapperClassName="w-full h-full"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-300">
@@ -58,7 +59,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
 
         {/* Format / Stock Badge (Top Left) */}
-        <div className="absolute top-2 left-2 z-10 flex flex-wrap gap-1">
+        <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1">
           {product.isDigital ? (
             <span className="bg-amber-600/95 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md shadow-2xs flex items-center gap-1">
               <BookOpen className="w-2.5 h-2.5" />
@@ -76,7 +77,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         {/* Share Button (Top Right) */}
-        <div className="absolute top-2 right-2 z-10">
+        <div className="absolute top-3 right-3 z-10">
           <ShareButton
             title={product.name}
             url={`/products/${product.slug}`}
