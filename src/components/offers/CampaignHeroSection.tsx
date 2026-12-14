@@ -267,13 +267,13 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (Bottom-Left on Mobile, Top-Right on Desktop) */}
-              <div className="fixed bottom-4 left-3 md:bottom-auto md:left-auto md:top-24 md:right-8 z-40 inline-flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
+              {/* Per-Visitor 10-Minute Countdown (Desktop Fixed Top-Right Only) */}
+              <div className="hidden md:inline-flex fixed top-24 right-8 z-40 items-center gap-2.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
                 <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
-                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   Offer closes in
                 </span>
-                <span className="text-sm sm:text-xl font-black tracking-wide text-white tabular-nums">
+                <span className="text-xl font-black tracking-wide text-white tabular-nums">
                   {mins}:{secs}
                 </span>
               </div>
@@ -287,8 +287,8 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               {subheadline}
             </p>
 
-            {/* Left-Aligned Price Row (No LIMITED SLOTS AVAILABLE pill) */}
-            <div className="mt-5 flex flex-wrap items-center justify-start gap-3">
+            {/* Left-Aligned Price Row + Inline Mobile Timer */}
+            <div className="mt-5 flex flex-wrap items-center justify-between md:justify-start gap-3">
 
               {(campaign.originalPrice !== undefined || campaign.promotionalPrice !== undefined) && (
                 <div className="flex items-baseline gap-2.5">
@@ -306,6 +306,17 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                     )}
                 </div>
               )}
+
+              {/* Mobile Inline 10-Minute Countdown Next to Price */}
+              <div className="inline-flex md:hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#2A0A0A] to-[#1A0805] border border-[#F59E0B]/60 shadow-[0_4px_16px_rgba(177,43,43,0.35)]">
+                <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                  Closes in
+                </span>
+                <span className="text-sm font-black tracking-wide text-white tabular-nums">
+                  {mins}:{secs}
+                </span>
+              </div>
             </div>
 
             {/* Pill CTAs */}
