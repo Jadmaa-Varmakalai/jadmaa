@@ -155,7 +155,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
   const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-112px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-8 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-10 select-none">
+    <section className="relative overflow-hidden min-h-[calc(100vh-80px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
       {/* Organic layered wave SVG background */}
       <svg
         aria-hidden="true"
@@ -184,9 +184,9 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
           {/* ============================================================ */}
           {/* LEFT: DYNAMIC TILTED 1:1 PROMO CARD + RIBBONS + VECTOR ACCENTS */}
           {/* ============================================================ */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center order-1">
+          <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:-ml-4">
             {/* Top uppercase discount header */}
-            <div className="mb-4 text-center">
+            <div className="mb-3 text-center">
               <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-[#FAF6F0]">
                 {calculatedDiscount > 0
                   ? `UP TO ${calculatedDiscount}% OFF • SPECIAL CAMPAIGN`
@@ -195,7 +195,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
             </div>
 
             {/* Tilted card stage with geometric accents */}
-            <div className="relative w-full max-w-[330px] sm:max-w-[360px] mx-auto py-3 px-4 sm:px-6">
+            <div className="relative w-full max-w-[350px] sm:max-w-[390px] lg:max-w-[420px] mx-auto py-2 px-3 sm:px-5">
               {/* Geometric Accent: Top-right warm gold solid circle */}
               <div className="pointer-events-none absolute -top-2 right-4 sm:right-6 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#F59E0B] to-[#D97706] shadow-lg" />
 
@@ -375,6 +375,29 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                   <path d="M12.04 2a9.9 9.9 0 0 0-8.54 14.9L2 22l5.25-1.45A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.15 8.15 0 0 1-4.16-1.14l-.3-.18-3.12.86.83-3.04-.2-.31a8.18 8.18 0 1 1 6.95 3.81zm4.48-6.12c-.25-.12-1.45-.72-1.68-.8-.22-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.16-.28.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.45-1.36-1.7-.14-.25-.02-.38.11-.5.11-.11.25-.28.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.55-1.33-.75-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.22.25-.86.84-.86 2.04s.88 2.36 1 2.52c.12.16 1.73 2.64 4.19 3.7.59.25 1.05.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.45-.59 1.66-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.28z" />
                 </svg>
               </a>
+            </div>
+
+            {/* Compact Left-Aligned Highlights Strip Below Social Icons */}
+            <div className="mt-4 inline-flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-2 rounded-xl bg-[#24100C]/90 border border-[#D97706]/30 text-[11px] sm:text-xs font-semibold text-[#E8DDD0]">
+              {campaign.category === 'WORKSHOP' ? (
+                <>
+                  <span>• 3 Hours Offline</span>
+                  <span>• 100 Seats Only</span>
+                  <span>• Certified Workshop</span>
+                </>
+              ) : isTreatment ? (
+                <>
+                  <span>• Traditional Varma Healing</span>
+                  <span>• Certified Varma Experts</span>
+                  <span>• Limited Sessions</span>
+                </>
+              ) : (
+                <>
+                  <span>• Authentic Lineage</span>
+                  <span>• Certified Training</span>
+                  <span>• Limited Offer</span>
+                </>
+              )}
             </div>
           </div>
         </div>
