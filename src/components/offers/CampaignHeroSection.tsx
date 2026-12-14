@@ -267,8 +267,8 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (Centered Below Navbar on Mobile, Top-Right on Desktop) */}
-              <div className="fixed top-14 inset-x-3 mx-auto max-w-fit md:inset-x-auto md:mx-0 md:top-24 md:right-8 z-40 inline-flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
+              {/* Per-Visitor 10-Minute Countdown (Bottom-Left on Mobile, Top-Right on Desktop) */}
+              <div className="fixed bottom-4 left-3 md:bottom-auto md:left-auto md:top-24 md:right-8 z-40 inline-flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
                 <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
                 <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   Offer closes in
