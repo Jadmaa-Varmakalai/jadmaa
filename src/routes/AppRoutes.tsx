@@ -103,7 +103,6 @@ export const AppRoutes: React.FC = () => {
           <Route path="/courses/:slug" element={<CourseDetails />} />
           <Route path="/course/:slug" element={<CourseDetails />} />
           <Route path="/workshop" element={<WorkshopCampaign />} />
-          <Route path="/offers/workshop" element={<WorkshopCampaign />} />
           <Route path="/offers/:slug" element={<OfferLandingPage />} />
           <Route path="/campaign/:slug" element={<OfferLandingPage />} />
           <Route path="/treatments/:slug" element={<OfferLandingPage />} />
