@@ -155,7 +155,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
   const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-72px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-4 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
+    <section className="relative overflow-hidden min-h-[calc(100vh-72px)] flex items-center bg-[#180B08] text-[#FAF6F0] pt-14 pb-5 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
       {/* Organic layered wave SVG background */}
       <svg
         aria-hidden="true"
@@ -267,8 +267,8 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (High-Tension, Bottom-Right on Mobile, Top-Right on Desktop) */}
-              <div className="fixed bottom-4 right-3 sm:top-24 sm:right-8 sm:bottom-auto z-40 inline-flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
+              {/* Per-Visitor 10-Minute Countdown (Centered Below Navbar on Mobile, Top-Right on Desktop) */}
+              <div className="fixed top-14 inset-x-3 mx-auto max-w-fit md:inset-x-auto md:mx-0 md:top-24 md:right-8 z-40 inline-flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
                 <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
                 <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   Offer closes in

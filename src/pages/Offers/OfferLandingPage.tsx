@@ -188,8 +188,8 @@ export const OfferLandingPage: React.FC = () => {
         navigate(offer.ctaUrl);
       }
     } else {
-      // Open Registration / Enquiry Modal
-      setIsEnquiryModalOpen(true);
+      // Scroll smoothly to in-page registration section
+      document.getElementById('campaign-register')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -372,8 +372,115 @@ export const OfferLandingPage: React.FC = () => {
           </>
         )}
 
-        {(offer.slug === 'workshop' || offer.category === 'WORKSHOP') && (
+        {(offer.slug === 'workshop' || offer.category === 'WORKSHOP') ? (
           <WorkshopDetailsBlocks />
+        ) : (
+          <section id="campaign-register" className="scroll-mt-24 py-8 sm:py-12 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6">
+              <div className="bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
+                    {campaignData.category}
+                  </span>
+                  <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0] mt-1">
+                    {campaignData.primaryCtaText}
+                  </h2>
+                  <p className="text-sm text-[#E8DDD0]/80 mt-1">
+                    Complete your details below to register for this special campaign.
+                  </p>
+                </div>
+
+                {enquirySuccessData ? (
+                  <div className="p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
+                    <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
+                    <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Confirmed!</h3>
+                    <p className="text-sm text-[#E8DDD0]/80">
+                      Thank you, <strong>{enquirySuccessData.customerName}</strong>. Reference: <strong className="text-[#FBBF24]">{enquirySuccessData.bookingNumber}</strong>
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleEnquirySubmit} className="space-y-3.5">
+                    {enquiryError && (
+                      <div className="p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200 flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+                        <span>{enquiryError}</span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Full Name *</label>
+                        <input
+                          type="text"
+                          required
+                          value={enquiryName}
+                          onChange={(e) => setEnquiryName(e.target.value)}
+                          placeholder="e.g. Ramesh Kumar"
+                          className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">WhatsApp Number *</label>
+                        <input
+                          type="tel"
+                          required
+                          value={enquiryPhone}
+                          onChange={(e) => setEnquiryPhone(e.target.value)}
+                          placeholder="e.g. 9876543210"
+                          className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Email Address *</label>
+                        <input
+                          type="email"
+                          required
+                          value={enquiryEmail}
+                          onChange={(e) => setEnquiryEmail(e.target.value)}
+                          placeholder="name@example.com"
+                          className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Preferred Academy Branch *</label>
+                        <select
+                          value={enquiryBranch}
+                          onChange={(e) => setEnquiryBranch(e.target.value)}
+                          className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
+                        >
+                          <option value="Thanjavur">Thanjavur</option>
+                          <option value="Kumbakonam">Kumbakonam</option>
+                          <option value="Ariyalur">Ariyalur</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Health / Session Notes</label>
+                      <textarea
+                        rows={2}
+                        value={enquiryNotes}
+                        onChange={(e) => setEnquiryNotes(e.target.value)}
+                        placeholder="Mention any pain area, health notes, or preferred timing..."
+                        className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none resize-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={enquirySubmitting}
+                      className="w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
+                    >
+                      {enquirySubmitting ? 'Submitting...' : campaignData.primaryCtaText}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </section>
         )}
 
         {/* ONLINE COURSE CURRICULUM PREVIEW (Optional Accordion if tied to a course) */}
