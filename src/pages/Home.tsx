@@ -246,10 +246,10 @@ export const Home: React.FC = () => {
       {/* 1. HERO SECTION */}
       <section className="relative bg-[#FAF6F0] pt-5 pb-10 sm:pt-7 sm:pb-12 md:pt-8 md:pb-14 border-b border-[#E8DDD0] overflow-x-hidden">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-6 items-center">
             
             {/* Left Column (on desktop): Hero Content */}
-            <ScrollReveal immediate className="lg:col-span-7 flex flex-col justify-between space-y-3.5 sm:space-y-4 lg:space-y-6 lg:pt-4 lg:pb-8 text-left relative z-20">
+            <ScrollReveal immediate className="lg:col-span-7 space-y-3.5 sm:space-y-4 text-left relative z-20">
               
               <div className="text-xs font-bold uppercase tracking-[0.15em] text-[#B12B2B] block font-body">
                 {home.hero.eyebrow}
