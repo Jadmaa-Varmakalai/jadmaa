@@ -817,29 +817,6 @@ export const Home: React.FC = () => {
                 {home.testimonials.title}
               </h2>
             </div>
-
-            {/* Testimonials Controls: Manual Nudge */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => scrollTestimonialsBy(-340)}
-                title="Scroll Previous"
-                aria-label="Scroll Reviews Left"
-                className="p-2 sm:p-2.5 rounded-full border border-[#E8DDD0] bg-white text-[#2B2521] hover:bg-[#FAF6F0] hover:border-[#B12B2B] hover:text-[#B12B2B] shadow-sm transition-all duration-200"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollTestimonialsBy(340)}
-                title="Scroll Next"
-                aria-label="Scroll Reviews Right"
-                className="p-2 sm:p-2.5 rounded-full border border-[#E8DDD0] bg-white text-[#2B2521] hover:bg-[#FAF6F0] hover:border-[#B12B2B] hover:text-[#B12B2B] shadow-sm transition-all duration-200"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-            </div>
           </div>
 
           <div className="relative overflow-hidden group">
