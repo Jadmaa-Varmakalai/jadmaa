@@ -367,7 +367,13 @@ export const OfferLandingPage: React.FC = () => {
                   handlePrimaryAction();
                 }
               }}
-              onBrowseMore={handleSecondaryAction}
+              onBrowseMore={() => {
+                const targetId =
+                  offer.slug === 'workshop' || offer.category === 'WORKSHOP'
+                    ? 'workshop-details'
+                    : 'campaign-register';
+                document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
             />
           </>
         )}

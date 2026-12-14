@@ -84,7 +84,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
   return (
     <div className="bg-[#180B08] text-[#FAF6F0]">
       {/* Block A – About, 8 Learning Points & Trainer */}
-      <section className="py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+      <section id="workshop-details" className="scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
           <div className="space-y-1.5 max-w-3xl">
             <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
