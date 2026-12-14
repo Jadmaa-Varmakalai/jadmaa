@@ -29,6 +29,8 @@ export interface CampaignOfferDetails {
   secondaryCtaUrl?: string;
   countdownEnabled?: boolean;
   expiresAt?: string;
+  bookingLimit?: number | null;
+  currentBookings?: number;
   course?: {
     id: string;
     title: string;
@@ -54,11 +56,19 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
     offer.mobileImageUrl ||
     '/images/pose-dab-red-transparent.png';
 
-  const badgeLabel = offer.customCategory
-    ? offer.customCategory.toUpperCase()
-    : offer.discountPercent && offer.discountPercent > 0
-      ? `LIMITED OFFER • ${offer.discountPercent}% OFF`
-      : 'LIMITED OFFER';
+  const remainingSlots =
+    typeof offer.bookingLimit === 'number' && offer.bookingLimit > 0
+      ? Math.max(0, offer.bookingLimit - (offer.currentBookings || 0))
+      : null;
+
+  const badgeLabel =
+    remainingSlots !== null
+      ? remainingSlots > 0
+        ? `ONLY ${remainingSlots} SLOTS LEFT`
+        : 'LIMITED SLOTS'
+      : offer.customCategory
+        ? offer.customCategory.toUpperCase()
+        : 'LIMITED OFFER';
 
   const hasOfferPrice = typeof offer.offerPrice === 'number' && offer.offerPrice > 0;
   const hasOriginalPrice =
@@ -69,9 +79,9 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   const ctaLabel = offer.ctaText?.trim() || 'Claim Offer';
 
   return (
-    <div className="relative w-full max-w-[540px] mx-auto rounded-2xl sm:rounded-3xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.22)] overflow-hidden grid grid-cols-1 sm:grid-cols-[42%_58%]">
+    <div className="relative w-full max-w-[540px] mx-auto rounded-2xl sm:rounded-3xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.22)] overflow-hidden grid grid-cols-[38%_62%] sm:grid-cols-[42%_58%]">
       {/* Left Column: Campaign Artwork */}
-      <div className="bg-[#f7f4ec] h-44 sm:h-auto sm:min-h-[250px] flex items-center justify-center overflow-hidden relative">
+      <div className="bg-[#f7f4ec] min-h-[190px] sm:min-h-[250px] flex items-center justify-center overflow-hidden relative">
         <img
           src={imageSrc}
           alt={offer.title || 'Special Campaign Offer'}
@@ -80,11 +90,11 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
       </div>
 
       {/* Right Column: Dynamic Campaign Details */}
-      <div className="bg-white p-5 sm:p-6 flex flex-col justify-between min-w-0 text-left">
+      <div className="bg-white p-3.5 sm:p-6 flex flex-col justify-between min-w-0 text-left">
         <div>
           {/* Top Row: Badge + Close Button */}
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-block bg-red-100/80 text-[#b91c1c] text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
+          <div className="flex items-start justify-between gap-1.5 sm:gap-2">
+            <span className="inline-block bg-red-100/80 text-[#b91c1c] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md leading-tight">
               {badgeLabel}
             </span>
             {onClose && (
