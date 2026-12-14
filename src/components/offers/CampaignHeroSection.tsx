@@ -27,12 +27,14 @@ export interface CampaignHeroSectionProps {
   campaign: CampaignHeroData;
   onClaim: () => void;
   onBrowseMore?: () => void;
+  bottomSlot?: React.ReactNode;
 }
 
 export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
   campaign,
   onClaim,
   onBrowseMore,
+  bottomSlot,
 }) => {
   // Safe Fallback Resolution
   const isTreatment = campaign.category === 'VARMA_TREATMENT';
@@ -266,11 +268,11 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               </span>
 
               {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right Above Headline) */}
-              <div className="fixed top-36 sm:top-44 right-4 sm:right-10 lg:right-16 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/50 shadow-lg">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#FBBF24]">
+              <div className="fixed top-36 sm:top-44 right-4 sm:right-10 lg:right-16 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/60 shadow-xl">
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#FBBF24]">
                   Offer closes in
                 </span>
-                <span className="text-sm font-extrabold text-[#FAF6F0] tabular-nums">
+                <span className="text-lg sm:text-2xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
                   {mins}:{secs}
                 </span>
               </div>
@@ -376,6 +378,12 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
             </div>
           </div>
         </div>
+
+        {bottomSlot && (
+          <div className="mt-8 sm:mt-10">
+            {bottomSlot}
+          </div>
+        )}
       </div>
     </section>
   );

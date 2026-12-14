@@ -12,6 +12,7 @@ import {
 } from '../../components/campaigns';
 import { CampaignHeroSection } from '../../components/offers/CampaignHeroSection';
 import { CampaignProofBar } from '../../components/offers/CampaignProofBar';
+import { WorkshopDetailsBlocks } from '../../components/offers/WorkshopDetailsBlocks';
 import { CampaignClaimModal } from '../../components/offers/CampaignClaimModal';
 import {
   AlertTriangle, Check, Copy, X, Send,
@@ -360,21 +361,30 @@ export const OfferLandingPage: React.FC = () => {
                 imagePosition: (offer as any).imagePosition || 'center',
                 themePreset: 'dark-luxury',
               }}
-              onClaim={handlePrimaryAction}
+              onClaim={() => {
+                if (offer.slug === 'workshop' || offer.category === 'WORKSHOP') {
+                  document.getElementById('workshop-register')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  handlePrimaryAction();
+                }
+              }}
               onBrowseMore={handleSecondaryAction}
+              bottomSlot={
+                <CampaignProofBar
+                  stats={{
+                    bookingLimit: offer.bookingLimit,
+                    currentBookings: offer.currentBookings,
+                    category: offer.category,
+                    benefits: offer.benefits,
+                  }}
+                />
+              }
             />
-
-            <div className="relative z-20 -mt-10 sm:-mt-14">
-              <CampaignProofBar
-                stats={{
-                  bookingLimit: offer.bookingLimit,
-                  currentBookings: offer.currentBookings,
-                  category: offer.category,
-                  benefits: offer.benefits,
-                }}
-              />
-            </div>
           </>
+        )}
+
+        {(offer.slug === 'workshop' || offer.category === 'WORKSHOP') && (
+          <WorkshopDetailsBlocks />
         )}
 
         {/* ONLINE COURSE CURRICULUM PREVIEW (Optional Accordion if tied to a course) */}
