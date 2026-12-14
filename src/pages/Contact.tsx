@@ -81,7 +81,12 @@ export const Contact: React.FC = () => {
     setErrorMessage('');
 
     if (!formData.name.trim() || !formData.mobile.trim()) {
-      setErrorMessage('Please fill in your name and mobile number.');
+      setErrorMessage('Please fill in your name and WhatsApp number.');
+      return;
+    }
+
+    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setErrorMessage('Please enter a valid email address.');
       return;
     }
 
@@ -331,7 +336,7 @@ export const Contact: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
-                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">Mobile / WhatsApp Number *</label>
+                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">WhatsApp Number *</label>
                         <input 
                           type="tel"
                           required
@@ -343,9 +348,10 @@ export const Contact: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">Email Address (Optional)</label>
+                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">Email Address *</label>
                         <input 
                           type="email"
+                          required
                           placeholder="name@example.com"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -356,42 +362,42 @@ export const Contact: React.FC = () => {
 
                     {/* Primary Interest Selector */}
                     <div>
-                      <label className="block text-xs font-semibold text-[#5C5148] mb-1.5">What are you looking for? *</label>
-                      <div className="grid grid-cols-3 gap-2">
+                      <label className="block text-sm font-semibold text-[#5C5148] mb-1.5">What are you looking for? *</label>
+                      <div className="grid grid-cols-3 gap-2.5">
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'ONLINE_CLASS' })}
-                          className={`py-2 px-3 text-xs sm:text-sm font-semibold rounded-[8px] border transition-all text-center cursor-pointer flex items-center justify-center gap-1.5 ${
+                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
                             formData.enquiryType === 'ONLINE_CLASS'
                               ? 'bg-[#B12B2B] text-white border-[#B12B2B] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#B12B2B]/50'
                           }`}
                         >
-                          <Globe className="w-3.5 h-3.5 shrink-0" />
+                          <Globe className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
                           <span>Online Class</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'OFFLINE_CLASS' })}
-                          className={`py-2 px-3 text-xs sm:text-sm font-semibold rounded-[8px] border transition-all text-center cursor-pointer flex items-center justify-center gap-1.5 ${
+                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
                             formData.enquiryType === 'OFFLINE_CLASS'
                               ? 'bg-[#B12B2B] text-white border-[#B12B2B] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#B12B2B]/50'
                           }`}
                         >
-                          <Shield className="w-3.5 h-3.5 shrink-0" />
+                          <Shield className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
                           <span>Offline Class</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'VARMA_TREATMENT' })}
-                          className={`py-2 px-3 text-xs sm:text-sm font-semibold rounded-[8px] border transition-all text-center cursor-pointer flex items-center justify-center gap-1.5 ${
+                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
                             formData.enquiryType === 'VARMA_TREATMENT'
                               ? 'bg-[#0E7490] text-white border-[#0E7490] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#0E7490]/50'
                           }`}
                         >
-                          <HeartPulse className="w-3.5 h-3.5 shrink-0" />
+                          <HeartPulse className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
                           <span>Varma Treatment</span>
                         </button>
                       </div>
@@ -400,7 +406,7 @@ export const Contact: React.FC = () => {
                     {/* Conditional Field: If Online Class, show Courses dropdown */}
                     {formData.enquiryType === 'ONLINE_CLASS' && (
                       <div className="animate-in fade-in duration-200">
-                        <label className="block text-xs font-semibold text-[#5C5148] mb-1">Select Online Course *</label>
+                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">Select Online Course *</label>
                         <select
                           value={formData.selectedCourse}
                           onChange={(e) => setFormData({ ...formData, selectedCourse: e.target.value })}
@@ -430,7 +436,7 @@ export const Contact: React.FC = () => {
                     {/* Conditional Field: If Offline Class, show Program selector */}
                     {formData.enquiryType === 'OFFLINE_CLASS' && (
                       <div className="animate-in fade-in duration-200">
-                        <label className="block text-xs font-semibold text-[#5C5148] mb-1">
+                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">
                           Select Offline Class Program *
                         </label>
                         <select
@@ -450,13 +456,13 @@ export const Contact: React.FC = () => {
                     {/* Conditional Field: If Offline Class or Varma Treatment, show Branch / City selector */}
                     {(formData.enquiryType === 'OFFLINE_CLASS' || formData.enquiryType === 'VARMA_TREATMENT') && (
                       <div className="animate-in fade-in duration-200">
-                        <label className="block text-xs font-semibold text-[#5C5148] mb-1">
+                        <label className="block text-sm font-semibold text-[#5C5148] mb-1">
                           Preferred Branch / Location *
                         </label>
                         <select
                           value={formData.city}
                           onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                          className="w-full px-4 py-2.5 rounded-[8px] border border-[#E8DDD0] bg-white text-[15px] text-[#2B2521] focus:border-[#B12B2B] outline-none"
+                          className="w-full !py-1.5 !px-3 !h-9 text-[13px] rounded-[8px] border border-[#E8DDD0] bg-white text-[#2B2521] focus:border-[#B12B2B] outline-none"
                         >
                           <option value="Thanjavur">📍 Thanjavur</option>
                           <option value="Kumbakonam">📍 Kumbakonam</option>

@@ -705,7 +705,7 @@ export const CourseDetails: React.FC = () => {
                 {!isOnline ? (
                   <div className="space-y-3">
                     <Link
-                      to={`/contact?course=${course.slug}`}
+                      to={`/contact?course=${course.slug}#enquiry-form`}
                       className="w-full py-4 px-6 bg-[#B12B2B] hover:bg-[#961F1F] text-white font-bold text-base rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 text-center"
                     >
                       <span>Enquire / Book Free Demo Class</span>

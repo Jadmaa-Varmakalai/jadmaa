@@ -177,9 +177,9 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           true
         ),
         primaryCtaLabel: clean('home.hero.cta1', 'Join Now'),
-        primaryCtaHref: '/contact',
+        primaryCtaHref: '/contact#enquiry-form',
         secondaryCtaLabel: clean('home.hero.cta2', 'Book Demo'),
-        secondaryCtaHref: '/contact',
+        secondaryCtaHref: '/contact#enquiry-form',
       },
       stats: {
         traditionValue: clean('home.stats.tradition.value', '1000'),
@@ -294,7 +294,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           true
         ),
         ctaLabel: 'Enquire for Varma Treatment',
-        ctaHref: '/contact?type=treatment',
+        ctaHref: '/contact?type=treatment#enquiry-form',
         disclaimer: clean(
           'home.wellness.disclaimer',
           'Disclaimer: Varma treatment sessions are intended to support general well-being and are not a substitute for professional medical diagnosis or emergency care. Treatment outcomes vary based on individual assessment and condition.',
