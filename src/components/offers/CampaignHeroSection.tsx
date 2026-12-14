@@ -267,18 +267,18 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right Above Headline) */}
-              <div className="fixed top-16 right-3 sm:top-24 sm:right-8 z-40 inline-flex items-center gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/60 shadow-xl">
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FBBF24]">
+              {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right) */}
+              <div className="fixed top-16 right-3 sm:top-24 sm:right-8 z-40 inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#1a1008]/95 backdrop-blur-sm border border-amber-400/35 shadow-xl">
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
                   Offer closes in
                 </span>
-                <span className="text-sm sm:text-xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
+                <span className="text-xs sm:text-xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
                   {mins}:{secs}
                 </span>
               </div>
             </div>
 
-            <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-black uppercase text-[#FAF6F0] leading-[1.06] tracking-tight">
+            <h1 className="w-full text-left font-heading text-3xl sm:text-4xl lg:text-[46px] font-black uppercase text-[#FAF6F0] leading-[1.06] tracking-tight">
               {headline}
             </h1>
 
@@ -399,7 +399,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               ).map((card) => (
                 <div
                   key={card.title}
-                  className="bg-[#24100C]/90 border border-[#D97706]/30 rounded-xl p-2 sm:p-2.5 text-left"
+                  className="bg-[#24100C]/90 border border-[#D97706]/30 rounded-xl min-h-[76px] sm:min-h-[88px] py-3.5 px-4 flex flex-col justify-center gap-1 text-left"
                 >
                   <div className="text-[10px] sm:text-[11px] font-bold text-[#FAF6F0] leading-tight">
                     {card.title}
