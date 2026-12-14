@@ -11,6 +11,7 @@ const About = lazy(() => import('../pages/About').then(m => ({ default: m.About 
 const Courses = lazy(() => import('../pages/Courses').then(m => ({ default: m.Courses })));
 const CourseDetails = lazy(() => import('../pages/CourseDetails').then(m => ({ default: m.CourseDetails })));
 const OfferLandingPage = lazy(() => import('../pages/Offers/OfferLandingPage').then(m => ({ default: m.OfferLandingPage })));
+const WorkshopCampaign = lazy(() => import('../pages/WorkshopCampaign').then(m => ({ default: m.WorkshopCampaign })));
 const Contact = lazy(() => import('../pages/Contact').then(m => ({ default: m.Contact })));
 const Blog = lazy(() => import('../pages/Blog').then(m => ({ default: m.Blog })));
 const BlogPostDetail = lazy(() => import('../pages/BlogPostDetail').then(m => ({ default: m.BlogPostDetail })));
@@ -101,6 +102,8 @@ export const AppRoutes: React.FC = () => {
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:slug" element={<CourseDetails />} />
           <Route path="/course/:slug" element={<CourseDetails />} />
+          <Route path="/workshop" element={<WorkshopCampaign />} />
+          <Route path="/offers/workshop" element={<WorkshopCampaign />} />
           <Route path="/offers/:slug" element={<OfferLandingPage />} />
           <Route path="/campaign/:slug" element={<OfferLandingPage />} />
           <Route path="/treatments/:slug" element={<OfferLandingPage />} />
