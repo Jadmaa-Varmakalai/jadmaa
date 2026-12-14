@@ -780,3 +780,57 @@
   }
 }
 
+
+/* Unified Dark Workshop Registration Modal Theme */
+.campaign-modal {
+  background: #24100C !important;
+  border: 1px solid rgba(217, 119, 6, 0.4) !important;
+  color: #FAF6F0 !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65) !important;
+}
+
+.campaign-modal-close {
+  background: rgba(24, 11, 8, 0.8) !important;
+  color: #E8DDD0 !important;
+  border: 1px solid rgba(217, 119, 6, 0.3) !important;
+}
+
+.campaign-modal-category {
+  color: #F59E0B !important;
+}
+
+.campaign-modal-title {
+  color: #FAF6F0 !important;
+}
+
+.campaign-modal-subtitle {
+  color: rgba(232, 221, 208, 0.8) !important;
+}
+
+.campaign-form-label {
+  color: #E8DDD0 !important;
+}
+
+.campaign-form-input {
+  background: #180B08 !important;
+  border: 1px solid rgba(217, 119, 6, 0.35) !important;
+  color: #FAF6F0 !important;
+  border-radius: 0.5rem !important;
+}
+
+.campaign-form-input:focus {
+  border-color: #F59E0B !important;
+  outline: none !important;
+}
+
+.campaign-modal-submit {
+  background: linear-gradient(to right, #B12B2B, #D97706) !important;
+  color: #FFFFFF !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+}
+
+.campaign-modal-submit:hover {
+  background: linear-gradient(to right, #8F2020, #B45309) !important;
+}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { adminApi } from '../../lib/api/adminApi';
-import { CheckCircle2, ShieldAlert, Phone, MessageCircle } from 'lucide-react';
+import { CheckCircle2, ShieldAlert, Phone, MessageCircle, ChevronDown } from 'lucide-react';
 
 const LEARNING_TOPICS = [
   'Introduction to Varmakalai',
@@ -47,6 +47,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -309,12 +310,27 @@ export const WorkshopDetailsBlocks: React.FC = () => {
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            {FAQS.map((item) => (
-              <div key={item.q} className="bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
-                <h3 className="font-heading font-bold text-sm sm:text-base text-[#FAF6F0]">{item.q}</h3>
-                <p className="text-xs sm:text-sm text-[#E8DDD0]/80">{item.a}</p>
-              </div>
-            ))}
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={item.q} className="bg-[#24100C]/90 rounded-xl border border-[#D97706]/30 overflow-hidden">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <h3 className="font-heading font-bold text-sm sm:text-base text-[#FAF6F0]">{item.q}</h3>
+                    <ChevronDown className={`w-4 h-4 text-[#F59E0B] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 text-xs sm:text-sm text-[#E8DDD0]/80 border-t border-[#D97706]/15 pt-2.5">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#D97706]/20 text-xs sm:text-sm text-[#E8DDD0]/80">
             <div className="flex items-center gap-2 font-semibold text-[#FAF6F0]">

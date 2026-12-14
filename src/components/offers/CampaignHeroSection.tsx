@@ -195,7 +195,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
             </div>
 
             {/* Tilted card stage with geometric accents */}
-            <div className="relative w-full max-w-[220px] sm:max-w-[360px] lg:max-w-[420px] mx-auto py-1 sm:py-2 px-2 sm:px-5">
+            <div className="relative w-full max-w-[240px] sm:max-w-[360px] lg:max-w-[420px] mx-auto py-2 px-3 sm:px-5">
               {/* Geometric Accent: Top-right warm gold solid circle */}
               <div className="pointer-events-none absolute -top-2 right-4 sm:right-6 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#F59E0B] to-[#D97706] shadow-lg" />
 
@@ -267,12 +267,13 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right) */}
-              <div className="fixed top-16 right-3 sm:top-24 sm:right-8 z-40 inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#1a1008]/95 backdrop-blur-sm border border-amber-400/35 shadow-xl">
-                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
+              {/* Per-Visitor 10-Minute Countdown (High-Tension, Bottom-Right on Mobile, Top-Right on Desktop) */}
+              <div className="fixed bottom-4 right-3 sm:top-24 sm:right-8 sm:bottom-auto z-40 inline-flex items-center gap-2.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#2A0A0A]/95 to-[#1A0805]/95 backdrop-blur-md border border-[#F59E0B]/60 shadow-[0_8px_28px_rgba(177,43,43,0.45)]">
+                <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
+                <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   Offer closes in
                 </span>
-                <span className="text-xs sm:text-xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
+                <span className="text-sm sm:text-xl font-black tracking-wide text-white tabular-nums">
                   {mins}:{secs}
                 </span>
               </div>
