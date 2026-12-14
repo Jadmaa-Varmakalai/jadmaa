@@ -98,7 +98,31 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
       };
       tick();
       const interval = setInterval(tick, 1000);
-      return () => clearInterval(interval);
+      const [visitorSecondsLeft, setVisitorSecondsLeft] = React.useState<number>(600);
+
+  React.useEffect(() => {
+    const storageKey = `jadmaa_offer_10m_${campaign.id || 'default'}`;
+    let deadline = Number(localStorage.getItem(storageKey) || 0);
+    if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
+      deadline = Date.now() + 10 * 60 * 1000;
+      try {
+        localStorage.setItem(storageKey, String(deadline));
+      } catch (_) {}
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      setVisitorSecondsLeft(remaining);
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [campaign.id]);
+
+  const mins = String(Math.floor(visitorSecondsLeft / 60)).padStart(2, '0');
+  const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
+
+  return () => clearInterval(interval);
     }
 
     const target = new Date(expiryString).getTime();
@@ -118,7 +142,31 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
 
     tick();
     const interval = setInterval(tick, 1000);
+    const [visitorSecondsLeft, setVisitorSecondsLeft] = React.useState<number>(600);
+
+  React.useEffect(() => {
+    const storageKey = `jadmaa_offer_10m_${campaign.id || 'default'}`;
+    let deadline = Number(localStorage.getItem(storageKey) || 0);
+    if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
+      deadline = Date.now() + 10 * 60 * 1000;
+      try {
+        localStorage.setItem(storageKey, String(deadline));
+      } catch (_) {}
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      setVisitorSecondsLeft(remaining);
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
+  }, [campaign.id]);
+
+  const mins = String(Math.floor(visitorSecondsLeft / 60)).padStart(2, '0');
+  const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
+
+  return () => clearInterval(interval);
   }, [expiryString]);
 
   const savings =
@@ -127,6 +175,30 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
     campaign.originalPrice > campaign.promotionalPrice
       ? campaign.originalPrice - campaign.promotionalPrice
       : 0;
+
+  const [visitorSecondsLeft, setVisitorSecondsLeft] = React.useState<number>(600);
+
+  React.useEffect(() => {
+    const storageKey = `jadmaa_offer_10m_${campaign.id || 'default'}`;
+    let deadline = Number(localStorage.getItem(storageKey) || 0);
+    if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
+      deadline = Date.now() + 10 * 60 * 1000;
+      try {
+        localStorage.setItem(storageKey, String(deadline));
+      } catch (_) {}
+    }
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+      setVisitorSecondsLeft(remaining);
+    };
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [campaign.id]);
+
+  const mins = String(Math.floor(visitorSecondsLeft / 60)).padStart(2, '0');
+  const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
 
   return (
     <section className="relative overflow-hidden min-h-[calc(100vh-112px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-8 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-10 select-none">
@@ -233,12 +305,24 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
           </div>
 
           {/* ============================================================ */}
-          {/* RIGHT: BOLD STACKED HEADLINE, INLINE TIMER, PILL CTAs, SOCIAL */}
+          {/* RIGHT: BOLD STACKED HEADLINE, 10-MIN TIMER, LEFT PRICE, CTAs */}
           {/* ============================================================ */}
           <div className="lg:col-span-6 order-2 text-left">
-            <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#F59E0B] mb-2 block">
-              {badgeText}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+              <span className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#F59E0B]">
+                {badgeText}
+              </span>
+
+              {/* Per-Visitor 10-Minute Countdown (In-Flow, Non-Sticky) */}
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#24100C] border border-[#D97706]/40">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#FBBF24]">
+                  Offer closes in
+                </span>
+                <span className="text-sm font-extrabold text-[#FAF6F0] tabular-nums">
+                  {mins}:{secs}
+                </span>
+              </div>
+            </div>
 
             <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-black uppercase text-[#FAF6F0] leading-[1.06] tracking-tight">
               {headline}
@@ -248,39 +332,8 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               {subheadline}
             </p>
 
-            {/* Compact Inline Countdown Strip + Price Row */}
-            <div className="mt-5 flex flex-wrap items-center gap-3 sm:gap-4">
-              {timeLeft.isExpired ? (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#24100C] border border-[#D97706]/40">
-                  <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FBBF24]">
-                    LIMITED SLOTS AVAILABLE
-                  </span>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#24100C] border border-[#D97706]/35 shadow-inner">
-                  {[
-                    { label: 'D', val: timeLeft.days },
-                    { label: 'H', val: timeLeft.hours },
-                    { label: 'M', val: timeLeft.minutes },
-                    { label: 'S', val: timeLeft.seconds },
-                  ].map((item, idx, arr) => (
-                    <React.Fragment key={item.label}>
-                      <div className="flex items-baseline gap-0.5 px-1.5 py-0.5 rounded bg-[#180B08]">
-                        <span className="text-sm sm:text-base font-extrabold text-[#FAF6F0] tabular-nums">
-                          {String(item.val).padStart(2, '0')}
-                        </span>
-                        <span className="text-[9px] font-bold text-[#F59E0B]">
-                          {item.label}
-                        </span>
-                      </div>
-                      {idx < arr.length - 1 && (
-                        <span className="text-[#F59E0B]/70 font-bold text-xs">:</span>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
-              )}
+            {/* Left-Aligned Price Row (No LIMITED SLOTS AVAILABLE pill) */}
+            <div className="mt-5 flex flex-wrap items-center justify-start gap-3">
 
               {(campaign.originalPrice !== undefined || campaign.promotionalPrice !== undefined) && (
                 <div className="flex items-baseline gap-2.5">
