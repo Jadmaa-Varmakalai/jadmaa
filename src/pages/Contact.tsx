@@ -367,37 +367,37 @@ export const Contact: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'ONLINE_CLASS' })}
-                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
+                          className={`min-h-[68px] sm:min-h-[76px] py-3 px-3 text-xs sm:text-sm font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                             formData.enquiryType === 'ONLINE_CLASS'
                               ? 'bg-[#B12B2B] text-white border-[#B12B2B] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#B12B2B]/50'
                           }`}
                         >
-                          <Globe className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                          <Globe className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                           <span>Online Class</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'OFFLINE_CLASS' })}
-                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
+                          className={`min-h-[68px] sm:min-h-[76px] py-3 px-3 text-xs sm:text-sm font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                             formData.enquiryType === 'OFFLINE_CLASS'
                               ? 'bg-[#B12B2B] text-white border-[#B12B2B] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#B12B2B]/50'
                           }`}
                         >
-                          <Shield className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                          <Shield className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                           <span>Offline Class</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, enquiryType: 'VARMA_TREATMENT' })}
-                          className={`min-h-[96px] sm:min-h-[108px] py-3 px-2 text-sm sm:text-base font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-2 ${
+                          className={`min-h-[68px] sm:min-h-[76px] py-3 px-3 text-xs sm:text-sm font-semibold rounded-[10px] border transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-1.5 ${
                             formData.enquiryType === 'VARMA_TREATMENT'
                               ? 'bg-[#0E7490] text-white border-[#0E7490] shadow-sm'
                               : 'bg-white text-[#2B2521] border-[#E8DDD0] hover:border-[#0E7490]/50'
                           }`}
                         >
-                          <HeartPulse className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
+                          <HeartPulse className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                           <span>Varma Treatment</span>
                         </button>
                       </div>
@@ -410,7 +410,7 @@ export const Contact: React.FC = () => {
                         <select
                           value={formData.selectedCourse}
                           onChange={(e) => setFormData({ ...formData, selectedCourse: e.target.value })}
-                          className="w-full px-4 py-2.5 rounded-[8px] border border-[#E8DDD0] bg-white text-[15px] text-[#2B2521] focus:border-[#B12B2B] outline-none"
+                          className="w-full !py-1.5 !px-3 !h-9 text-[13px] rounded-[8px] border border-[#E8DDD0] bg-white text-[#2B2521] focus:border-[#B12B2B] outline-none"
                         >
                           {courses.length > 0 ? (
                             courses.map((c) => (

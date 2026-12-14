@@ -903,9 +903,11 @@ html.mobile-desktop-mode body {
   will-change: transform;
 }
 
-/* Standardize mobile paragraph text size across all page sections to match card body text (14px) */
+/* Standardize mobile paragraph & list item text size across all page sections to match card body text (14px) */
 @media (max-width: 767px) {
-  main section p:not(.text-xs):not(.text-\[10px\]):not(.text-\[11px\]):not(.text-\[12px\]) {
+  main section p:not(.text-xs):not(.text-\[10px\]):not(.text-\[11px\]):not(.text-\[12px\]),
+  main section li:not(.text-xs):not(.text-\[10px\]):not(.text-\[11px\]):not(.text-\[12px\]),
+  main section li:not(.text-xs):not(.text-\[10px\]):not(.text-\[11px\]):not(.text-\[12px\]) > span {
     font-size: 0.875rem !important;
     line-height: 1.6 !important;
   }
