@@ -98,31 +98,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
       };
       tick();
       const interval = setInterval(tick, 1000);
-      const [visitorSecondsLeft, setVisitorSecondsLeft] = React.useState<number>(600);
-
-  React.useEffect(() => {
-    const storageKey = `jadmaa_offer_10m_${campaign.id || 'default'}`;
-    let deadline = Number(localStorage.getItem(storageKey) || 0);
-    if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
-      deadline = Date.now() + 10 * 60 * 1000;
-      try {
-        localStorage.setItem(storageKey, String(deadline));
-      } catch (_) {}
-    }
-
-    const tick = () => {
-      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-      setVisitorSecondsLeft(remaining);
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, [campaign.id]);
-
-  const mins = String(Math.floor(visitorSecondsLeft / 60)).padStart(2, '0');
-  const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
-
-  return () => clearInterval(interval);
+      return () => clearInterval(interval);
     }
 
     const target = new Date(expiryString).getTime();
@@ -142,31 +118,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
 
     tick();
     const interval = setInterval(tick, 1000);
-    const [visitorSecondsLeft, setVisitorSecondsLeft] = React.useState<number>(600);
-
-  React.useEffect(() => {
-    const storageKey = `jadmaa_offer_10m_${campaign.id || 'default'}`;
-    let deadline = Number(localStorage.getItem(storageKey) || 0);
-    if (!deadline || Number.isNaN(deadline) || deadline <= Date.now()) {
-      deadline = Date.now() + 10 * 60 * 1000;
-      try {
-        localStorage.setItem(storageKey, String(deadline));
-      } catch (_) {}
-    }
-
-    const tick = () => {
-      const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-      setVisitorSecondsLeft(remaining);
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [campaign.id]);
-
-  const mins = String(Math.floor(visitorSecondsLeft / 60)).padStart(2, '0');
-  const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
-
-  return () => clearInterval(interval);
   }, [expiryString]);
 
   const savings =
