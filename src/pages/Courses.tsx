@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
 import { CourseCard, isOnlineCourse } from '../components/courses/CourseCard';
 import { Search, Filter, BookOpen, Video, MapPin, Layers, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import type { Course } from '../types';
 
 export const Courses: React.FC = () => {
+  const navigate = useNavigate();
   const { content } = useSiteContent();
   const coursesCopy = content.courses;
   const [courses, setCourses] = useState<Course[]>(() => courseApi.getCachedCourses());
@@ -107,9 +108,17 @@ export const Courses: React.FC = () => {
 
       {/* Page Header */}
       <PageHeader
-        eyebrow={coursesCopy.eyebrow}
         title={coursesCopy.title}
-        subtitle={coursesCopy.subtitle}
+        subtitle={
+          <>
+            <span>
+              Learn the fundamentals of Varma Kalai, including self-defence techniques, traditional striking and gripping methods, physical fitness, and flexibility exercises. Develop mental focus and inner balance through Varma meditation.
+            </span>
+            <span className="block mt-2 font-semibold text-[#2B2521]">
+              Age Eligibility: 8 years and above.
+            </span>
+          </>
+        }
       />
 
       {/* Course Catalog Content */}
@@ -171,7 +180,37 @@ export const Courses: React.FC = () => {
                 </div>
               )}
 
-              {/* 2. In-Person Branch Training Section */}
+              {/* 2. Offline Classes Section */}
+              <div className="space-y-4">
+                <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">
+                  <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937]">
+                    Offline Classes
+                  </h2>
+                </div>
+                <ul className="space-y-2.5 text-base text-[#2B2521] font-body">
+                  {[
+                    'Varma Basic Training',
+                    'Self-Defence Training',
+                    'Fitness Training',
+                    'Varma vital points Training',
+                    'Weight Loss Training',
+                  ].map((program) => (
+                    <li key={program}>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate(`/contact?type=offline&program=${encodeURIComponent(program)}#enquiry-form`)
+                        }
+                        className="font-bold text-[#2B2521] hover:underline text-left cursor-pointer bg-transparent border-0 p-0"
+                      >
+                        {program}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* 3. In-Person Branch Training Section */}
               {branchCourses.length > 0 && (
                 <div className="space-y-6">
                   <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">

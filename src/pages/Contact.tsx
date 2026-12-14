@@ -32,6 +32,7 @@ export const Contact: React.FC = () => {
     email: '',
     enquiryType: initialType,
     selectedCourse: '',
+    offlineProgram: searchParams.get('program') || 'Varma Basic Training',
     city: 'Thanjavur',
     message: ''
   });
@@ -44,8 +45,23 @@ export const Contact: React.FC = () => {
 
   useEffect(() => {
     const t = (searchParams.get('type') || searchParams.get('enquiryType') || '').toLowerCase();
+    const program = searchParams.get('program');
     if (t === 'treatment' || t === 'varma_treatment') {
       setFormData(prev => ({ ...prev, enquiryType: 'VARMA_TREATMENT' }));
+    } else if (t === 'offline' || t === 'offline_class') {
+      setFormData(prev => ({
+        ...prev,
+        enquiryType: 'OFFLINE_CLASS',
+        ...(program ? { offlineProgram: program } : {}),
+      }));
+    } else if (program) {
+      setFormData(prev => ({ ...prev, offlineProgram: program }));
+    }
+
+    if (window.location.hash === '#enquiry-form' || window.location.hash === '#contact-form') {
+      setTimeout(() => {
+        document.getElementById('enquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
     }
   }, [searchParams]);
 
@@ -81,7 +97,11 @@ export const Contact: React.FC = () => {
       email: formData.email.trim(),
       category: isTreatment ? 'TREATMENT' : 'CLASS',
       type: formData.enquiryType,
-      courseTitle: isOnline ? (formData.selectedCourse || 'Online Varmakalai Training') : undefined,
+      courseTitle: isOnline
+        ? (formData.selectedCourse || 'Online Varmakalai Training')
+        : isOffline
+          ? (formData.offlineProgram || 'Varma Basic Training')
+          : undefined,
       location: (isOffline || isTreatment) ? formData.city : undefined,
       message: formData.message.trim(),
     };
@@ -241,7 +261,7 @@ export const Contact: React.FC = () => {
               </div>
 
               {/* Right Column: Enquiry Form */}
-              <div id="contact-form" className="scroll-mt-24 lg:col-span-7 bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4" data-aos="fade-up" data-aos-delay="100">
+              <div id="enquiry-form" className="scroll-mt-24 lg:col-span-7 bg-white p-6 sm:p-8 rounded-[14px] border border-[#E8DDD0] space-y-4" data-aos="fade-up" data-aos-delay="100">
                 <div>
                   <h3 className="font-heading font-semibold text-[22px] text-[#2B2521] leading-[1.2]">
                     Send Us an Enquiry
@@ -403,6 +423,26 @@ export const Contact: React.FC = () => {
                               <option value="Weight Loss Training">Weight Loss Training</option>
                             </>
                           )}
+                        </select>
+                      </div>
+                    )}
+
+                    {/* Conditional Field: If Offline Class, show Program selector */}
+                    {formData.enquiryType === 'OFFLINE_CLASS' && (
+                      <div className="animate-in fade-in duration-200">
+                        <label className="block text-xs font-semibold text-[#5C5148] mb-1">
+                          Select Offline Class Program *
+                        </label>
+                        <select
+                          value={formData.offlineProgram}
+                          onChange={(e) => setFormData({ ...formData, offlineProgram: e.target.value })}
+                          className="w-full !py-1.5 !px-3 !h-9 text-[13px] border border-[#E8DDD0] rounded-[8px] font-body text-[#2B2521] bg-white focus:outline-none focus:border-[#B12B2B]"
+                        >
+                          <option value="Varma Basic Training">Varma Basic Training</option>
+                          <option value="Self-Defence Training">Self-Defence Training</option>
+                          <option value="Fitness Training">Fitness Training</option>
+                          <option value="Varma vital points Training">Varma vital points Training</option>
+                          <option value="Weight Loss Training">Weight Loss Training</option>
                         </select>
                       </div>
                     )}

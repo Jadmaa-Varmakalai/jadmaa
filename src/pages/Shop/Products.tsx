@@ -127,13 +127,7 @@ export const Products: React.FC = () => {
 
       {/* Hero Banner */}
       <PageHeader
-        eyebrow={shopCopy.eyebrow}
-        title={
-          <>
-            {shopCopy.titlePrefix}
-            <span className="text-jadmaa-red">{shopCopy.titleHighlight}</span>
-          </>
-        }
+        title="Varma Guide Books, Equipment and More"
         subtitle={shopCopy.subtitle}
       />
 

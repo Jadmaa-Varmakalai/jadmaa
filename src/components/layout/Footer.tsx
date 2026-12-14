@@ -281,12 +281,12 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/contact?type=treatment" className="hover:text-[#B12B2B] transition-colors block py-0.5">
+                <Link to="/contact?type=treatment#enquiry-form" className="hover:text-[#B12B2B] transition-colors block py-0.5">
                   Varma Treatment
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-[#B12B2B] transition-colors block py-0.5">
+                <Link to="/contact#enquiry-form" className="hover:text-[#B12B2B] transition-colors block py-0.5">
                   Live Class Enquiry
                 </Link>
               </li>

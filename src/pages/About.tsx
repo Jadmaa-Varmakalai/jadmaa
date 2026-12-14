@@ -200,7 +200,7 @@ export const About: React.FC = () => {
             </p>
             <div>
               <Link 
-                to="/contact" 
+                to="/contact#enquiry-form" 
                 className="inline-block bg-[#B12B2B] hover:bg-[#8F2020] text-white font-semibold text-[15px] px-7 py-3 rounded-[8px] transition-colors"
               >
                 {about.ctaButtonLabel}

@@ -308,13 +308,13 @@ export const Home: React.FC = () => {
                 {/* CTA Buttons aligned to exact same width */}
                 <div className="grid grid-cols-2 gap-3 mt-4">
                   <Link 
-                    to={home.hero.primaryCtaHref || '/contact'} 
+                    to={home.hero.primaryCtaHref || '/contact#enquiry-form'} 
                     className="btn-jadmaa-primary w-full min-h-[2.75rem] text-sm !py-0 !px-3.5 sm:!px-4 text-center justify-center whitespace-nowrap font-semibold shadow-sm"
                   >
                     {home.hero.primaryCtaLabel}
                   </Link>
                   <Link 
-                    to={home.hero.secondaryCtaHref || '/contact'} 
+                    to={home.hero.secondaryCtaHref || '/contact#enquiry-form'} 
                     className="btn-jadmaa-outline w-full min-h-[2.75rem] text-sm !py-0 !px-3.5 sm:!px-4 text-center justify-center whitespace-nowrap font-semibold shadow-sm"
                   >
                     {home.hero.secondaryCtaLabel}
@@ -710,7 +710,7 @@ export const Home: React.FC = () => {
           {/* Enquire for Varma Treatment Button */}
           <div className="pt-2">
             <Link
-              to={home.wellness.ctaHref || '/contact?type=treatment'}
+              to={home.wellness.ctaHref || '/contact?type=treatment#enquiry-form'}
               className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 bg-[#B12B2B] hover:bg-[#8C1E1E] text-white font-bold text-sm rounded-lg shadow-sm transition-all duration-200 group"
             >
               <span>{home.wellness.ctaLabel}</span>
