@@ -860,35 +860,39 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                 )}
               </div>
 
-              {/* Price & Quantity */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">Price (₹) *</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder="e.g. 1499"
-                    required
-                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red text-sm"
-                  />
-                </div>
+              {/* Price & Quantity (Hidden for External eBook Link; Quantity only for Physical) */}
+              {productType !== 'DIGITAL_EXTERNAL' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-gray-700 mb-1">Price (₹) *</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder="e.g. 1499"
+                      required
+                      className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red text-sm"
+                    />
+                  </div>
 
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">Quantity (Stock) *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={stockQuantity}
-                    onChange={(e) => setStockQuantity(e.target.value)}
-                    placeholder="e.g. 10"
-                    required
-                    className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red text-sm font-semibold"
-                  />
+                  {productType === 'PHYSICAL' && (
+                    <div>
+                      <label className="block font-bold text-gray-700 mb-1">Quantity (Stock) *</label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={stockQuantity}
+                        onChange={(e) => setStockQuantity(e.target.value)}
+                        placeholder="e.g. 10"
+                        required
+                        className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red text-sm font-semibold"
+                      />
+                    </div>
+                  )}
                 </div>
-              </div>
+              )}
 
               {/* Product Images (Upload from Device / Drag & Drop for PC) */}
               <div>
@@ -1086,8 +1090,11 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                       </div>
                     )}
 
-                    {/* File Upload (Device or Drag & Drop) */}
-                    <div>
+                    {/* Digital Direct Asset Fields (Only when DIGITAL_DIRECT is selected) */}
+                    {productType === 'DIGITAL_DIRECT' && (
+                      <>
+                        {/* File Upload (Device or Drag & Drop) */}
+                        <div>
                       <label className="block font-bold text-gray-700 mb-1 text-[11px]">
                         Upload eBook / Archive File (.rar, .zip, .pdf)
                       </label>
@@ -1158,17 +1165,19 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                         />
                       </div>
 
-                      <div>
-                        <label className="block font-bold text-gray-700 mb-1 text-[11px]">File Size</label>
-                        <input
-                          type="text"
-                          value={fileSize}
-                          onChange={(e) => setFileSize(e.target.value)}
-                          placeholder="e.g. 1.0 GB (20 Books)"
-                          className="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs"
-                        />
+                        <div>
+                          <label className="block font-bold text-gray-700 mb-1 text-[11px]">File Size</label>
+                          <input
+                            type="text"
+                            value={fileSize}
+                            onChange={(e) => setFileSize(e.target.value)}
+                            placeholder="e.g. 1.0 GB (20 Books)"
+                            className="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs"
+                          />
+                        </div>
                       </div>
-                    </div>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
