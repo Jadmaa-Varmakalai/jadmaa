@@ -155,7 +155,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
   const secs = String(visitorSecondsLeft % 60).padStart(2, '0');
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-80px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
+    <section className="relative overflow-hidden min-h-[calc(100vh-72px)] flex items-center bg-[#180B08] text-[#FAF6F0] py-4 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-10 select-none">
       {/* Organic layered wave SVG background */}
       <svg
         aria-hidden="true"
@@ -180,14 +180,14 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
       <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#D97706]/10 blur-3xl" />
 
       <div className="max-w-7xl mx-auto w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-8 lg:gap-10 items-center">
           {/* ============================================================ */}
           {/* LEFT: DYNAMIC TILTED 1:1 PROMO CARD + RIBBONS + VECTOR ACCENTS */}
           {/* ============================================================ */}
           <div className="lg:col-span-6 flex flex-col items-center justify-center order-1 lg:-ml-4">
             {/* Top uppercase discount header */}
-            <div className="mb-3 text-center">
-              <span className="inline-block text-xs sm:text-sm font-extrabold uppercase tracking-[0.22em] text-[#FAF6F0]">
+            <div className="mb-1.5 sm:mb-3 text-center">
+              <span className="inline-block text-[10px] sm:text-sm font-extrabold uppercase tracking-[0.22em] text-[#FAF6F0]">
                 {calculatedDiscount > 0
                   ? `UP TO ${calculatedDiscount}% OFF • SPECIAL CAMPAIGN`
                   : 'SPECIAL CAMPAIGN OFFER'}
@@ -195,7 +195,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
             </div>
 
             {/* Tilted card stage with geometric accents */}
-            <div className="relative w-full max-w-[350px] sm:max-w-[390px] lg:max-w-[420px] mx-auto py-2 px-3 sm:px-5">
+            <div className="relative w-full max-w-[220px] sm:max-w-[360px] lg:max-w-[420px] mx-auto py-1 sm:py-2 px-2 sm:px-5">
               {/* Geometric Accent: Top-right warm gold solid circle */}
               <div className="pointer-events-none absolute -top-2 right-4 sm:right-6 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-[#F59E0B] to-[#D97706] shadow-lg" />
 
@@ -268,11 +268,11 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               </span>
 
               {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right Above Headline) */}
-              <div className="fixed top-36 sm:top-44 right-4 sm:right-10 lg:right-16 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/60 shadow-xl">
-                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#FBBF24]">
+              <div className="fixed top-16 right-3 sm:top-24 sm:right-8 z-40 inline-flex items-center gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/60 shadow-xl">
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FBBF24]">
                   Offer closes in
                 </span>
-                <span className="text-lg sm:text-2xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
+                <span className="text-sm sm:text-xl font-extrabold tracking-wide text-[#FAF6F0] tabular-nums">
                   {mins}:{secs}
                 </span>
               </div>
@@ -377,27 +377,38 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               </a>
             </div>
 
-            {/* Compact Left-Aligned Highlights Strip Below Social Icons */}
-            <div className="mt-4 inline-flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-2 rounded-xl bg-[#24100C]/90 border border-[#D97706]/30 text-[11px] sm:text-xs font-semibold text-[#E8DDD0]">
-              {campaign.category === 'WORKSHOP' ? (
-                <>
-                  <span>• 3 Hours Offline</span>
-                  <span>• 100 Seats Only</span>
-                  <span>• Certified Workshop</span>
-                </>
-              ) : isTreatment ? (
-                <>
-                  <span>• Traditional Varma Healing</span>
-                  <span>• Certified Varma Experts</span>
-                  <span>• Limited Sessions</span>
-                </>
-              ) : (
-                <>
-                  <span>• Authentic Lineage</span>
-                  <span>• Certified Training</span>
-                  <span>• Limited Offer</span>
-                </>
-              )}
+            {/* Compact 3-Card Strip Below Social Icons */}
+            <div className="mt-3 sm:mt-4 grid grid-cols-3 gap-2 sm:gap-2.5 max-w-xl">
+              {(campaign.category === 'WORKSHOP'
+                ? [
+                    { title: 'Hands-On Point Anatomy', desc: '3 hrs offline basic training' },
+                    { title: 'Verified Participation', desc: 'Aasan Bojagarajan' },
+                    { title: 'Only 100 Seats Left', desc: '3 batches • ₹99 fee' },
+                  ]
+                : isTreatment
+                  ? [
+                      { title: 'Traditional Varma Healing', desc: 'Authentic Siddha-Varma care' },
+                      { title: 'Certified Varma Experts', desc: '15+ years lineage' },
+                      { title: 'Only 44 Sessions Available', desc: 'Limited-time offer' },
+                    ]
+                  : [
+                      { title: 'Authentic Lineage', desc: 'Traditional Varma curriculum' },
+                      { title: 'Certified Training', desc: 'Direct master guidance' },
+                      { title: 'Limited Offer', desc: 'Enroll before close' },
+                    ]
+              ).map((card) => (
+                <div
+                  key={card.title}
+                  className="bg-[#24100C]/90 border border-[#D97706]/30 rounded-xl p-2 sm:p-2.5 text-left"
+                >
+                  <div className="text-[10px] sm:text-[11px] font-bold text-[#FAF6F0] leading-tight">
+                    {card.title}
+                  </div>
+                  <div className="text-[9px] sm:text-[10px] text-[#E8DDD0]/75 leading-snug mt-0.5">
+                    {card.desc}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

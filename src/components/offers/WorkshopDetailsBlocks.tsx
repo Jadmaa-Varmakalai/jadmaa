@@ -81,37 +81,37 @@ export const WorkshopDetailsBlocks: React.FC = () => {
   };
 
   return (
-    <>
+    <div className="bg-[#180B08] text-[#FAF6F0]">
       {/* Block A – About, 8 Learning Points & Trainer */}
-      <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="space-y-2 max-w-3xl">
-            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#2B2521]">
+      <section className="py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
+          <div className="space-y-1.5 max-w-3xl">
+            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
               What You Will Learn
             </h2>
-            <p className="font-body text-sm sm:text-base text-[#5C5148] leading-relaxed">
-              This is an introductory session only (continued practice is required for full mastery). Registration closes <strong>23 January 2027</strong> • Date &amp; Venue: <strong>To be announced</strong>. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
+            <p className="font-body text-xs sm:text-sm text-[#E8DDD0]/80 leading-relaxed">
+              Introductory session only (continued practice required for full mastery). Registration closes <strong className="text-[#FBBF24]">23 January 2027</strong> • Date &amp; Venue: <strong className="text-[#FBBF24]">To be announced</strong>. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 bg-white p-5 sm:p-6 rounded-2xl border border-[#E8DDD0]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            <div className="lg:col-span-8 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {LEARNING_TOPICS.map((topic, idx) => (
-                  <div key={topic} className="flex items-center gap-2.5 text-sm sm:text-base text-[#2B2521] font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-[#b91c1c] shrink-0" />
+                  <div key={topic} className="flex items-center gap-2 text-xs sm:text-sm text-[#FAF6F0] font-medium">
+                    <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
                     <span>{idx + 1}. {topic}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="lg:col-span-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E8DDD0] space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#b91c1c]">Lead Trainer</div>
-              <h3 className="font-heading font-bold text-xl text-[#2B2521]">
+            <div className="lg:col-span-4 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">Lead Trainer</div>
+              <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">
                 Varma Kalai Aasan Bojagarajan
               </h3>
-              <p className="text-sm text-[#5C5148]">
+              <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
                 Founder, JADMAA Varmakalai — 15+ years of Varmakalai training experience.
               </p>
             </div>
@@ -120,103 +120,103 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       </section>
 
       {/* Block B – Batches & Essential Safety / Policy Rules */}
-      <section className="py-10 sm:py-12 bg-[#FAF6F0] border-b border-[#E8DDD0] text-left">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
           <div className="space-y-1">
-            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#2B2521]">
+            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
               Workshop Batches &amp; Guidelines
             </h2>
-            <p className="text-sm text-[#5C5148]">
+            <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
               Batch Number and timing are assigned by JADMAA management and shared via WhatsApp after payment verification.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {BATCHES.map((b) => (
-              <div key={b.batch} className="bg-white p-4 sm:p-5 rounded-xl border border-[#E8DDD0] space-y-1.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#b91c1c]">{b.batch}</div>
-                <div className="font-heading font-bold text-lg text-[#2B2521]">{b.time}</div>
-                <div className="text-xs text-[#5C5148]">Reg {b.reg} • {b.seats}</div>
+              <div key={b.batch} className="bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
+                <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
+                <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
               </div>
             ))}
           </div>
 
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E8DDD0] space-y-2.5 text-sm text-[#5C5148]">
-            <div className="flex items-center gap-2 font-bold text-[#2B2521]">
-              <ShieldAlert className="w-4 h-4 text-[#b91c1c]" />
+          <div className="bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
+            <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
+              <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
               <span>Safety, Attire, Food &amp; Refund Policy</span>
             </div>
-            <ul className="list-disc pl-5 space-y-1.5">
-              <li><strong>Health &amp; Safety:</strong> Avoid if you have had heart surgery, internal organ surgery, or a major operation. Declare any other surgeries or health issues in the form; management’s decision on participation is final.</li>
-              <li><strong>Attire &amp; Items:</strong> Wear loose workout attire, bring a floor mat/cloth, personal gear if any, and a water bottle. No food or snacks are provided or allowed during training except water.</li>
-              <li><strong>Refund Policy:</strong> Fees are non-refundable once paid (transfers require prior management approval; admin cancellation or date change receives a WhatsApp update and rescheduling/resolution).</li>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong className="text-[#FAF6F0]">Health &amp; Safety:</strong> Avoid if you have had heart surgery, internal organ surgery, or a major operation. Declare any other surgeries or health issues in the form; management’s decision on participation is final.</li>
+              <li><strong className="text-[#FAF6F0]">Attire &amp; Items:</strong> Wear loose workout attire, bring a floor mat/cloth, personal gear if any, and a water bottle. No food or snacks are provided or allowed during training except water.</li>
+              <li><strong className="text-[#FAF6F0]">Refund Policy:</strong> Fees are non-refundable once paid (transfers require prior management approval; admin cancellation or date change receives a WhatsApp update and rescheduling/resolution).</li>
             </ul>
           </div>
         </div>
       </section>
 
       {/* Block C – Payment-Mandatory Registration Form */}
-      <section id="workshop-register" className="scroll-mt-24 py-10 sm:py-14 bg-[#F2EDE4] border-b border-[#E8DDD0] text-left">
-        <div className="max-w-[760px] mx-auto px-4 sm:px-6">
-          <div className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E8DDD0] shadow-xs space-y-5">
+      <section id="workshop-register" className="scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          <div className="bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
             <div>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#2B2521]">
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
                 Workshop Registration
               </h2>
-              <p className="text-sm text-[#5C5148] mt-1">
+              <p className="text-xs sm:text-sm text-[#E8DDD0]/80 mt-1">
                 Razorpay – ₹99/- (registration is confirmed only after payment verification; Registration ID, Batch Number, Training Timing &amp; Workshop Instructions sent via WhatsApp).
               </p>
             </div>
 
             {submitted ? (
-              <div className="p-6 bg-[#FAF6F0] rounded-xl border border-[#E8DDD0] text-center space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-                <h3 className="font-heading font-bold text-xl text-[#2B2521]">Registration Submitted</h3>
-                <p className="text-sm text-[#5C5148]">
+              <div className="p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
+                <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
+                <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Submitted</h3>
+                <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
                   Thank you, {formData.fullName}. Our team will verify your ₹99/- payment and send your Registration ID, Batch Number, and instructions via WhatsApp.
                 </p>
                 <a
                   href={`https://wa.me/919345220020?text=${encodeURIComponent(`Hello JADMAA, I registered for the 3 Hours Special Varmakalai Workshop (₹99). Name: ${formData.fullName}, City: ${formData.city}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-sm"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-xs sm:text-sm"
                 >
                   <MessageCircle className="w-4 h-4" /> Confirm on WhatsApp
                 </a>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {error && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">{error}</div>}
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                {error && <div className="p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200">{error}</div>}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-semibold text-[#5C5148] mb-1">Full Name *</label>
+                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Full Name *</label>
                     <input
                       type="text"
                       required
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none"
+                      className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-sm font-semibold text-[#5C5148] mb-1">Age *</label>
+                      <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Age *</label>
                       <input
                         type="number"
                         min="8"
                         required
                         value={formData.age}
                         onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none"
+                        className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-[#5C5148] mb-1">Gender *</label>
+                      <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Gender *</label>
                       <select
                         value={formData.gender}
                         onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm bg-white focus:border-[#b91c1c] outline-none"
+                        className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                       >
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -226,51 +226,51 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-sm font-semibold text-[#5C5148] mb-1">Mobile Number *</label>
+                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Mobile Number *</label>
                     <input
                       type="tel"
                       required
                       value={formData.mobile}
                       onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none"
+                      className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#5C5148] mb-1">WhatsApp Number *</label>
+                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">WhatsApp Number *</label>
                     <input
                       type="tel"
                       required
                       value={formData.whatsapp}
                       onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none"
+                      className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-[#5C5148] mb-1">City / District *</label>
+                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">City / District *</label>
                     <input
                       type="text"
                       required
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none"
+                      className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-[#5C5148] mb-1">Medical Issues (other surgeries / health conditions if any)</label>
+                  <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Medical Issues (other surgeries / health conditions if any)</label>
                   <textarea
                     rows={2}
                     value={formData.medicalIssues}
                     onChange={(e) => setFormData({ ...formData, medicalIssues: e.target.value })}
                     placeholder="Write 'None' if not applicable"
-                    className="w-full px-3 py-2 rounded-lg border border-[#E8DDD0] text-sm focus:border-[#b91c1c] outline-none resize-none"
+                    className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none resize-none"
                   />
                 </div>
 
-                <div className="space-y-2 text-xs sm:text-sm text-[#5C5148] pt-1">
+                <div className="space-y-1.5 text-xs text-[#E8DDD0]/80 pt-1">
                   {[
                     { key: 'truthful', label: 'I confirm all information provided above is truthful and accurate.' },
                     { key: 'healthDisclosure', label: 'I have fully disclosed any surgeries or health conditions and understand participation is subject to safety.' },
@@ -282,7 +282,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                         type="checkbox"
                         checked={(declarations as any)[item.key]}
                         onChange={(e) => setDeclarations({ ...declarations, [item.key]: e.target.checked })}
-                        className="mt-1 accent-[#b91c1c]"
+                        className="mt-0.5 accent-[#B12B2B]"
                       />
                       <span>{item.label}</span>
                     </label>
@@ -292,7 +292,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold text-sm transition-colors cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
                 >
                   {submitting ? 'Submitting...' : 'PAY ₹99 & REGISTER NOW'}
                 </button>
@@ -303,30 +303,30 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       </section>
 
       {/* Block D – Short FAQ & Contact */}
-      <section className="py-10 sm:py-12 bg-[#FAF6F0] text-left">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#2B2521]">
+      <section className="py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
+          <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
             Frequently Asked Questions
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {FAQS.map((item) => (
-              <div key={item.q} className="bg-white p-4 sm:p-5 rounded-xl border border-[#E8DDD0] space-y-1">
-                <h3 className="font-heading font-bold text-base text-[#2B2521]">{item.q}</h3>
-                <p className="text-sm text-[#5C5148]">{item.a}</p>
+              <div key={item.q} className="bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
+                <h3 className="font-heading font-bold text-sm sm:text-base text-[#FAF6F0]">{item.q}</h3>
+                <p className="text-xs sm:text-sm text-[#E8DDD0]/80">{item.a}</p>
               </div>
             ))}
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#E8DDD0] text-sm text-[#5C5148]">
-            <div className="flex items-center gap-2 font-semibold text-[#2B2521]">
-              <Phone className="w-4 h-4 text-[#b91c1c]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#D97706]/20 text-xs sm:text-sm text-[#E8DDD0]/80">
+            <div className="flex items-center gap-2 font-semibold text-[#FAF6F0]">
+              <Phone className="w-4 h-4 text-[#F59E0B]" />
               <span>WhatsApp / Call: 93452 20020</span>
             </div>
-            <div className="font-semibold text-[#2B2521]">
+            <div className="font-semibold text-[#FAF6F0]">
               JADMAA Varmakalai — Ancient Power, Modern Training.
             </div>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
