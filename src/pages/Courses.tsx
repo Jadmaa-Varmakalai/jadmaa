@@ -122,7 +122,7 @@ export const Courses: React.FC = () => {
       />
 
       {/* Course Catalog Content */}
-      <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-jadmaa-border min-h-screen">
+      <section className="py-10 sm:py-12 bg-[#F2EDE4] border-b border-jadmaa-border">
         <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-6 sm:space-y-8">
           {loading ? (
             <div className="py-24 text-center text-jadmaa-textMuted flex flex-col items-center justify-center gap-3">
@@ -180,37 +180,7 @@ export const Courses: React.FC = () => {
                 </div>
               )}
 
-              {/* 2. Offline Classes Section */}
-              <div className="space-y-4">
-                <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">
-                  <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937]">
-                    Offline Classes
-                  </h2>
-                </div>
-                <ul className="space-y-2.5 text-base text-[#2B2521] font-body">
-                  {[
-                    'Varma Basic Training',
-                    'Self-Defence Training',
-                    'Fitness Training',
-                    'Varma vital points Training',
-                    'Weight Loss Training',
-                  ].map((program) => (
-                    <li key={program}>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigate(`/contact?type=offline&program=${encodeURIComponent(program)}#enquiry-form`)
-                        }
-                        className="font-bold text-[#2B2521] hover:underline text-left cursor-pointer bg-transparent border-0 p-0"
-                      >
-                        {program}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* 3. In-Person Branch Training Section */}
+              {/* 2. In-Person Branch Training Section */}
               {branchCourses.length > 0 && (
                 <div className="space-y-6">
                   <div className="border-b border-[#E8DDD0] pb-4" data-aos="fade-up">
@@ -261,6 +231,42 @@ export const Courses: React.FC = () => {
             </div>
           )}
 
+        </div>
+      </section>
+
+      {/* Offline Classes Section (Distinct Alternating Background) */}
+      <section className="py-12 sm:py-16 bg-[#FAF6F0] border-b border-jadmaa-border text-left">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-5">
+          <div className="border-b border-[#E8DDD0] pb-4">
+            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1F2937]">
+              Offline Classes
+            </h2>
+            <p className="text-sm sm:text-base text-[#4B5563] mt-1.5 max-w-3xl leading-relaxed">
+              Join hands-on, in-person Varmakalai training at our Thanjavur, Kumbakonam, and Ariyalur branches under direct master guidance.
+            </p>
+          </div>
+
+          <ul className="list-disc pl-6 space-y-2.5 text-base text-[#2B2521] font-body">
+            {[
+              'Varma Basic Training',
+              'Self-Defence Training',
+              'Fitness Training',
+              'Varma vital points Training',
+              'Weight Loss Training',
+            ].map((program) => (
+              <li key={program}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/contact?type=offline&program=${encodeURIComponent(program)}#enquiry-form`)
+                  }
+                  className="font-bold text-[#2B2521] hover:underline text-left cursor-pointer bg-transparent border-0 p-0"
+                >
+                  {program}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>
