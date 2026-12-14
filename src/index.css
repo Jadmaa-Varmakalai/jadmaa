@@ -902,3 +902,11 @@ html.mobile-desktop-mode body {
   animation: float 3.8s ease-in-out infinite;
   will-change: transform;
 }
+
+/* Standardize mobile paragraph text size across all page sections to match card body text (14px) */
+@media (max-width: 767px) {
+  main section p:not(.text-xs):not(.text-\[10px\]):not(.text-\[11px\]):not(.text-\[12px\]) {
+    font-size: 0.875rem !important;
+    line-height: 1.6 !important;
+  }
+}

@@ -250,7 +250,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
             id: 'who-can-join',
             title: 'Who Can Join?',
             items: [
-              'Children (6+ Years)',
+              'childrens(8+ years)',
               'School Students',
               'College Students',
               'Women',
