@@ -364,14 +364,16 @@ export const OfferLandingPage: React.FC = () => {
               onBrowseMore={handleSecondaryAction}
             />
 
-            <CampaignProofBar
-              stats={{
-                bookingLimit: offer.bookingLimit,
-                currentBookings: offer.currentBookings,
-                category: offer.category,
-                benefits: offer.benefits,
-              }}
-            />
+            <div className="relative z-20 -mt-10 sm:-mt-14">
+              <CampaignProofBar
+                stats={{
+                  bookingLimit: offer.bookingLimit,
+                  currentBookings: offer.currentBookings,
+                  category: offer.category,
+                  benefits: offer.benefits,
+                }}
+              />
+            </div>
           </>
         )}
 

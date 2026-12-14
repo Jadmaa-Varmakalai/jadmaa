@@ -313,8 +313,8 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 {badgeText}
               </span>
 
-              {/* Per-Visitor 10-Minute Countdown (In-Flow, Non-Sticky) */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#24100C] border border-[#D97706]/40">
+              {/* Per-Visitor 10-Minute Countdown (Fixed Top-Right) */}
+              <div className="fixed top-20 right-4 sm:right-8 z-40 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#24100C]/95 backdrop-blur-sm border border-[#D97706]/50 shadow-lg">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#FBBF24]">
                   Offer closes in
                 </span>
