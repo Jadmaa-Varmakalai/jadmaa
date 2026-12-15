@@ -23,7 +23,14 @@ export const OfferLandingPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get('preview') === 'true';
   const navigate = useNavigate();
-  const { user, isLoggedIn } = useAuth();
+  const { user, isLoggedIn, isLoading: authLoading } = useAuth();
+  const isAdminUser = isLoggedIn && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
+
+  useEffect(() => {
+    if (isPreview && !authLoading && !isAdminUser) {
+      navigate('/', { replace: true });
+    }
+  }, [isPreview, authLoading, isAdminUser, navigate]);
 
   const [offer, setOffer] = useState<PublicOfferDetails | null>(null);
   const [loading, setLoading] = useState(true);

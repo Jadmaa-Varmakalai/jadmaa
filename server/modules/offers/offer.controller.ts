@@ -229,9 +229,20 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
     const computedStatus = computeOfferStatus(offer);
 
     const isPreview = req.query.preview === 'true';
+    const authUser = (req as any).user;
+    const isAdminUser = Boolean(
+      authUser && ['ADMIN', 'SUPER_ADMIN'].includes(String(authUser.role || '').toUpperCase())
+    );
 
-    // If disabled or draft, do NOT expose content to public unless preview mode is requested
-    if (!isPreview && (computedStatus === 'DISABLED' || computedStatus === 'DRAFT' || computedStatus === 'ARCHIVED')) {
+    if (isPreview && !isAdminUser) {
+      return res.status(403).json({
+        success: false,
+        error: { message: 'Admin access required for campaign preview' },
+      });
+    }
+
+    // If disabled or draft, do NOT expose content to public unless authenticated admin preview mode is active
+    if ((!isPreview || !isAdminUser) && (computedStatus === 'DISABLED' || computedStatus === 'DRAFT' || computedStatus === 'ARCHIVED')) {
       return res.status(404).json({ success: false, error: { message: 'Offer unavailable' } });
     }
 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, requireAdmin } from '../../middleware/auth.middleware.js';
+import { authenticate, optionalAuthenticate, requireAdmin } from '../../middleware/auth.middleware.js';
 import { publicEnquiryLimiter } from '../../middleware/rateLimiter.js';
 import * as offerController from './offer.controller.js';
 import * as offerAdminController from './offer.admin.controller.js';
@@ -9,7 +9,7 @@ const publicRouter = Router();
 // Public & student endpoints
 publicRouter.get('/active-banner', offerController.getActiveBannerOffer);
 publicRouter.get('/active-popup', offerController.getActivePopupOffer);
-publicRouter.get('/:slug', offerController.getOfferBySlug);
+publicRouter.get('/:slug', optionalAuthenticate, offerController.getOfferBySlug);
 publicRouter.post('/:slug/book', authenticate, offerController.initiateOfferBooking);
 publicRouter.post('/:slug/verify', authenticate, offerController.verifyOfferPayment);
 publicRouter.post('/:slug/enquire', publicEnquiryLimiter, offerController.submitOfferEnquiry);
