@@ -50,11 +50,13 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   onClose,
   onPrimaryCta,
 }) => {
-  const imageSrc =
-    offer.popupImageUrl ||
-    offer.bannerImageUrl ||
-    offer.mobileImageUrl ||
-    '/images/pose-dab-red-transparent.png';
+  const isWorkshop = offer.slug === 'workshop' || offer.category === 'WORKSHOP';
+  const imageSrc = isWorkshop
+    ? offer.popupImageUrl || '/images/pose-dab-red-transparent.png'
+    : offer.popupImageUrl ||
+      offer.bannerImageUrl ||
+      offer.mobileImageUrl ||
+      '/images/pose-dab-red-transparent.png';
 
   const remainingSlots =
     typeof offer.bookingLimit === 'number' && offer.bookingLimit > 0
@@ -79,22 +81,23 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   const ctaLabel = offer.ctaText?.trim() || 'Claim Offer';
 
   return (
-    <div className="relative w-full max-w-[540px] mx-auto rounded-2xl sm:rounded-3xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.22)] overflow-hidden grid grid-cols-[38%_62%] sm:grid-cols-[42%_58%]">
+    <div className="relative w-full max-w-[560px] mx-auto rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#1C0D0A] via-[#24100C] to-[#140907] text-[#FAF6F0] border border-[#D97706]/45 shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-[40%_60%] sm:grid-cols-[44%_56%] min-h-[220px] sm:min-h-[280px]">
       {/* Left Column: Campaign Artwork */}
-      <div className="bg-[#f7f4ec] min-h-[190px] sm:min-h-[250px] flex items-center justify-center overflow-hidden relative">
+      <div className="bg-[#180B08] flex items-center justify-center overflow-hidden relative">
         <img
           src={imageSrc}
           alt={offer.title || 'Special Campaign Offer'}
           className="w-full h-full object-cover object-top"
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#180B08]/50 via-transparent to-transparent" />
       </div>
 
       {/* Right Column: Dynamic Campaign Details */}
-      <div className="bg-white p-3.5 sm:p-6 flex flex-col justify-between min-w-0 text-left">
+      <div className="p-3.5 sm:p-6 flex flex-col justify-between min-w-0 text-left">
         <div>
           {/* Top Row: Badge + Close Button */}
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
-            <span className="inline-block bg-red-100/80 text-[#b91c1c] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md leading-tight">
+            <span className="inline-block bg-[#B12B2B]/25 border border-[#F59E0B]/40 text-[#FBBF24] text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md leading-tight">
               {badgeLabel}
             </span>
             {onClose && (
@@ -102,7 +105,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close campaign popup"
-                className="p-1 -mr-1 -mt-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer shrink-0"
+                className="p-1 -mr-1 -mt-1 rounded-full text-[#E8DDD0]/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -110,33 +113,33 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
           </div>
 
           {/* Title & Subtitle */}
-          <h3 className="mt-3 text-lg sm:text-xl font-bold text-stone-900 leading-snug line-clamp-2">
+          <h3 className="mt-2.5 sm:mt-3 font-heading text-base sm:text-xl font-bold text-[#FAF6F0] leading-snug line-clamp-2">
             {offer.title}
           </h3>
           {offer.shortDescription && (
-            <p className="mt-1 text-xs sm:text-sm text-stone-500 leading-relaxed line-clamp-2">
+            <p className="mt-1 text-xs sm:text-sm text-[#E8DDD0]/80 leading-relaxed line-clamp-2">
               {offer.shortDescription}
             </p>
           )}
 
           {/* Pricing / Offer Row */}
           {(hasOfferPrice || (offer.discountPercent && offer.discountPercent > 0)) && (
-            <div className="mt-3 flex items-baseline flex-wrap gap-1.5">
+            <div className="mt-2.5 sm:mt-3 flex items-baseline flex-wrap gap-1.5">
               {hasOfferPrice ? (
                 <>
-                  <span className="text-lg sm:text-xl font-bold text-[#b91c1c]">
+                  <span className="text-lg sm:text-2xl font-black text-[#FBBF24]">
                     {currencySymbol}
                     {offer.offerPrice.toLocaleString('en-IN')}
                   </span>
                   {hasOriginalPrice && (
-                    <span className="line-through text-stone-400 text-sm font-medium ml-1">
+                    <span className="line-through text-[#E8DDD0]/50 text-xs sm:text-sm font-medium ml-1">
                       {currencySymbol}
                       {offer.originalPrice.toLocaleString('en-IN')}
                     </span>
                   )}
                 </>
               ) : (
-                <span className="text-lg sm:text-xl font-bold text-[#b91c1c]">
+                <span className="text-lg sm:text-2xl font-black text-[#FBBF24]">
                   {offer.discountPercent}% OFF
                 </span>
               )}
@@ -145,11 +148,11 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
         </div>
 
         {/* Bottom Action Row */}
-        <div className="border-t border-stone-100 pt-3 mt-4">
+        <div className="border-t border-[#D97706]/25 pt-3 mt-3 sm:mt-4">
           <button
             type="button"
             onClick={onPrimaryCta}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#b91c1c] hover:text-[#991b1b] transition-colors group cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white text-xs sm:text-sm font-bold transition-all group cursor-pointer shadow-md"
           >
             <span>{ctaLabel}</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
