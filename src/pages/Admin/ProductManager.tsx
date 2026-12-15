@@ -981,31 +981,6 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
                 {isDigital && (
                   <div className="space-y-3 pt-2 border-t border-amber-200/60">
-                    <p className="text-[11px] text-gray-600 leading-relaxed">
-                      Purchasing users will receive instant download access after checkout. Supports <strong>.rar</strong>, <strong>.zip</strong>, or <strong>.pdf</strong> file collections (including 1GB+ archives).
-                    </p>
-
-                    {/* File Format Selection */}
-                    <div>
-                      <label className="block font-bold text-gray-700 mb-1 text-[11px]">Format (.rar / .zip / .pdf)</label>
-                      <div className="flex gap-2">
-                        {(['rar', 'zip', 'pdf'] as const).map((fmt) => (
-                          <button
-                            key={fmt}
-                            type="button"
-                            onClick={() => setFileType(fmt)}
-                            className={`px-3 py-1.5 rounded-lg font-bold text-xs uppercase transition cursor-pointer ${
-                              fileType === fmt
-                                ? 'bg-jadmaa-red text-white shadow-xs'
-                                : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-100'
-                            }`}
-                          >
-                            .{fmt}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
                     {/* Product Type Selector (Physical vs Digital Direct vs Digital External) */}
                     <div className="mb-3">
                       <label className="block font-bold text-gray-800 mb-1.5 text-xs">Product Type</label>
@@ -1093,6 +1068,31 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                     {/* Digital Direct Asset Fields (Only when DIGITAL_DIRECT is selected) */}
                     {productType === 'DIGITAL_DIRECT' && (
                       <>
+                        <p className="text-[11px] text-gray-600 leading-relaxed">
+                          Purchasing users will receive instant download access after checkout. Supports <strong>.rar</strong>, <strong>.zip</strong>, or <strong>.pdf</strong> file collections (including 1GB+ archives).
+                        </p>
+
+                        {/* File Format Selection */}
+                        <div>
+                          <label className="block font-bold text-gray-700 mb-1 text-[11px]">Format (.rar / .zip / .pdf)</label>
+                          <div className="flex gap-2">
+                            {(['rar', 'zip', 'pdf'] as const).map((fmt) => (
+                              <button
+                                key={fmt}
+                                type="button"
+                                onClick={() => setFileType(fmt)}
+                                className={`px-3 py-1.5 rounded-lg font-bold text-xs uppercase transition cursor-pointer ${
+                                  fileType === fmt
+                                    ? 'bg-jadmaa-red text-white shadow-xs'
+                                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-100'
+                                }`}
+                              >
+                                .{fmt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
                         {/* File Upload (Device or Drag & Drop) */}
                         <div>
                       <label className="block font-bold text-gray-700 mb-1 text-[11px]">
