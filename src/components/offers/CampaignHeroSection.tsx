@@ -307,13 +307,13 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                 </div>
               )}
 
-              {/* Mobile Inline 10-Minute Countdown Next to Price (Bigger & Eye-Catching, No Card/Pill Wrapper) */}
-              <div className="inline-flex md:hidden items-center gap-2 text-amber-400 font-black text-base sm:text-lg tracking-tight tabular-nums">
+              {/* Mobile Inline 10-Minute Countdown Next to Price (Way Bigger & Eye-Catching, No Card/Pill Wrapper) */}
+              <div className="inline-flex md:hidden items-center gap-2 tabular-nums">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444] animate-pulse shrink-0" />
-                <span className="uppercase tracking-wider text-xs sm:text-sm text-amber-300 font-extrabold">
+                <span className="uppercase tracking-wider text-xs text-amber-200 font-extrabold">
                   Offer closes in
                 </span>
-                <span className="text-xl font-black text-white">
+                <span className="text-2xl font-black tracking-tight leading-none text-amber-300 drop-shadow-[0_2px_10px_rgba(255,138,0,0.45)]">
                   {mins}:{secs}
                 </span>
               </div>
