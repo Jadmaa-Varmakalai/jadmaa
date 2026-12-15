@@ -81,9 +81,9 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   const ctaLabel = offer.ctaText?.trim() || 'Claim Offer';
 
   return (
-    <div className="relative w-full max-w-[560px] mx-auto rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#1C0D0A] via-[#24100C] to-[#140907] text-[#FAF6F0] border border-[#D97706]/45 shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-[40%_60%] sm:grid-cols-[44%_56%] min-h-[220px] sm:min-h-[280px]">
-      {/* Left Column: Campaign Artwork */}
-      <div className="bg-[#180B08] flex items-center justify-center overflow-hidden relative">
+    <div className="relative w-full max-w-[360px] sm:max-w-[780px] sm:h-[420px] max-h-[82vh] sm:max-h-[85vh] mx-auto rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#1C0D0A] via-[#24100C] to-[#140907] text-[#FAF6F0] border border-[#D97706]/45 shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-1 sm:grid-cols-[44%_56%]">
+      {/* Left Column: Campaign Artwork (Fixed Slot, Never Stretches Modal) */}
+      <div className="bg-[#180B08] h-44 sm:h-full w-full flex items-center justify-center overflow-hidden relative shrink-0">
         <img
           src={imageSrc}
           alt={offer.title || 'Special Campaign Offer'}
@@ -93,7 +93,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
       </div>
 
       {/* Right Column: Dynamic Campaign Details */}
-      <div className="p-3.5 sm:p-6 flex flex-col justify-between min-w-0 text-left">
+      <div className="p-4 sm:p-7 flex flex-col justify-between min-w-0 h-full overflow-y-auto text-left">
         <div>
           {/* Top Row: Badge + Close Button */}
           <div className="flex items-start justify-between gap-1.5 sm:gap-2">
