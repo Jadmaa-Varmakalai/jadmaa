@@ -972,7 +972,17 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                     <input
                       type="checkbox"
                       checked={isDigital}
-                      onChange={(e) => setIsDigital(e.target.checked)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setIsDigital(checked);
+                        if (checked) {
+                          if (productType === 'PHYSICAL') {
+                            setProductType('DIGITAL_DIRECT');
+                          }
+                        } else {
+                          setProductType('PHYSICAL');
+                        }
+                      }}
                       className="w-4 h-4 text-jadmaa-red rounded"
                     />
                     <span className="text-[11px] font-bold text-amber-900">Enable eBook Delivery</span>
