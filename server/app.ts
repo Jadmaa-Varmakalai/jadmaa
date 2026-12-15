@@ -35,6 +35,7 @@ initCourseAvailability().catch(() => {});
 const app = express();
 app.disable('x-powered-by');
 
+app.set('trust proxy', 1);
 app.use(express.json({
   limit: '20mb',
   verify: (req: any, _res, buf) => {
