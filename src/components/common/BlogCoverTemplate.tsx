@@ -42,13 +42,13 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
   const titleLength = displayTitle.length;
   const titleFontSize = useMemo(() => {
     if (variant === 'card') {
-      if (titleLength <= 24) return 'text-[11px] sm:text-[10.5px] lg:text-[9px] xl:text-[10.5px]';
-      if (titleLength <= 36) return 'text-[10px] sm:text-[9.5px] lg:text-[8.5px] xl:text-[9.5px]';
-      return 'text-[9.5px] sm:text-[8.5px] lg:text-[8px] xl:text-[9px]';
+      if (titleLength <= 24) return 'text-[10.5px] sm:text-[10px] lg:text-[9px] xl:text-[10px]';
+      if (titleLength <= 36) return 'text-[9.5px] sm:text-[9px] lg:text-[8.5px] xl:text-[9.5px]';
+      return 'text-[9px] sm:text-[8.5px] lg:text-[8px] xl:text-[8.5px]';
     }
-    if (titleLength <= 24) return 'text-[12px] sm:text-[16px] md:text-[19px]';
-    if (titleLength <= 36) return 'text-[11px] sm:text-[14.5px] md:text-[17px]';
-    return 'text-[10px] sm:text-[13px] md:text-[15.5px]';
+    if (titleLength <= 24) return 'text-[11px] sm:text-[15px] md:text-[18px]';
+    if (titleLength <= 36) return 'text-[10px] sm:text-[13.5px] md:text-[16px]';
+    return 'text-[9.5px] sm:text-[12.5px] md:text-[14.5px]';
   }, [titleLength, variant]);
 
   const isCard = variant === 'card';
@@ -78,27 +78,27 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
         />
       </div>
 
-      {/* RIGHT (50%) — Top Title + Centered/Expanded Logo + Split-Color Tagline */}
+      {/* RIGHT (50%) — Normal-Sized Topic Title + Large Logo + Nudged-Down Two-Tone Tagline */}
       <div
         className={`w-1/2 h-full bg-white flex flex-col justify-between items-center text-center overflow-hidden border-l border-[#E8DDD0] ${
-          isCard ? 'px-2 py-2 sm:px-2.5 sm:py-2.5' : 'px-2.5 py-2.5 sm:px-5 sm:py-3.5'
+          isCard ? 'px-2 pt-2 pb-1.5 sm:px-2.5 sm:pt-2.5 sm:pb-1.5' : 'px-2.5 pt-2.5 pb-1.5 sm:px-5 sm:pt-3.5 sm:pb-2'
         }`}
       >
-        {/* 1. Top Zone: Topic Title */}
+        {/* 1. Top Zone: Topic Title (uses div so global section p rules never inflate it) */}
         <div
           className={`w-full flex flex-col justify-start items-center text-center shrink-0 ${
             isCard ? 'pt-0.5 px-0.5' : 'pt-1 sm:pt-2 px-1 sm:px-2'
           }`}
         >
-          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.25] text-center break-words`}>
+          <div className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.25] text-center break-words`}>
             {displayTitle}
-          </p>
+          </div>
         </div>
 
-        {/* 2. Middle Zone: Enlarged Logo extending closer to tagline without clipping */}
+        {/* 2. Middle Zone: Noticeably Enlarged Logo reaching closer to tagline with zero clipping */}
         <div
           className={`flex-1 min-h-0 w-full flex flex-col items-center justify-center ${
-            isCard ? 'px-1.5 py-1' : 'px-2 py-1 sm:py-1.5'
+            isCard ? 'px-1.5 pt-1 pb-0.5' : 'px-2 pt-1.5 pb-0.5'
           }`}
         >
           <img
@@ -106,19 +106,15 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
             alt="JADMAA Varmakalai"
             className={
               isCard
-                ? 'h-16 sm:h-16 lg:h-14 xl:h-16 w-auto max-w-full max-h-full object-contain mx-auto'
-                : 'h-16 sm:h-24 md:h-32 w-auto max-w-full max-h-full object-contain mx-auto'
+                ? 'h-full max-h-[82px] sm:max-h-[78px] lg:max-h-[72px] xl:max-h-[82px] w-auto max-w-[90%] object-contain mx-auto'
+                : 'h-full max-h-[86px] sm:max-h-[125px] md:max-h-[155px] w-auto max-w-[88%] object-contain mx-auto'
             }
             loading={priority ? 'eager' : 'lazy'}
           />
         </div>
 
         {/* 3. Bottom Zone: Tagline nudged slightly down with tight vertical spacing */}
-        <div
-          className={`w-full max-w-full px-1 text-center box-border shrink-0 ${
-            isCard ? 'pb-0.5 sm:pb-1' : 'pb-1 sm:pb-1.5'
-          }`}
-        >
+        <div className="w-full max-w-full px-1 pb-1 text-center box-border shrink-0">
           <span
             className={`font-bold uppercase whitespace-nowrap leading-none block ${
               isCard
