@@ -110,7 +110,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
             <div className="lg:col-span-4 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-1.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">Lead Trainer</div>
               <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">
-                Varma Kalai Aasan Bojagarajan
+                Varma Aasan Bojagarajan
               </h3>
               <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
                 Founder, JADMAA Varmakalai — 15+ years of Varmakalai training experience.

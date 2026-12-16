@@ -98,7 +98,7 @@ export const CampaignProofBar: React.FC<CampaignProofBarProps> = ({ stats }) => 
           feature1: {
             icon: <BookOpen className="w-5 h-5" />,
             title: 'Authentic Curriculum',
-            subtitle: 'Direct systematic training guided by Aasan Bojagarajan',
+            subtitle: 'Direct systematic training guided by Varma Aasan Bojagarajan',
           },
           feature2: {
             icon: <Award className="w-5 h-5" />,

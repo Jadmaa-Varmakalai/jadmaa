@@ -147,7 +147,7 @@ export const LegalPage: React.FC = () => {
                   <section className="space-y-3">
                     <h2 className="font-heading font-bold text-lg sm:text-xl text-[#2B2521]">2. Course Access &amp; Intellectual Property</h2>
                     <p>
-                      Course videos, lesson curriculum, and training manuals are the exclusive intellectual property of JADMAA Varmakalai and Master Bojagarajan. Student licenses are strictly personal and non-transferable. Screen recording, unauthorized distribution, or commercial reproduction of proprietary training videos is strictly prohibited.
+                      Course videos, lesson curriculum, and training manuals are the exclusive intellectual property of JADMAA Varmakalai and Varma Aasan Bojagarajan. Student licenses are strictly personal and non-transferable. Screen recording, unauthorized distribution, or commercial reproduction of proprietary training videos is strictly prohibited.
                     </p>
                   </section>
 

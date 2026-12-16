@@ -394,7 +394,7 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               {(campaign.category === 'WORKSHOP'
                 ? [
                     { title: 'Hands-On Point Anatomy', desc: '3 hrs offline basic training' },
-                    { title: 'Verified Participation', desc: 'Aasan Bojagarajan' },
+                    { title: 'Verified Participation', desc: 'Varma Aasan Bojagarajan' },
                     { title: 'Only 100 Seats Left', desc: '3 batches • ₹99 fee' },
                   ]
                 : isTreatment

@@ -402,10 +402,10 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ],
       founder: {
         heading: clean('about.founder.heading', 'Meet Our Founder'),
-        photoCaption: 'Bojagarajan with his master, Aasan R. Rajendran of Madurai',
+        photoCaption: 'Varma Aasan Bojagarajan with his master, Thalaimai Aasan R. Rajendran of Madurai',
         roleLabel: 'Founder & Chief Instructor',
-        name: 'Bojagarajan',
-        bio: 'JADMAA Varmakalai was founded by Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, Aasan R. Rajendran of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
+        name: 'Varma Aasan Bojagarajan',
+        bio: 'JADMAA Varmakalai was founded by Varma Aasan Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, Thalaimai Aasan R. Rajendran of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
       },
       whyChooseHeading: 'Why Choose JADMAA Varmakalai?',
       whyChooseItems: [

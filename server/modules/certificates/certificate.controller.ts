@@ -70,7 +70,7 @@ export const verifyCertificate = async (req: Request, res: Response) => {
         courseTitle: cert.course?.title,
         issuedAt: cert.issuedAt,
         status: cert.status,
-        instructor: cert.course?.instructor?.displayName || 'Varma Aasan Mr. Bojagarajan',
+        instructor: cert.course?.instructor?.displayName || 'Varma Aasan Bojagarajan',
         issuingAuthority: 'JADMAA Varmakalai Academy',
         verified: true
       }
@@ -203,7 +203,7 @@ export const renderCertificateHtml = async (req: Request, res: Response) => {
       .replace(/{{courseDuration}}/g, 'Comprehensive Certified Curriculum')
       .replace(/{{grade}}/g, 'Distinction')
       .replace(/{{instructorName}}/g, instructorName)
-      .replace(/{{authorizedName}}/g, 'Varma Aasan Mr. Bojagarajan')
+      .replace(/{{authorizedName}}/g, 'Varma Aasan Bojagarajan')
       .replace(/{{verificationUrl}}/g, verificationUrl)
       .replace(/src="[^"]*sampleQrCode[^"]*"/g, `src="${qrCodeDataUrl}"`)
       .replace(/{{qrCodeDataUrl}}/g, qrCodeDataUrl);

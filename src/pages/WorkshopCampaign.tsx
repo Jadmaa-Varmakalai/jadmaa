@@ -219,7 +219,7 @@ export const WorkshopCampaign: React.FC = () => {
             <div className="lg:col-span-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#E8DDD0] space-y-2">
               <div className="text-xs font-bold uppercase tracking-wider text-[#b91c1c]">Lead Trainer</div>
               <h3 className="font-heading font-bold text-xl text-[#2B2521]">
-                Varma Kalai Aasan Bojagarajan
+                Varma Aasan Bojagarajan
               </h3>
               <p className="text-sm text-[#5C5148]">
                 Founder, JADMAA Varmakalai — 15+ years of Varmakalai training experience.

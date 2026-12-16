@@ -14,7 +14,7 @@ const prisma = new PrismaClient({
 async function main() {
   // Get founder instructor
   const founderUser = await prisma.user.findFirst({
-    where: { name: 'Mr. Bojagarajan' },
+    where: { name: 'Varma Aasan Bojagarajan' },
     include: { instructorProfile: true }
   });
   

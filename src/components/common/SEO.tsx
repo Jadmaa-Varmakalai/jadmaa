@@ -104,7 +104,7 @@ export const buildCourseSchema = (course: {
   },
   instructor: {
     '@type': 'Person',
-    name: course.instructorName || 'Aasan Bojagarajan',
+    name: course.instructorName || 'Varma Aasan Bojagarajan',
   },
   hasCourseInstance: {
     '@type': 'CourseInstance',
@@ -139,7 +139,7 @@ export const buildArticleSchema = (article: {
   dateModified: article.dateModified || article.datePublished || new Date().toISOString(),
   author: {
     '@type': 'Person',
-    name: article.authorName || 'Aasan Bojagarajan',
+    name: article.authorName || 'Varma Aasan Bojagarajan',
   },
   publisher: {
     '@type': 'Organization',

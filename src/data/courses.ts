@@ -19,10 +19,10 @@ export const mockCourses: Course[] = [
     originalPrice: 1999,
     isPopular: true,
     instructor: {
-      name: "Aasan Bojagarajan",
+      name: "Varma Aasan Bojagarajan",
       title: "Founder & Chief Instructor, JADMAA Varmakalai",
       avatar: "/images/logo-1.png",
-      bio: "With over 15+ years of dedicated practice and teaching across Tamil Nadu, Aasan Bojagarajan has trained thousands of students in traditional Varmakalai, Siddha healing, and defensive martial arts."
+      bio: "With over 15+ years of dedicated practice and teaching across Tamil Nadu, Varma Aasan Bojagarajan has trained thousands of students in traditional Varmakalai, Siddha healing, and defensive martial arts."
     },
     whatYouWillLearn: [
       "Anatomy and location of primary Varma pressure points",
@@ -92,10 +92,10 @@ export const mockCourses: Course[] = [
     price: 2499,
     originalPrice: 3999,
     instructor: {
-      name: "Aasan Bojagarajan",
+      name: "Varma Aasan Bojagarajan",
       title: "Founder & Chief Instructor, JADMAA Varmakalai",
       avatar: "/images/logo-1.png",
-      bio: "With over 15+ years of dedicated practice and teaching across Tamil Nadu, Aasan Bojagarajan specializes in authentic Adimurai and traditional Varma health conditioning."
+      bio: "With over 15+ years of dedicated practice and teaching across Tamil Nadu, Varma Aasan Bojagarajan specializes in authentic Adimurai and traditional Varma health conditioning."
     },
     whatYouWillLearn: [
       "Therapeutic Varma pressure points for spinal & neck relief",

@@ -172,7 +172,7 @@ export const BlogPostDetail: React.FC = () => {
           title: blog.title,
           description: (blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160),
           slug: blog.slug,
-          authorName: blog.author?.name || 'Aasan Mr. Bojagarajan',
+          authorName: blog.author?.name || 'Aasan Varma Aasan Bojagarajan',
           datePublished: blog.createdAt,
           dateModified: blog.updatedAt,
           imageUrl: `https://jadmaa.com/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`,

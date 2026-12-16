@@ -347,7 +347,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
         if (defaultMatch) {
           blog = {
             ...defaultMatch,
-            author: { name: 'Varma Aasan Mr. Bojagarajan' },
+            author: { name: 'Varma Aasan Bojagarajan' },
             createdAt: new Date('2026-10-20'),
             updatedAt: new Date()
           } as any;
@@ -374,7 +374,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           dateModified: blog.updatedAt,
           author: {
             '@type': 'Person',
-            name: blog.author?.name || 'Aasan Bojagarajan'
+            name: blog.author?.name || 'Varma Aasan Bojagarajan'
           },
           publisher: {
             '@type': 'Organization',

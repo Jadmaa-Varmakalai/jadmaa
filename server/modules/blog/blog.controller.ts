@@ -348,7 +348,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           thumbnailUrl: defaultMatch.thumbnailUrl,
           createdAt: new Date('2026-10-20'),
           updatedAt: new Date(),
-          author: { name: 'Varma Aasan Mr. Bojagarajan' }
+          author: { name: 'Varma Aasan Bojagarajan' }
         } as any;
       }
     }

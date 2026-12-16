@@ -15,7 +15,7 @@ export const About: React.FC = () => {
     <>
       <SEO 
         title="About JADMAA Varmakalai | Preserving Tradition. Empowering Generations."
-        description="Learn about JADMAA Varmakalai, Founder Aasan Mr. Bojagarajan, Thalaimai Aasan R.Rajendran lineage, and authentic Varmakalai training in Thanjavur, Kumbakonam, and Ariyalur."
+        description="Learn about JADMAA Varmakalai, Founder Aasan Varma Aasan Bojagarajan, Thalaimai Aasan R. Rajendran lineage, and authentic Varmakalai training in Thanjavur, Kumbakonam, and Ariyalur."
       />
 
       <div className="bg-[#FAF6F0] min-h-screen font-body text-[#2B2521] text-left">
