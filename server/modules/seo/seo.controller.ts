@@ -274,6 +274,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     let imageHeight = 630;
     let pageCanonical = `${BASE_URL}${urlPath === '/' ? '' : urlPath}`;
     let pageType = 'website';
+    let pageAuthor = 'JADMAA';
     let schemaJson: any = null;
 
     // 1. Course page: /courses/:slug
@@ -355,15 +356,35 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       }
 
       if (blog) {
+        const rawAuthorName = (blog.author?.name || '').trim();
+        const authorName =
+          !rawAuthorName ||
+          rawAuthorName === 'info@jadmaa.com' ||
+          /^admin$/i.test(rawAuthorName) ||
+          /bojagarajan/i.test(rawAuthorName)
+            ? 'Varma Aasan Bojagarajan'
+            : rawAuthorName;
+
+        const rawDescSource = blog.metaDesc || blog.excerpt || blog.content || '';
         pageTitle = blog.metaTitle || `${blog.title} | JADMAA`;
-        pageDesc = blog.metaDesc || blog.excerpt || blog.content.replace(/<[^>]+>/g, '').slice(0, 160).trim();
-        const absoluteJpgImageUrl = `${BASE_URL}/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`;
-        pageImage = absoluteJpgImageUrl;
-        pageImageMime = 'image/jpeg';
+        pageDesc = rawDescSource
+          .replace(/<!--[\s\S]*?-->/g, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&amp;/gi, '&')
+          .replace(/&#8217;|&#39;|&#x27;/gi, "'")
+          .replace(/&quot;/gi, '"')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 160);
+        const absolutePngImageUrl = `${BASE_URL}/api/blog/${encodeURIComponent(blog.slug)}/og-image.png`;
+        pageImage = absolutePngImageUrl;
+        pageImageMime = 'image/png';
         imageWidth = 1200;
-        imageHeight = 800;
+        imageHeight = 675;
         pageCanonical = `${BASE_URL}/blog/${encodeURIComponent(blog.slug)}`;
         pageType = 'article';
+        pageAuthor = authorName;
         schemaJson = {
           '@context': 'https://schema.org',
           '@type': 'BlogPosting',
@@ -374,7 +395,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           dateModified: blog.updatedAt,
           author: {
             '@type': 'Person',
-            name: blog.author?.name || 'Varma Aasan Bojagarajan'
+            name: authorName
           },
           publisher: {
             '@type': 'Organization',
@@ -402,7 +423,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       pageImageMime = 'image/png';
       pageCanonical = `${BASE_URL}/about`;
       pageType = 'profile';
-      jsonLdSchema = {
+      schemaJson = {
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
         name: pageTitle,
@@ -480,6 +501,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     const metaTags = `
     <title>${escapeXml(pageTitle)}</title>
     <meta name="description" content="${escapeXml(pageDesc)}" />
+    <meta name="author" content="${escapeXml(pageAuthor)}" />
     <meta property="og:site_name" content="JADMAA" />
     <meta property="og:type" content="${pageType}" />
     <meta property="og:url" content="${escapeXml(pageCanonical)}" />
@@ -511,7 +533,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       // Strip default generic tags from index.html template so social scrapers don't see conflicts
       html = html
         .replace(/<title>[\s\S]*?<\/title>/gi, '')
-        .replace(/<meta\s+[^>]*?(?:name|property)=["'](?:og:[^"']+|twitter:[^"']+|description)["'][^>]*\/?>/gi, '')
+        .replace(/<meta\s+[^>]*?(?:name|property)=["'](?:og:[^"']+|twitter:[^"']+|description|author)["'][^>]*\/?>/gi, '')
         .replace(/<link\s+[^>]*?rel=["']canonical["'][^>]*\/?>/gi, '');
       html = html.replace(/<head>/i, `<head>\n${metaTags}\n`);
     } else {

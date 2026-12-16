@@ -7,6 +7,9 @@ export interface SEOProps {
   description?: string;
   keywords?: string;
   image?: string;
+  imageWidth?: number | string;
+  imageHeight?: number | string;
+  author?: string;
   url?: string;
   type?: 'website' | 'article' | 'product';
   schema?: Record<string, any> | Array<Record<string, any>>;
@@ -24,6 +27,9 @@ export const SEO: React.FC<SEOProps> = ({
   description = DEFAULT_DESC,
   keywords = DEFAULT_KEYWORDS,
   image = DEFAULT_IMAGE,
+  imageWidth = '1200',
+  imageHeight = '630',
+  author,
   url,
   type = 'website',
   schema,
@@ -44,6 +50,7 @@ export const SEO: React.FC<SEOProps> = ({
       <title>{fullTitle}</title>
       <meta name="title" content={fullTitle} />
       <meta name="description" content={description} />
+      {author && <meta name="author" content={author} />}
       {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={canonicalUrl} />
 
@@ -58,8 +65,8 @@ export const SEO: React.FC<SEOProps> = ({
       <meta property="og:image" content={resolvedImage} />
       <meta property="og:image:secure_url" content={resolvedImage} />
       <meta property="og:image:type" content={/\.png($|\?)/i.test(resolvedImage) ? 'image/png' : 'image/jpeg'} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="800" />
+      <meta property="og:image:width" content={String(imageWidth)} />
+      <meta property="og:image:height" content={String(imageHeight)} />
 
       {/* Twitter / X Large Summary Card */}
       <meta name="twitter:card" content="summary_large_image" />

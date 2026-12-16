@@ -24,7 +24,7 @@ import orderRoutes from './modules/orders/order.routes.js';
 import offerRoutes, { adminRouter as offerAdminRoutes } from './modules/offers/offer.routes.js';
 import certificateRoutes from './modules/certificates/certificate.routes.js';
 import { getSitemapXml, getRobotsTxt, botPrerenderMiddleware } from './modules/seo/seo.controller.js';
-import { getOptimizedImage } from './modules/blog/blog.controller.js';
+import { getOptimizedImage, getBlogOgImage } from './modules/blog/blog.controller.js';
 import { initCourseAvailability } from './services/courseAvailability.service.js';
 import path from 'path';
 import fs from 'fs';
@@ -222,6 +222,11 @@ app.use(botPrerenderMiddleware);
 
 // Global high-performance image optimization endpoint
 app.get('/api/v1/optimized-image', getOptimizedImage);
+
+// Dynamic 16:9 Social Share / OpenGraph preview image for blog posts
+app.get('/api/blog/:slug/og-image.png', getBlogOgImage);
+app.get('/api/blog/:slug/og-image', getBlogOgImage);
+app.get('/api/v1/blogs/:slug/og-image.png', getBlogOgImage);
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/courses', courseRoutes);

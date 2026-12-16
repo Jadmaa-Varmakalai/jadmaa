@@ -140,6 +140,19 @@ export const BlogPostDetail: React.FC = () => {
     return match ? match[1] : null;
   }, [blog]);
 
+  const normalizedAuthorName = useMemo(() => {
+    const raw = (blog?.author?.name || '').trim();
+    if (!raw || raw === 'info@jadmaa.com' || /^admin$/i.test(raw) || /bojagarajan/i.test(raw)) {
+      return 'Varma Aasan Bojagarajan';
+    }
+    return raw;
+  }, [blog?.author?.name]);
+
+  const ogImageUrl = useMemo(() => {
+    if (!blog?.slug) return 'https://jadmaa.com/images/logo-1.png';
+    return `https://jadmaa.com/api/blog/${encodeURIComponent(blog.slug)}/og-image.png`;
+  }, [blog?.slug]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FAF6F0] pt-20 pb-20 text-center text-[#7A6E65]">
@@ -165,17 +178,20 @@ export const BlogPostDetail: React.FC = () => {
         title={(blog as any).metaTitle || `${blog.title} | JADMAA`}
         description={(blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160)}
         keywords={(blog as any).keywords || 'traditional martial arts, wellness, jadmaa article'}
-        image={`https://jadmaa.com/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`}
+        image={ogImageUrl}
+        imageWidth={1200}
+        imageHeight={675}
+        author={normalizedAuthorName}
         url={`/blog/${encodeURIComponent(blog.slug)}`}
         type="article"
         schema={buildArticleSchema({
           title: blog.title,
           description: (blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160),
           slug: blog.slug,
-          authorName: (blog.author?.name || 'Varma Aasan Bojagarajan').replace(/Varma\s+Aasan\s+Mr\.?\s*Bojagarajan|Mr\.?\s*Bojagarajan/gi, 'Varma Aasan Bojagarajan'),
+          authorName: normalizedAuthorName,
           datePublished: blog.createdAt,
           dateModified: blog.updatedAt,
-          imageUrl: `https://jadmaa.com/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`,
+          imageUrl: ogImageUrl,
         })}
       />
 
@@ -212,7 +228,7 @@ export const BlogPostDetail: React.FC = () => {
                       <span className="text-[#E8DDD0]">•</span>
                     </>
                   )}
-                  <span>By <strong className="text-[#2B2521] font-semibold">{(blog.author?.name || 'Varma Aasan Bojagarajan').replace(/Varma\s+Aasan\s+Mr\.?\s*Bojagarajan|Mr\.?\s*Bojagarajan/gi, 'Varma Aasan Bojagarajan')}</strong></span>
+                  <span>By <strong className="text-[#2B2521] font-semibold">{normalizedAuthorName}</strong></span>
                   <span className="text-[#E8DDD0]">•</span>
                   <time dateTime={blog.createdAt} className="text-[#7A6E65]">
                     {new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}

@@ -235,6 +235,34 @@ export const getOptimizedImage = async (req: Request, res: Response) => {
   }
 };
 
+const OG_TEMPLATE_VERSION = 'v5';
+
+export function invalidateBlogOgCache(slug?: string): void {
+  const normalizedTarget = slug
+    ? slug.toLowerCase().replace(/[^a-z0-9._-]+/g, '_')
+    : null;
+
+  for (const key of Array.from(memoryImageCache.keys())) {
+    if (!key.startsWith('og_')) continue;
+    if (!normalizedTarget || key.includes(`_${normalizedTarget}_`)) {
+      memoryImageCache.delete(key);
+    }
+  }
+
+  try {
+    const ogCacheDir = path.join(os.tmpdir(), 'jadmaa_og_cache');
+    if (fs.existsSync(ogCacheDir)) {
+      for (const file of fs.readdirSync(ogCacheDir)) {
+        if (!normalizedTarget || file.includes(`_${normalizedTarget}_`)) {
+          fs.unlinkSync(path.join(ogCacheDir, file));
+        }
+      }
+    }
+  } catch {
+    // Safe ignore if cache directory cleanup fails
+  }
+}
+
 let cachedTamilFontBase64: string | null = null;
 function getEmbeddedTamilFontBase64(): string {
   if (cachedTamilFontBase64 !== null) return cachedTamilFontBase64;
@@ -259,7 +287,25 @@ function getEmbeddedTamilFontBase64(): string {
   return cachedTamilFontBase64;
 }
 
-function wrapBlogTitle(text: string, maxCharsPerLine = 20, maxLines = 3): string[] {
+function splitGraphemes(text: string): string[] {
+  if (!text) return [];
+  if (typeof Intl !== 'undefined' && (Intl as any).Segmenter) {
+    try {
+      const segmenter = new (Intl as any).Segmenter('ta', { granularity: 'grapheme' });
+      return Array.from(segmenter.segment(text), (s: any) => s.segment as string);
+    } catch {}
+  }
+  return Array.from(text);
+}
+
+function truncateToGraphemes(text: string, maxGraphemes = 50): string {
+  const raw = (text || '').trim();
+  const graphemes = splitGraphemes(raw);
+  if (graphemes.length <= maxGraphemes) return raw;
+  return graphemes.slice(0, maxGraphemes).join('').trim();
+}
+
+function wrapBlogTitle(text: string, maxGraphemesPerLine = 22, maxLines = 4): string[] {
   const words = (text || '').trim().split(/\s+/);
   if (!words.length || !words[0]) return ['JADMAA Blog'];
   const lines: string[] = [];
@@ -268,15 +314,14 @@ function wrapBlogTitle(text: string, maxCharsPerLine = 20, maxLines = 3): string
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
     if (lines.length === maxLines - 1) {
-      // Last allowed line, join all remaining words
       const rest = words.slice(i).join(' ');
       currentLine = currentLine ? `${currentLine} ${rest}` : rest;
       break;
     }
     if (!currentLine) {
       currentLine = word;
-    } else if ((currentLine + ' ' + word).length <= maxCharsPerLine) {
-      currentLine += ' ' + word;
+    } else if (splitGraphemes(`${currentLine} ${word}`).length <= maxGraphemesPerLine) {
+      currentLine += ` ${word}`;
     } else {
       lines.push(currentLine);
       currentLine = word;
@@ -289,13 +334,13 @@ function wrapBlogTitle(text: string, maxCharsPerLine = 20, maxLines = 3): string
 }
 
 /**
- * Dynamic OpenGraph / Social Link Preview Image for Blogs.
- * Composes a landscape 1.91:1 (1200x630) image matching WhatsApp's large banner card:
- * - Left 50% (600x630): Full-bleed grayscale/monochrome blog cover photo.
- * - Right 50% (600x630): Crisp white panel (#FFFFFF) with 1px vertical divider (#E8DDD0):
- *     - Top half: Centered Tamil/English blog title in bold dark charcoal (#2B2825).
- *     - Bottom half: Centered JADMAA emblem logo, bold brand wordmark (JADMAA VARMAKALAI),
- *       and tagline (ANCIENT POWER. MODERN TRAINING.).
+ * Dynamic OpenGraph / Social Link Preview Image for Blogs (`1200x675`, 16:9).
+ * Matches the unified `BlogCoverTemplate` split-card design:
+ * - Left 50% (600x675): Full-bleed cover photo (`fit: 'cover', position: 'top'`).
+ * - Right 50% (600x675): Crisp white panel (#FFFFFF) with #E8DDD0 left divider:
+ *     - Top: Bold dark charcoal (#2B2521) blog title (capped cleanly at 50 graphemes).
+ *     - Middle: Uncropped JADMAA VARMAKALAI logo with safe breathing space.
+ *     - Bottom: Two-tone tagline (ANCIENT POWER. red / MODERN TRAINING. near-black).
  */
 export const getBlogOgImage = async (req: Request, res: Response) => {
   try {
@@ -304,10 +349,19 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       return res.status(400).send('Missing blog slug');
     }
 
-    const isPng = rawParam.toLowerCase().endsWith('.png');
+    const wantsJpg = /\.(jpe?g)$/i.test(rawParam) || /\.(jpe?g)$/i.test(req.path);
+    const outputFormat: 'png' | 'jpeg' = wantsJpg ? 'jpeg' : 'png';
+    const contentType = outputFormat === 'png' ? 'image/png' : 'image/jpeg';
+    const forceRefresh =
+      req.query.refresh === 'true' ||
+      req.query.refresh === '1' ||
+      req.query.regenerate === 'true' ||
+      req.query.nocache === 'true';
+
     const rawSlug = rawParam.replace(/\.(png|jpe?g|webp)$/i, '');
-    const decodedSlug = decodeURIComponent(rawSlug).trim();
+    const decodedSlug = safeDecode(rawSlug).trim();
     const transliterated = transliterateTamilToEnglish(decodedSlug).toLowerCase().replace(/[\s_-]+/g, '-');
+    const unicodeSlug = cleanSlug(rawSlug);
 
     let blog = await prisma.blogPost.findFirst({
       where: {
@@ -315,6 +369,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           { slug: rawSlug },
           { slug: decodedSlug },
           { slug: transliterated },
+          ...(unicodeSlug ? [{ slug: unicodeSlug }] : []),
           { id: rawSlug },
           ...(decodedSlug.includes('வர்ம-சிகிச்சை') || rawSlug.includes('%E0%AE%B5%E0%AE%B0%E0%AF%8D%E0%AE%AE')
             ? [{ slug: 'varma-sikissai-enraal-enna-alikkappatum-muraikal' }]
@@ -326,6 +381,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       },
       select: {
         id: true,
+        slug: true,
         title: true,
         thumbnailUrl: true,
         createdAt: true,
@@ -339,15 +395,17 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         d.slug === rawSlug ||
         d.slug === decodedSlug ||
         d.slug === transliterated ||
+        (unicodeSlug && d.slug === unicodeSlug) ||
         d.id === rawSlug
       );
       if (defaultMatch) {
         blog = {
           id: defaultMatch.id,
+          slug: defaultMatch.slug,
           title: defaultMatch.title,
           thumbnailUrl: defaultMatch.thumbnailUrl,
           createdAt: new Date('2026-10-20'),
-          updatedAt: new Date(),
+          updatedAt: new Date(defaultMatch.updatedAt || '2026-10-20T00:00:00.000Z'),
           author: { name: 'Varma Aasan Bojagarajan' }
         } as any;
       }
@@ -357,32 +415,67 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       return res.status(404).send('Blog not found');
     }
 
-    const outputFormat = isPng ? 'png' : 'jpeg';
-    const contentType = isPng ? 'image/png' : 'image/jpeg';
-    const cacheKey = `og_blog_v4_${blog.id}_${outputFormat}`;
-    const memCached = memoryImageCache.get(cacheKey);
-    if (memCached) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+    const updatedAtMs = blog.updatedAt ? new Date(blog.updatedAt).getTime() : 0;
+    const slugKey = (blog.slug || blog.id || rawSlug).toLowerCase().replace(/[^a-z0-9._-]+/g, '_');
+    const cacheKey = `og_${OG_TEMPLATE_VERSION}_${slugKey}_${updatedAtMs}_${outputFormat}`;
+    const ogCacheDir = path.join(os.tmpdir(), 'jadmaa_og_cache');
+    const diskCachePath = path.join(ogCacheDir, `${cacheKey}.${outputFormat === 'png' ? 'png' : 'jpg'}`);
+
+    const setOgHeaders = () => {
       res.setHeader('Content-Type', contentType);
-      return res.send(memCached.buffer);
+      res.setHeader('ETag', `"${cacheKey}"`);
+      if (updatedAtMs > 0) {
+        res.setHeader('Last-Modified', new Date(updatedAtMs).toUTCString());
+      }
+      res.setHeader(
+        'Cache-Control',
+        forceRefresh ? 'no-cache, no-store, must-revalidate' : 'public, max-age=3600, s-maxage=86400, must-revalidate'
+      );
+    };
+
+    if (!forceRefresh) {
+      const memCached = memoryImageCache.get(cacheKey);
+      if (memCached) {
+        setOgHeaders();
+        return res.send(memCached.buffer);
+      }
+
+      try {
+        if (fs.existsSync(diskCachePath)) {
+          const diskBuf = await fs.promises.readFile(diskCachePath);
+          if (memoryImageCache.size >= MAX_MEMORY_CACHE_ITEMS) {
+            const firstKey = memoryImageCache.keys().next().value;
+            if (firstKey) memoryImageCache.delete(firstKey);
+          }
+          memoryImageCache.set(cacheKey, { buffer: diskBuf, contentType });
+          setOgHeaders();
+          return res.send(diskBuf);
+        }
+      } catch {}
     }
 
-    // High-resolution 1200 x 800 dimensions (ideal wide banner ratio for WhatsApp Channels & Mobile Previews)
+    // Unified 16:9 1200x675 split-card dimensions matching BlogCoverTemplate
     const width = 1200;
-    const height = 800;
+    const height = 675;
     const leftWidth = 600;
     const rightWidth = 600;
 
-    // 1. Process thumbnail on left side: full-bleed grayscale monochrome cover photo
+    // 1. Left panel: top-safe cover photo preserving original colors
     let thumbBuf: Buffer;
     const rawThumb = (blog.thumbnailUrl || '').trim();
     const localThumbPath = resolveLocalImagePath(rawThumb);
+    const defaultCoverFallback =
+      resolveLocalImagePath('/images/course-basic.jpg') ||
+      path.join(process.cwd(), 'public', 'images', 'course-basic.jpg');
+
+    const renderCoverCrop = (input: string | Buffer) =>
+      sharp(input)
+        .rotate()
+        .resize(leftWidth, height, { fit: 'cover', position: 'top' })
+        .toBuffer();
 
     if (localThumbPath && fs.existsSync(localThumbPath)) {
-      thumbBuf = await sharp(localThumbPath)
-        .grayscale()
-        .resize(leftWidth, height, { fit: 'cover' })
-        .toBuffer();
+      thumbBuf = await renderCoverCrop(localThumbPath);
     } else if (rawThumb.startsWith('http://') || rawThumb.startsWith('https://')) {
       const isPrivateOrLocal = /^(https?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1)/i.test(rawThumb);
       if (!isPrivateOrLocal) {
@@ -393,64 +486,80 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           });
           if (resp.ok) {
             const arr = await resp.arrayBuffer();
-            thumbBuf = await sharp(Buffer.from(arr))
-              .grayscale()
-              .resize(leftWidth, height, { fit: 'cover' })
-              .toBuffer();
+            thumbBuf = await renderCoverCrop(Buffer.from(arr));
           } else {
             throw new Error('Remote thumb failed');
           }
         } catch {
-          const fallback = resolveLocalImagePath('/images/course-basic.jpg') || path.join(process.cwd(), 'public', 'images', 'course-basic.jpg');
-          thumbBuf = await sharp(fallback)
-            .grayscale()
-            .resize(leftWidth, height, { fit: 'cover' })
-            .toBuffer();
+          thumbBuf = await renderCoverCrop(defaultCoverFallback);
         }
       } else {
-        const fallback = resolveLocalImagePath('/images/course-basic.jpg') || path.join(process.cwd(), 'public', 'images', 'course-basic.jpg');
-        thumbBuf = await sharp(fallback)
-          .grayscale()
-          .resize(leftWidth, height, { fit: 'cover' })
-          .toBuffer();
+        thumbBuf = await renderCoverCrop(defaultCoverFallback);
       }
     } else {
-      const fallback = resolveLocalImagePath('/images/course-basic.jpg') || path.join(process.cwd(), 'public', 'images', 'course-basic.jpg');
-      thumbBuf = await sharp(fallback)
-        .grayscale()
-        .resize(leftWidth, height, { fit: 'cover' })
-        .toBuffer();
+      thumbBuf = await renderCoverCrop(defaultCoverFallback);
     }
 
-    // 2. Load JADMAA logo (trimmed to remove excess transparent padding)
+    // 2. Prepare Right Panel Typography matching BlogCoverTemplate (<= 50 graphemes)
+    const displayTitle = truncateToGraphemes(blog.title || '', 50);
+    const titleLength = splitGraphemes(displayTitle).length;
+
+    let fontSize = 27;
+    let lineHeight = 36;
+    let maxCharsPerLine = 22;
+    let maxLines = 4;
+
+    if (titleLength <= 24) {
+      fontSize = 35;
+      lineHeight = 46;
+      maxCharsPerLine = 16;
+      maxLines = 3;
+    } else if (titleLength <= 36) {
+      fontSize = 31;
+      lineHeight = 41;
+      maxCharsPerLine = 19;
+      maxLines = 3;
+    }
+
+    const lines = wrapBlogTitle(displayTitle, maxCharsPerLine, maxLines);
+    const topPadding = 44;
+    const startY = topPadding + Math.round(fontSize * 0.85);
+    const titleBottomY = topPadding + lines.length * lineHeight;
+
+    const taglineY = 630;
+    const taglineTopY = taglineY - 18;
+    const availableGap = Math.max(180, taglineTopY - titleBottomY);
+
+    // 3. Load uncropped JADMAA logo (trimmed transparent outer border, scaled cleanly inside gap)
     let logoBuf: Buffer | null = null;
-    const logoSize = 150;
+    let actualLogoW = 0;
+    let actualLogoH = 0;
+    const maxLogoW = 340;
+    const maxLogoH = Math.min(245, Math.max(150, availableGap - 110));
+
     const logoCandidates = [
       path.join(process.cwd(), 'public', 'logo.png'),
-      path.join(process.cwd(), 'public', 'images', 'logo-1.png'),
       '/var/www/jadmaa/frontend/logo.png',
+      path.join(process.cwd(), 'public', 'images', 'logo-1.png'),
       '/var/www/jadmaa/frontend/images/logo-1.png',
+      resolveLocalImagePath('/logo.png') || '',
       resolveLocalImagePath('/images/logo-1.png') || ''
     ];
+
     for (const lp of logoCandidates) {
       if (lp && fs.existsSync(lp)) {
         try {
-          logoBuf = await sharp(lp)
+          const logoResult = await sharp(lp)
             .trim()
-            .resize(logoSize, logoSize, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-            .toBuffer();
+            .resize(maxLogoW, maxLogoH, { fit: 'inside', withoutEnlargement: false })
+            .toBuffer({ resolveWithObject: true });
+          logoBuf = logoResult.data;
+          actualLogoW = logoResult.info.width;
+          actualLogoH = logoResult.info.height;
           break;
         } catch {}
       }
     }
-
-    // 3. Prepare Right Panel Typography (Wide ~90% wrap, <= 3 lines, well above logo)
-    const rawTitle = (blog.title || '').trim();
-    const lines = wrapBlogTitle(rawTitle, 28, 3);
-    const fontSize = lines.length <= 2 ? 32 : 28;
-    const lineHeight = Math.round(fontSize * 1.35);
-    const totalTextHeight = lines.length * lineHeight;
-    const startY = Math.round(145 - totalTextHeight / 2 + fontSize * 0.85);
 
     const tspanLines = lines.map((line, idx) => {
       const escaped = line.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '\'': '&apos;', '"': '&quot;' }[c] || c));
@@ -473,54 +582,33 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
           <style>
             ${fontFaceCss}
             .title-text {
-              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', 'Lohit Tamil', sans-serif;
+              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil UI', 'Noto Sans Tamil', 'Noto Sans', sans-serif;
               font-size: ${fontSize}px;
-              font-weight: bold;
-              fill: #2B2825;
+              font-weight: 700;
+              fill: #2B2521;
               text-anchor: middle;
-            }
-            .brand-jadmaa {
-              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', sans-serif;
-              font-size: 24px;
-              font-weight: 800;
-              letter-spacing: 3.5px;
-              fill: #2B2825;
-            }
-            .brand-varmakalai {
-              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', sans-serif;
-              font-size: 24px;
-              font-weight: 800;
-              letter-spacing: 3.5px;
-              fill: #B12B2B;
             }
             .tagline {
-              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', sans-serif;
-              font-size: 12px;
-              font-weight: 600;
-              letter-spacing: 2px;
-              fill: #5C5148;
-              text-anchor: middle;
-            }
-            .attribution {
-              font-family: 'Noto Sans Tamil Embedded', 'Noto Sans Tamil', sans-serif;
-              font-size: 16px;
+              font-family: 'Noto Sans', 'Noto Sans Tamil Embedded', 'Noto Sans Tamil UI', sans-serif;
+              font-size: 16.5px;
               font-weight: 800;
-              letter-spacing: 0.8px;
-              fill: #B12B2B;
+              letter-spacing: 1px;
               text-anchor: middle;
             }
           </style>
         </defs>
         <rect width="${rightWidth}" height="${height}" fill="#FFFFFF" />
-        <line x1="0" y1="0" x2="0" y2="${height}" stroke="#E8DDD0" stroke-width="1.5" />
+        <line x1="0" y1="0" x2="0" y2="${height}" stroke="#E8DDD0" stroke-width="2" />
 
-        <!-- Top Half: Centered Blog Title -->
+        <!-- Top Zone: Blog Title -->
         <text class="title-text">
           ${tspanLines}
         </text>
 
-        <!-- Middle/Bottom: Tagline below larger trimmed logo (logo at top=330, height=150 -> bottom 480) -->
-        <text x="300" y="565" class="tagline">ANCIENT POWER. MODERN TRAINING.</text>
+        <!-- Bottom Zone: Two-Tone Tagline matching BlogCoverTemplate -->
+        <text x="300" y="${taglineY}" class="tagline">
+          <tspan fill="#DC2626">ANCIENT POWER. </tspan><tspan fill="#0A0A0A">MODERN TRAINING.</tspan>
+        </text>
       </svg>
     `);
 
@@ -529,16 +617,18 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       { input: rightSvg, top: 0, left: leftWidth }
     ];
 
-    if (logoBuf) {
+    if (logoBuf && actualLogoW > 0 && actualLogoH > 0) {
+      const logoTop = titleBottomY + Math.round((availableGap - actualLogoH) * 0.54);
+      const logoLeft = leftWidth + Math.round((rightWidth - actualLogoW) / 2);
       composites.push({
         input: logoBuf,
-        top: 330,
-        left: leftWidth + Math.round((rightWidth - logoSize) / 2)
+        top: logoTop,
+        left: logoLeft
       });
     }
 
     let outputBuf: Buffer;
-    if (isPng) {
+    if (outputFormat === 'png') {
       outputBuf = await sharp({
         create: {
           width,
@@ -548,7 +638,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         }
       })
         .composite(composites)
-        .png({ quality: 85, palette: true, compressionLevel: 9 })
+        .png({ quality: 90, palette: false, compressionLevel: 9 })
         .toBuffer();
     } else {
       outputBuf = await sharp({
@@ -560,13 +650,24 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         }
       })
         .composite(composites)
-        .jpeg({ quality: 85, mozjpeg: true })
+        .jpeg({ quality: 88, mozjpeg: true })
         .toBuffer();
     }
 
+    if (memoryImageCache.size >= MAX_MEMORY_CACHE_ITEMS) {
+      const firstKey = memoryImageCache.keys().next().value;
+      if (firstKey) memoryImageCache.delete(firstKey);
+    }
     memoryImageCache.set(cacheKey, { buffer: outputBuf, contentType });
-    res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
-    res.setHeader('Content-Type', contentType);
+
+    try {
+      if (!fs.existsSync(ogCacheDir)) {
+        fs.mkdirSync(ogCacheDir, { recursive: true });
+      }
+      fs.promises.writeFile(diskCachePath, outputBuf).catch(() => {});
+    } catch {}
+
+    setOgHeaders();
     return res.send(outputBuf);
   } catch (err: any) {
     console.error('getBlogOgImage error:', err);
@@ -744,6 +845,7 @@ export const createBlog = async (req: Request, res: Response) => {
 
     blogsCache = null;
     blogsCacheTime = 0;
+    invalidateBlogOgCache(blog.slug);
     res.status(201).json({ success: true, data: formatBlogResponse({ ...blog, topic }) });
   } catch (error: any) {
     res.status(400).json({ success: false, error: { message: error.message || 'Error creating blog' } });
@@ -825,6 +927,10 @@ export const updateBlog = async (req: Request, res: Response) => {
 
     blogsCache = null;
     blogsCacheTime = 0;
+    invalidateBlogOgCache(blog.slug);
+    if (existing?.slug && existing.slug !== blog.slug) {
+      invalidateBlogOgCache(existing.slug);
+    }
     res.json({ success: true, data: formatBlogResponse({ ...blog, topic }) });
   } catch (error: any) {
     res.status(400).json({ success: false, error: { message: error.message || 'Error updating blog' } });
@@ -951,6 +1057,7 @@ export const updateBlogThumbnail = async (req: Request, res: Response) => {
 
     blogsCache = null;
     blogsCacheTime = 0;
+    invalidateBlogOgCache(updatedBlog?.slug);
 
     return res.json({
       success: true,
@@ -983,6 +1090,7 @@ export const deleteBlog = async (req: Request, res: Response) => {
 
     blogsCache = null;
     blogsCacheTime = 0;
+    invalidateBlogOgCache(existing?.slug || idOrSlug);
     res.json({ success: true, data: null });
   } catch (error: any) {
     res.status(400).json({ success: false, error: { message: error.message || 'Error deleting blog' } });
