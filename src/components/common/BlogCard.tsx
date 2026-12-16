@@ -96,7 +96,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           </div>
 
           {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
-          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2">
+          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2 mb-1.5">
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
@@ -106,10 +106,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           </div>
 
           {/* 3. Bottom Zone: Tagline moved up with split red/black colors */}
-          <div className="w-full max-w-full px-1.5 pb-3 sm:pb-4 text-center box-border shrink-0">
+          <div className="w-full max-w-full px-1.5 pb-2.5 sm:pb-3 text-center box-border shrink-0">
             <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-bold uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
               <span className="text-red-600">ANCIENT POWER.</span>{' '}
-              <span className="text-neutral-950">MODERN TRAINING.</span>
+              <span className="text-neutral-900">MODERN TRAINING.</span>
             </span>
           </div>
         </div>

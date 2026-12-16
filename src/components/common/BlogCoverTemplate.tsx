@@ -90,17 +90,17 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
         </div>
 
         {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
-        <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2">
+        <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2 mb-1.5 sm:mb-2">
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-14 sm:h-16 md:h-20 w-auto max-w-full object-contain mx-auto shrink-0"
+            className="h-14 sm:h-18 md:h-20 w-auto max-w-full object-contain mx-auto shrink-0"
             loading="eager"
           />
         </div>
 
         {/* 3. Bottom Zone: Tagline moved up with split red/black colors */}
-        <div className="w-full max-w-full px-1.5 pb-3 sm:pb-4 text-center box-border shrink-0">
+        <div className="w-full max-w-full px-1.5 pb-2.5 sm:pb-3 text-center box-border shrink-0">
           <span className="text-[6.5px] sm:text-[8.5px] lg:text-[10px] font-bold tracking-[0.03em] sm:tracking-[0.08em] uppercase whitespace-nowrap leading-none block">
             <span className="text-red-600">ANCIENT POWER.</span>{' '}
             <span className="text-neutral-950">MODERN TRAINING.</span>
