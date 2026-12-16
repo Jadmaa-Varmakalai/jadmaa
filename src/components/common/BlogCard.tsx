@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { BlogPost } from '../../lib/api/blogApi';
 import { format } from 'date-fns';
 import { ResponsiveImage } from './ResponsiveImage';
+import { BlogCoverTemplate } from './BlogCoverTemplate';
 import { ShareButton } from './ShareButton';
 import { ArrowRight, Edit, Trash2 } from 'lucide-react';
 import { stripHtmlTags } from '../../utils/richTextUtils';
@@ -63,56 +64,18 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
   return (
     <article className={`bg-white border border-[#E8DDD0] rounded-xl sm:rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group relative w-full h-full ${className}`}>
-      {/* ── Upper visual split panel (Aspect 16/9) ── */}
+      {/* ── Upper visual split panel (Reuses exact BlogCoverTemplate) ── */}
       <Link
         to={`/blog/${blog.slug}`}
-        className="flex aspect-[16/9] w-full overflow-hidden border-b border-[#E8DDD0] bg-[#FAF6F0]"
+        className="block w-full"
         aria-label={`Open article: ${blog.title}`}
       >
-        {/* LEFT (50%) — Thumbnail Artwork */}
-        <div className="w-1/2 h-full overflow-hidden bg-[#FAF6F0] flex items-center justify-center relative">
-          <ResponsiveImage
-            src={blog.thumbnailUrl || fallbackThumbnail}
-            alt={blog.title}
-            priority={priority}
-            width={340}
-            height={205}
-            aspectRatio="1/1"
-            isBlog={true}
-            sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 220px"
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-            fallbackSrc={fallbackThumbnail}
-            wrapperClassName="w-full h-full"
-          />
-        </div>
-
-        {/* RIGHT (50%) — 3-Zone Brand Header + Logo + Bottom Attribution */}
-        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-1.5 sm:px-2 py-3 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
-          {/* 1. Top Zone: Uniform top-aligned title slot (wide ~90% width, fits within 3 lines) */}
-          <div className="w-full pt-2 lg:pt-1.5 xl:pt-2 px-1.5 sm:px-2 flex flex-col justify-start items-center text-center shrink-0 h-[48px] sm:h-[54px] lg:h-[44px] xl:h-[50px]">
-            <p className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[8.5px] xl:text-[9.5px] font-bold leading-[1.28] text-center break-words">
-              {displayTopic}
-            </p>
-          </div>
-
-          {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
-          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2 mb-1.5">
-            <img
-              src={logoSrc}
-              alt="JADMAA Varmakalai"
-              className="h-12 sm:h-14 lg:h-11 xl:h-12 w-auto max-w-full object-contain mx-auto shrink-0"
-              loading="lazy"
-            />
-          </div>
-
-          {/* 3. Bottom Zone: Tagline moved up with split red/black colors */}
-          <div className="w-full max-w-full px-1.5 pb-2.5 sm:pb-3 text-center box-border shrink-0">
-            <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-bold uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
-              <span className="text-red-600">ANCIENT POWER.</span>{' '}
-              <span className="text-neutral-900">MODERN TRAINING.</span>
-            </span>
-          </div>
-        </div>
+        <BlogCoverTemplate
+          title={blog.title}
+          imageUrl={blog.thumbnailUrl}
+          priority={priority}
+          className="rounded-none sm:rounded-none border-0 border-b border-[#E8DDD0] shadow-none"
+        />
       </Link>
 
       {/* ── Lower content section (p-3 sm:p-4) ── */}
