@@ -11,6 +11,7 @@ import { CartProvider } from './context/CartContext';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { WhatsAppButton } from './components/common/WhatsAppButton';
 import { OfferPopup } from './components/offers/OfferPopup';
+import { NoCodeSectionManager } from './components/cms/NoCodeSectionManager';
 import { ScrollObserver } from './components/common/ScrollObserver';
 import { SEOManager } from './components/common/SEOManager';
 
@@ -53,6 +54,7 @@ const AppContent: React.FC = () => {
       
       <main key={location.pathname} className="flex-grow route-fade">
         <AppRoutes />
+        <NoCodeSectionManager />
       </main>
 
       {/* Public Marketing Footer */}
