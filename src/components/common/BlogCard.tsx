@@ -80,37 +80,36 @@ export const BlogCard: React.FC<BlogCardProps> = ({
             aspectRatio="1/1"
             isBlog={true}
             sizes="(max-width: 640px) 40vw, (max-width: 1024px) 25vw, 220px"
-            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
             fallbackSrc={fallbackThumbnail}
             wrapperClassName="w-full h-full"
           />
         </div>
 
         {/* RIGHT (50%) — 3-Zone Brand Header + Logo + Bottom Attribution */}
-        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-1.5 sm:px-2 py-3 text-center overflow-hidden border-l border-[#E8DDD0]">
+        <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-1.5 sm:px-2 py-3 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
           {/* 1. Top Zone: Uniform top-aligned title slot (wide ~90% width, fits within 3 lines) */}
-          <div className="w-full pt-3 lg:pt-2.5 xl:pt-3 px-1.5 sm:px-2 flex flex-col justify-start items-center text-center shrink-0 h-[50px] sm:h-[58px] lg:h-[46px] xl:h-[52px]">
+          <div className="w-full pt-2 lg:pt-1.5 xl:pt-2 px-1.5 sm:px-2 flex flex-col justify-start items-center text-center shrink-0 h-[48px] sm:h-[54px] lg:h-[44px] xl:h-[50px]">
             <p className="text-[#2B2521] text-[10px] sm:text-xs lg:text-[8.5px] xl:text-[9.5px] font-bold leading-[1.28] text-center break-words">
               {displayTopic}
             </p>
           </div>
 
-          {/* 2 & 3. Bottom Lockup: Logo slightly higher than bottom edge, above Tagline */}
-          <div className="my-auto pt-2 sm:pt-3 w-full flex flex-col items-center justify-center shrink-0">
-            <div className="flex flex-col items-center justify-center mb-2 overflow-hidden">
-              <img
-                src={logoSrc}
-                alt="JADMAA Varmakalai"
-                className="h-20 sm:h-24 lg:h-16 xl:h-[72px] w-auto object-contain scale-125 mx-auto shrink-0 transition-transform duration-300 group-hover:scale-[1.3]"
-                loading="lazy"
-              />
-            </div>
+          {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
+          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-1">
+            <img
+              src={logoSrc}
+              alt="JADMAA Varmakalai"
+              className="h-16 sm:h-20 lg:h-14 xl:h-16 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
 
-            <div className="w-full max-w-full px-1.5 text-center box-border overflow-hidden">
-              <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
-                ANCIENT POWER. MODERN TRAINING.
-              </span>
-            </div>
+          {/* 3. Bottom Zone: Tagline with equalized spacing above and below */}
+          <div className="w-full max-w-full px-1.5 pb-1 sm:pb-1.5 text-center box-border shrink-0">
+            <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
+              ANCIENT POWER. MODERN TRAINING.
+            </span>
           </div>
         </div>
       </Link>

@@ -172,7 +172,7 @@ export const BlogPostDetail: React.FC = () => {
           title: blog.title,
           description: (blog as any).metaDesc || stripHtmlTags(blog.excerpt || blog.content).slice(0, 160),
           slug: blog.slug,
-          authorName: blog.author?.name || 'Aasan Varma Aasan Bojagarajan',
+          authorName: (blog.author?.name || 'Varma Aasan Bojagarajan').replace(/Varma\s+Aasan\s+Mr\.?\s*Bojagarajan|Mr\.?\s*Bojagarajan/gi, 'Varma Aasan Bojagarajan'),
           datePublished: blog.createdAt,
           dateModified: blog.updatedAt,
           imageUrl: `https://jadmaa.com/api/v1/blogs/og-image/${encodeURIComponent(blog.slug)}.jpg`,
@@ -212,7 +212,7 @@ export const BlogPostDetail: React.FC = () => {
                       <span className="text-[#E8DDD0]">•</span>
                     </>
                   )}
-                  <span>By <strong className="text-[#2B2521] font-semibold">{blog.author?.name || 'info@jadmaa.com'}</strong></span>
+                  <span>By <strong className="text-[#2B2521] font-semibold">{(blog.author?.name || 'Varma Aasan Bojagarajan').replace(/Varma\s+Aasan\s+Mr\.?\s*Bojagarajan|Mr\.?\s*Bojagarajan/gi, 'Varma Aasan Bojagarajan')}</strong></span>
                   <span className="text-[#E8DDD0]">•</span>
                   <time dateTime={blog.createdAt} className="text-[#7A6E65]">
                     {new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
