@@ -150,7 +150,7 @@ export const BlogPostDetail: React.FC = () => {
 
   const ogImageUrl = useMemo(() => {
     if (!blog?.slug) return 'https://jadmaa.com/images/logo-1.png';
-    return `https://jadmaa.com/api/blog/${encodeURIComponent(blog.slug)}/og-image.png`;
+    return `https://jadmaa.com/api/blog/${encodeURIComponent(blog.slug)}/og-image.jpg`;
   }, [blog?.slug]);
 
   if (loading) {

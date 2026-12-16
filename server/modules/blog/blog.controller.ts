@@ -235,7 +235,7 @@ export const getOptimizedImage = async (req: Request, res: Response) => {
   }
 };
 
-const OG_TEMPLATE_VERSION = 'v6';
+const OG_TEMPLATE_VERSION = 'v7';
 
 export function invalidateBlogOgCache(slug?: string): void {
   const normalizedTarget = slug
@@ -349,8 +349,8 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
       return res.status(400).send('Missing blog slug');
     }
 
-    const wantsJpg = /\.(jpe?g)$/i.test(rawParam) || /\.(jpe?g)$/i.test(req.path);
-    const outputFormat: 'png' | 'jpeg' = wantsJpg ? 'jpeg' : 'png';
+    const wantsPng = /\.png$/i.test(rawParam) || /\.png$/i.test(req.path);
+    const outputFormat: 'png' | 'jpeg' = wantsPng ? 'png' : 'jpeg';
     const contentType = outputFormat === 'png' ? 'image/png' : 'image/jpeg';
     const forceRefresh =
       req.query.refresh === 'true' ||
@@ -471,6 +471,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
     const renderCoverCrop = (input: string | Buffer) =>
       sharp(input)
         .rotate()
+        .flatten({ background: '#FAF6F0' })
         .resize(leftWidth, height, { fit: 'cover', position: 'top' })
         .toBuffer();
 
@@ -646,7 +647,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         }
       })
         .composite(composites)
-        .png({ quality: 90, palette: false, compressionLevel: 9 })
+        .png({ quality: 85, palette: true, compressionLevel: 9 })
         .toBuffer();
     } else {
       outputBuf = await sharp({
@@ -658,7 +659,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         }
       })
         .composite(composites)
-        .jpeg({ quality: 88, mozjpeg: true })
+        .jpeg({ quality: 86, mozjpeg: true })
         .toBuffer();
     }
 

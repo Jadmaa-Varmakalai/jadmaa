@@ -224,8 +224,10 @@ app.use(botPrerenderMiddleware);
 app.get('/api/v1/optimized-image', getOptimizedImage);
 
 // Dynamic 16:9 Social Share / OpenGraph preview image for blog posts
+app.get('/api/blog/:slug/og-image.jpg', getBlogOgImage);
 app.get('/api/blog/:slug/og-image.png', getBlogOgImage);
 app.get('/api/blog/:slug/og-image', getBlogOgImage);
+app.get('/api/v1/blogs/:slug/og-image.jpg', getBlogOgImage);
 app.get('/api/v1/blogs/:slug/og-image.png', getBlogOgImage);
 
 app.use('/api/v1/auth', authRoutes);

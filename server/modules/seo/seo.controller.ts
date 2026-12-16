@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../../db.js';
-import { transliterateTamilToEnglish } from '../../utils/slugify.js';
+import { transliterateTamilToEnglish, generateSeoSlug } from '../../utils/slugify.js';
 import defaultBlogsData from '../../../src/data/jadmaa_blogs.js';
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ const defaultBlogs: any[] = defaultBlogsData as unknown as any[];
 
 const BASE_URL = process.env.FRONTEND_URL || 'https://jadmaa.com';
 
-const BOT_USER_AGENTS = /googlebot|bingbot|yandex|baiduspider|twitterbot|facebookexternalhit|facebot|rogerbot|linkedinbot|embedly|quora link preview|quora|showyoubot|outbrain|pinterest|slackbot|vkshare|w3c_validator|whatsapp|telegrambot|duckduckbot|discordbot|applebot/i;
+const BOT_USER_AGENTS = /googlebot|bingbot|yandex|baiduspider|twitterbot|facebookexternalhit|facebot|rogerbot|linkedinbot|embedly|quora link preview|quora|showyoubot|outbrain|pinterest|slackbot|vkshare|w3c_validator|whatsapp|telegrambot|duckduckbot|discordbot|applebot|meta-externalagent|meta-externalfetcher|instagram|snapchat/i;
 
 function safeDecode(str: string): string {
   try {
@@ -216,7 +216,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     return next();
   }
 
-  const urlPath = req.path;
+  const urlPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
 
   // Check backward-compatible 301 redirects for legacy percent-encoded or Tamil blog slugs
   if (urlPath.startsWith('/blog/')) {
@@ -316,9 +316,10 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     } 
     // 2. Blog post: /blog/:slug or /blogs/:slug
     else if (urlPath.startsWith('/blog/') || urlPath.startsWith('/blogs/')) {
-      const rawSlug = urlPath.replace('/blogs/', '').replace('/blog/', '').split('?')[0].trim();
-      const decodedSlug = decodeURIComponent(rawSlug).trim();
+      const rawSlug = urlPath.replace('/blogs/', '').replace('/blog/', '').split('?')[0].replace(/^\/+|\/+$/g, '').trim();
+      const decodedSlug = safeDecode(rawSlug).trim();
       const transliterated = transliterateTamilToEnglish(decodedSlug).toLowerCase().replace(/[\s_-]+/g, '-');
+      const unicodeSlug = generateSeoSlug(decodedSlug);
 
       let blog = await prisma.blogPost.findFirst({
         where: {
@@ -326,6 +327,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
             { slug: rawSlug },
             { slug: decodedSlug },
             { slug: transliterated },
+            ...(unicodeSlug ? [{ slug: unicodeSlug }] : []),
             { id: rawSlug },
             ...(decodedSlug.includes('வர்ம-சிகிச்சை') || rawSlug.includes('%E0%AE%B5%E0%AE%B0%E0%AF%8D%E0%AE%AE')
               ? [{ slug: 'varma-sikissai-enraal-enna-alikkappatum-muraikal' }]
@@ -343,6 +345,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           d.slug === rawSlug ||
           d.slug === decodedSlug ||
           d.slug === transliterated ||
+          (unicodeSlug && d.slug === unicodeSlug) ||
           d.id === rawSlug
         );
         if (defaultMatch) {
@@ -377,9 +380,9 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           .replace(/\s+/g, ' ')
           .trim()
           .slice(0, 160);
-        const absolutePngImageUrl = `${BASE_URL}/api/blog/${encodeURIComponent(blog.slug)}/og-image.png`;
-        pageImage = absolutePngImageUrl;
-        pageImageMime = 'image/png';
+        const absoluteJpgImageUrl = `${BASE_URL}/api/blog/${encodeURIComponent(blog.slug)}/og-image.jpg`;
+        pageImage = absoluteJpgImageUrl;
+        pageImageMime = 'image/jpeg';
         imageWidth = 1200;
         imageHeight = 675;
         pageCanonical = `${BASE_URL}/blog/${encodeURIComponent(blog.slug)}`;
