@@ -63,10 +63,10 @@ export const BlogCard: React.FC<BlogCardProps> = ({
 
   return (
     <article className={`bg-white border border-[#E8DDD0] rounded-xl sm:rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 group relative w-full h-full ${className}`}>
-      {/* ── Upper visual split panel (Compact Aspect 16/10) ── */}
+      {/* ── Upper visual split panel (Aspect 16/9) ── */}
       <Link
         to={`/blog/${blog.slug}`}
-        className="flex aspect-[16/10] w-full overflow-hidden border-b border-[#E8DDD0] bg-[#FAF6F0]"
+        className="flex aspect-[16/9] w-full overflow-hidden border-b border-[#E8DDD0] bg-[#FAF6F0]"
         aria-label={`Open article: ${blog.title}`}
       >
         {/* LEFT (50%) — Thumbnail Artwork */}
@@ -96,11 +96,11 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           </div>
 
           {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
-          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-1">
+          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-1.5">
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-16 sm:h-20 lg:h-14 xl:h-16 w-auto object-contain mx-auto shrink-0 transition-transform duration-300 group-hover:scale-105"
+              className="h-14 sm:h-16 lg:h-12 xl:h-14 w-auto max-w-full object-contain mx-auto shrink-0"
               loading="lazy"
             />
           </div>
