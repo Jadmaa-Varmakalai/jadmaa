@@ -96,19 +96,20 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           </div>
 
           {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
-          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-1.5">
+          <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2">
             <img
               src={logoSrc}
               alt="JADMAA Varmakalai"
-              className="h-14 sm:h-16 lg:h-12 xl:h-14 w-auto max-w-full object-contain mx-auto shrink-0"
+              className="h-12 sm:h-14 lg:h-11 xl:h-12 w-auto max-w-full object-contain mx-auto shrink-0"
               loading="lazy"
             />
           </div>
 
-          {/* 3. Bottom Zone: Tagline with equalized spacing above and below */}
-          <div className="w-full max-w-full px-1.5 pb-1 sm:pb-1.5 text-center box-border shrink-0">
-            <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-semibold text-[#5C5148] uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
-              ANCIENT POWER. MODERN TRAINING.
+          {/* 3. Bottom Zone: Tagline moved up with split red/black colors */}
+          <div className="w-full max-w-full px-1.5 pb-2.5 sm:pb-3 text-center box-border shrink-0">
+            <span className="text-[6.5px] sm:text-[7px] lg:text-[6.5px] xl:text-[7.5px] font-bold uppercase tracking-[0.02em] leading-none whitespace-nowrap block">
+              <span className="text-red-600">ANCIENT POWER.</span>{' '}
+              <span className="text-neutral-900">MODERN TRAINING.</span>
             </span>
           </div>
         </div>
