@@ -235,7 +235,7 @@ export const getOptimizedImage = async (req: Request, res: Response) => {
   }
 };
 
-const OG_TEMPLATE_VERSION = 'v5';
+const OG_TEMPLATE_VERSION = 'v6';
 
 export function invalidateBlogOgCache(slug?: string): void {
   const normalizedTarget = slug
@@ -474,7 +474,15 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
         .resize(leftWidth, height, { fit: 'cover', position: 'top' })
         .toBuffer();
 
-    if (localThumbPath && fs.existsSync(localThumbPath)) {
+    const dataUriMatch = rawThumb.match(/^data:image\/[a-zA-Z0-9.+-]+;base64,(.+)$/s);
+
+    if (dataUriMatch) {
+      try {
+        thumbBuf = await renderCoverCrop(Buffer.from(dataUriMatch[1], 'base64'));
+      } catch {
+        thumbBuf = await renderCoverCrop(defaultCoverFallback);
+      }
+    } else if (localThumbPath && fs.existsSync(localThumbPath)) {
       thumbBuf = await renderCoverCrop(localThumbPath);
     } else if (rawThumb.startsWith('http://') || rawThumb.startsWith('https://')) {
       const isPrivateOrLocal = /^(https?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|::1)/i.test(rawThumb);
@@ -607,7 +615,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
 
         <!-- Bottom Zone: Two-Tone Tagline matching BlogCoverTemplate -->
         <text x="300" y="${taglineY}" class="tagline">
-          <tspan fill="#DC2626">ANCIENT POWER. </tspan><tspan fill="#0A0A0A">MODERN TRAINING.</tspan>
+          <tspan fill="#DC2626">ANCIENT POWER.</tspan><tspan fill="#0A0A0A" dx="6">MODERN TRAINING.</tspan>
         </text>
       </svg>
     `);
