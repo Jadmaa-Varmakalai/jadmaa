@@ -366,14 +366,11 @@ export const Home: React.FC = () => {
                 {about.sacredScience.description}
               </p>
 
-              <p className="text-sm text-[#B12B2B] font-semibold leading-relaxed">
-                <strong className="text-[#2B2521]">
-                  {about.sacredScience.expressionsLabel.replace(/:+\s*$/, '')}:{' '}
-                </strong>
-                {about.sacredScience.expressionsList.replace(/\s*•\s*/g, ', ').replace(/\.?$/, '.')}
-              </p>
-
               <p className="whitespace-pre-line">
+                other names of Varmakkalai:{' '}
+                <span className="italic">
+                  {about.sacredScience.expressionsList.replace(/\s*•\s*/g, ', ').replace(/\.?$/, '.')}
+                </span>{' '}
                 {about.lineage.description}
               </p>
 
