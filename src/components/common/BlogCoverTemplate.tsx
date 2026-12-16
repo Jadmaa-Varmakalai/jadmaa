@@ -61,7 +61,7 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
 
   return (
     <div
-      className={`w-full aspect-[340/205] flex overflow-hidden rounded-xl sm:rounded-2xl border border-[#E8DDD0] bg-white shadow-2xs ${className}`}
+      className={`w-full aspect-[16/9] flex overflow-hidden rounded-xl sm:rounded-2xl border border-[#E8DDD0] bg-white shadow-2xs ${className}`}
     >
       {/* LEFT — Thumbnail Artwork (Cream Background, Exact BlogCard Ratio & Framing) */}
       <div className="w-1/2 h-full overflow-hidden bg-[#FAF6F0] flex items-center justify-center relative">
@@ -74,7 +74,7 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           aspectRatio="1/1"
           isBlog={true}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 45vw, 420px"
-          className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+          className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
           fallbackSrc={fallbackThumbnail}
           wrapperClassName="w-full h-full"
         />
@@ -89,22 +89,22 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
           </p>
         </div>
 
-        {/* 2 & 3. Bottom Lockup: Logo slightly higher than bottom edge, above Tagline */}
-        <div className="my-auto pt-2 sm:pt-3 w-full flex flex-col items-center justify-center shrink-0">
-          <div className="flex flex-col items-center justify-center mb-2 overflow-hidden">
-            <img
-              src={logoSrc}
-              alt="JADMAA Varmakalai"
-              className="h-24 sm:h-28 md:h-32 w-auto object-contain scale-125 mx-auto shrink-0 transition-transform duration-300 hover:scale-[1.3]"
-              loading="eager"
-            />
-          </div>
+        {/* 2. Middle Zone: Logo (No scale clipping, generous padding) */}
+        <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-2">
+          <img
+            src={logoSrc}
+            alt="JADMAA Varmakalai"
+            className="h-14 sm:h-20 md:h-24 w-auto max-w-full object-contain mx-auto shrink-0"
+            loading="eager"
+          />
+        </div>
 
-          <div className="w-full max-w-full px-1.5 text-center box-border overflow-hidden">
-            <span className="text-[6.5px] sm:text-[8.5px] lg:text-[10px] font-semibold text-[#5C5148] tracking-[0.03em] sm:tracking-[0.08em] uppercase whitespace-nowrap leading-none block">
-              ANCIENT POWER. MODERN TRAINING.
-            </span>
-          </div>
+        {/* 3. Bottom Zone: Tagline moved up with split red/black colors */}
+        <div className="w-full max-w-full px-1.5 pb-2 sm:pb-3 text-center box-border shrink-0">
+          <span className="text-[6.5px] sm:text-[8.5px] lg:text-[10px] font-bold tracking-[0.03em] sm:tracking-[0.08em] uppercase whitespace-nowrap leading-none block">
+            <span className="text-red-600">ANCIENT POWER.</span>{' '}
+            <span className="text-neutral-950">MODERN TRAINING.</span>
+          </span>
         </div>
       </div>
     </div>
