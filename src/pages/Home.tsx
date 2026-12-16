@@ -367,7 +367,7 @@ export const Home: React.FC = () => {
               </p>
 
               <p className="whitespace-pre-line">
-                other names of Varmakkalai:{' '}
+                Other names of Varmakkalai:{' '}
                 <span className="italic">
                   {about.sacredScience.expressionsList.replace(/\s*•\s*/g, ', ').replace(/\.?$/, '.')}
                 </span>{' '}
