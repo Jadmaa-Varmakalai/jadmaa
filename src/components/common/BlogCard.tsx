@@ -74,6 +74,7 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           title={blog.title}
           imageUrl={blog.thumbnailUrl}
           priority={priority}
+          variant="card"
           className="rounded-none sm:rounded-none border-0 border-b border-[#E8DDD0] shadow-none"
         />
       </Link>

@@ -6,35 +6,25 @@ export interface BlogCoverTemplateProps {
   imageUrl?: string | null;
   priority?: boolean;
   className?: string;
+  variant?: 'card' | 'detail';
 }
 
 /**
- * BlogCoverTemplate — Inside Blog Header matching the exact BlogCard visual style and framing.
- *
- * Aspect Ratio:
- *   Locked to `aspect-[340/205]` (the exact ratio of the BlogCard visual panel: 340px width by 205px height).
- *   This guarantees that the left artwork half always has the exact 170:205 aspect ratio as the BlogCard,
- *   so the photo displays the EXACT same visual framing, content, and composition with zero unwanted cropping.
- *
- * Structure:
- *   LEFT  (50%) — Thumbnail Artwork (Cream Background #FAF6F0, object-cover object-center).
- *   RIGHT (50%) — White background:
- *                 1. Blog title at the top (up to 50 characters, auto-wrapping, bold, charcoal)
- *                 2. Centered JADMAA logo
- *                 3. "JADMAA VARMAKALAI" branding
- *                 4. "Ancient Power. Modern Training." tagline
+ * BlogCoverTemplate — Unified 16:9 split-card cover used for both
+ * inside-blog headers (`variant="detail"`) and outside `/blog` cards (`variant="card"`).
  */
 export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
   title,
   imageUrl,
   priority = false,
   className = '',
+  variant = 'detail',
 }) => {
   const fallbackThumbnail = '/images/course-basic.jpg';
   const logoSrc = '/logo.png';
   const imageSrc = imageUrl && imageUrl.trim() ? imageUrl.trim() : fallbackThumbnail;
 
-  // Blog title allowed up to 50 characters (matches exact BlogCard rule)
+  // Blog title allowed up to 50 characters
   const displayTitle = useMemo(() => {
     const raw = (title || '').trim();
     if (raw.length <= 50) return raw;
@@ -49,59 +39,93 @@ export const BlogCoverTemplate: React.FC<BlogCoverTemplateProps> = ({
     return raw.slice(0, 50).trim();
   }, [title]);
 
-  // Standardized dynamic title font size based on title length:
-  // Guarantees up to 50 characters (including long Tamil and English titles) fit cleanly
-  // across mobile, tablet, and laptop screens without being cut off by line clamping.
   const titleLength = displayTitle.length;
   const titleFontSize = useMemo(() => {
-    if (titleLength <= 24) return 'text-[13px] sm:text-[16px] md:text-[19px]';
-    if (titleLength <= 36) return 'text-[11.5px] sm:text-[14.5px] md:text-[17px]';
+    if (variant === 'card') {
+      if (titleLength <= 24) return 'text-[11px] sm:text-[10.5px] lg:text-[9px] xl:text-[10.5px]';
+      if (titleLength <= 36) return 'text-[10px] sm:text-[9.5px] lg:text-[8.5px] xl:text-[9.5px]';
+      return 'text-[9.5px] sm:text-[8.5px] lg:text-[8px] xl:text-[9px]';
+    }
+    if (titleLength <= 24) return 'text-[12px] sm:text-[16px] md:text-[19px]';
+    if (titleLength <= 36) return 'text-[11px] sm:text-[14.5px] md:text-[17px]';
     return 'text-[10px] sm:text-[13px] md:text-[15.5px]';
-  }, [titleLength]);
+  }, [titleLength, variant]);
+
+  const isCard = variant === 'card';
 
   return (
     <div
       className={`w-full aspect-[16/9] flex overflow-hidden rounded-xl sm:rounded-2xl border border-[#E8DDD0] bg-white shadow-2xs ${className}`}
     >
-      {/* LEFT — Thumbnail Artwork (Cream Background, Exact BlogCard Ratio & Framing) */}
+      {/* LEFT (50%) — Thumbnail Artwork */}
       <div className="w-1/2 h-full overflow-hidden bg-[#FAF6F0] flex items-center justify-center relative">
         <ResponsiveImage
           src={imageSrc}
           alt={title}
           priority={priority}
-          width={640}
-          height={410}
+          width={isCard ? 340 : 640}
+          height={isCard ? 191 : 360}
           aspectRatio="1/1"
           isBlog={true}
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 45vw, 420px"
+          sizes={
+            isCard
+              ? '(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 220px'
+              : '(max-width: 640px) 50vw, (max-width: 1024px) 45vw, 420px'
+          }
           className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
           fallbackSrc={fallbackThumbnail}
           wrapperClassName="w-full h-full"
         />
       </div>
 
-      {/* RIGHT — 3-Zone Blog Title + Logo + Brand Text + Bottom Attribution */}
-      <div className="w-1/2 h-full bg-white flex flex-col justify-between items-center px-3 py-3 sm:px-5 sm:py-4 text-center overflow-hidden border-l border-[#E8DDD0]">
-        {/* 1. Top Zone: Uniform top-aligned title slot (wide ~90% width) */}
-        <div className="w-full pt-2 sm:pt-3 px-1.5 sm:px-2 flex flex-col justify-start items-center text-center shrink-0 h-[64px] sm:h-[76px] md:h-[84px]">
-          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.28] text-center break-words`}>
+      {/* RIGHT (50%) — Top Title + Centered/Expanded Logo + Split-Color Tagline */}
+      <div
+        className={`w-1/2 h-full bg-white flex flex-col justify-between items-center text-center overflow-hidden border-l border-[#E8DDD0] ${
+          isCard ? 'px-2 py-2 sm:px-2.5 sm:py-2.5' : 'px-2.5 py-2.5 sm:px-5 sm:py-3.5'
+        }`}
+      >
+        {/* 1. Top Zone: Topic Title */}
+        <div
+          className={`w-full flex flex-col justify-start items-center text-center shrink-0 ${
+            isCard ? 'pt-0.5 px-0.5' : 'pt-1 sm:pt-2 px-1 sm:px-2'
+          }`}
+        >
+          <p className={`text-[#2B2521] ${titleFontSize} font-bold leading-[1.25] text-center break-words`}>
             {displayTitle}
           </p>
         </div>
 
-        {/* 2. Middle Zone: Logo (Slightly larger, zero edge clipping) */}
-        <div className="my-auto w-full flex flex-col items-center justify-center shrink-0 p-1.5 mb-1">
+        {/* 2. Middle Zone: Enlarged Logo extending closer to tagline without clipping */}
+        <div
+          className={`flex-1 min-h-0 w-full flex flex-col items-center justify-center ${
+            isCard ? 'px-1.5 py-1' : 'px-2 py-1 sm:py-1.5'
+          }`}
+        >
           <img
             src={logoSrc}
             alt="JADMAA Varmakalai"
-            className="h-16 sm:h-20 md:h-24 w-auto max-w-full object-contain mx-auto shrink-0"
-            loading="eager"
+            className={
+              isCard
+                ? 'h-16 sm:h-16 lg:h-14 xl:h-16 w-auto max-w-full max-h-full object-contain mx-auto'
+                : 'h-16 sm:h-24 md:h-32 w-auto max-w-full max-h-full object-contain mx-auto'
+            }
+            loading={priority ? 'eager' : 'lazy'}
           />
         </div>
 
-        {/* 3. Bottom Zone: Tagline nudged slightly down with split red/black colors */}
-        <div className="w-full max-w-full px-1.5 pb-1.5 sm:pb-2 text-center box-border shrink-0">
-          <span className="text-[6.5px] sm:text-[8.5px] lg:text-[10px] font-bold tracking-[0.03em] sm:tracking-[0.08em] uppercase whitespace-nowrap leading-none block">
+        {/* 3. Bottom Zone: Tagline nudged slightly down with tight vertical spacing */}
+        <div
+          className={`w-full max-w-full px-1 text-center box-border shrink-0 ${
+            isCard ? 'pb-0.5 sm:pb-1' : 'pb-1 sm:pb-1.5'
+          }`}
+        >
+          <span
+            className={`font-bold uppercase whitespace-nowrap leading-none block ${
+              isCard
+                ? 'text-[6px] sm:text-[6.5px] lg:text-[5.8px] xl:text-[6.5px] tracking-[0.01em]'
+                : 'text-[6.5px] sm:text-[8.5px] md:text-[10px] tracking-[0.03em] sm:tracking-[0.07em]'
+            }`}
+          >
             <span className="text-red-600">ANCIENT POWER.</span>{' '}
             <span className="text-neutral-950">MODERN TRAINING.</span>
           </span>
