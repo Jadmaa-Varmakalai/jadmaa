@@ -1,16 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, Award, BookOpen, Clock, Users } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, Clock } from 'lucide-react';
 import type { PublicOfferDetails } from '../../lib/api/offerApi';
 import './WorkshopCampaign.css';
 
 export const WORKSHOP_PORTRAIT = '/images/campaigns/workshop-instructor.webp';
-
-const socials = [
-  { label: 'Instagram', href: 'https://www.instagram.com/jadmaavarmakalai/' },
-  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61591816677608' },
-  { label: 'YouTube', href: 'https://www.youtube.com/@JADMAAVarmakalai' },
-  { label: 'WhatsApp', href: 'https://whatsapp.com/channel/0029VbDzWmJKQuJDkFXMU03d' },
-];
 
 function Countdown({ expiresAt }: { expiresAt: string }) {
   const deadline = Date.parse(expiresAt);
@@ -53,10 +46,32 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
     : savings > 0 && offer.originalPrice > 0 ? Math.round(savings / offer.originalPrice * 100) : 0;
   const limit = offer.bookingLimit && offer.bookingLimit > 0 ? offer.bookingLimit : 100;
   const remaining = Math.max(0, limit - (offer.currentBookings || 0));
+  const heroRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const measure = () => {
+      const top = hero.getBoundingClientRect().top + window.scrollY;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (let node: HTMLElement | null = hero; node; node = node.parentElement) {
+      for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) observer.observe(sibling);
+    }
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, []);
   const priceLabel = `₹${promotionalPrice.toLocaleString('en-IN')}`;
 
   return (
-    <section className="ws-hero" aria-labelledby="ws-hero-heading">
+    <section ref={heroRef} className="ws-hero" aria-labelledby="ws-hero-heading">
       <div className="ws-stage">
         <div className="ws-stage-glow" aria-hidden="true" />
         <div className="ws-stage-beams" aria-hidden="true" />
@@ -83,8 +98,10 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
             <div className="ws-stage-description">
               <span className="ws-eyebrow">Traditional Tamil martial arts</span>
               <p>{offer.shortDescription || offer.description}</p>
-              <div className="ws-socials" aria-label="JADMAA social channels">
-                {socials.map(social => <a href={social.href} key={social.label} target="_blank" rel="noopener noreferrer">{social.label}</a>)}
+              <div className="ws-hero-trainer">
+                <span className="ws-eyebrow">Lead Trainer</span>
+                <strong>Varma Aasan Bojagarajan</strong>
+                <span>Founder, JADMAA Varmakalai · 15+ years of Varmakalai training experience.</span>
               </div>
             </div>
             <div className="ws-stage-offer">
@@ -93,6 +110,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
                 <strong>{priceLabel}</strong>
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}
               </div>
+              <span className="ws-seat-badge">{remaining > 0 ? `Only ${remaining} ${remaining === 1 ? 'seat' : 'seats'} available` : 'Seats fully booked'}</span>
               <button type="button" className="ws-button ws-button-primary" onClick={onClaim}>
                 <span>{offer.ctaText || `REGISTER NOW – ${priceLabel}`}</span><ArrowRight size={20} aria-hidden="true" />
               </button>
@@ -104,18 +122,6 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
         </div>
       </div>
 
-      <div className="ws-proof-bar">
-        {[
-          { icon: BookOpen, title: 'Hands-On Point Anatomy', detail: '3 hrs offline basic training' },
-          { icon: Award, title: 'Verified Participation', detail: 'Varma Aasan Bojagarajan' },
-          { icon: Users, title: remaining > 0 ? `Only ${remaining} Seats Left` : 'Seats Fully Booked', detail: `3 batches • ${priceLabel} fee` },
-        ].map(({icon: Icon, title, detail}) => (
-          <div className="ws-proof-item" key={title}>
-            <Icon size={26} aria-hidden="true" />
-            <div><strong>{title}</strong><span>{detail}</span></div>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

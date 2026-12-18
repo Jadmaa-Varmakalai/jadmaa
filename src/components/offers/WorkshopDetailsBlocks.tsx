@@ -83,65 +83,41 @@ export const WorkshopDetailsBlocks: React.FC = () => {
 
   return (
     <div className="ws-details bg-[#180B08] text-[#FAF6F0]">
-      {/* Block A – About, 8 Learning Points & Trainer */}
-      <section id="workshop-details" className="ws-section ws-learning scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
-        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
-          <div className="ws-section-intro space-y-1.5 max-w-3xl">
-            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
-              What You Will Learn
-            </h2>
+      <section id="workshop-details" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto">
             <p className="font-body text-xs sm:text-sm text-[#E8DDD0]/80 leading-relaxed">
               Introductory session only (continued practice required for full mastery). Registration closes <strong className="text-[#FBBF24]">23 January 2027</strong> • Date &amp; Venue: <strong className="text-[#FBBF24]">To be announced</strong>. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            <div className="ws-learning-list lg:col-span-8 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {LEARNING_TOPICS.map((topic, idx) => (
-                  <div key={topic} className="ws-topic flex items-center gap-2 text-xs sm:text-sm text-[#FAF6F0] font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
-                    <span>{idx + 1}. {topic}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="ws-trainer lg:col-span-4 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">Lead Trainer</div>
-              <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">
-                Varma Aasan Bojagarajan
-              </h3>
-              <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
-                Founder, JADMAA Varmakalai — 15+ years of Varmakalai training experience.
-              </p>
+          <details className="ws-disclosure">
+            <summary className="ws-accordion-trigger">
+              <h2>Topics Covered in This Session</h2>
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <div className="ws-accordion-panel">
+          <div className="ws-learning-list ws-accordion-panel">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {LEARNING_TOPICS.map(topic => (
+                <div key={topic} className="ws-topic flex items-center gap-2 font-medium">
+                  <CheckCircle2 className="shrink-0" aria-hidden="true" />
+                  <span>{topic}</span>
+                </div>
+              ))}
             </div>
           </div>
+            </div>
+          </details>
         </div>
       </section>
 
-      {/* Block B – Batches & Essential Safety / Policy Rules */}
-      <section className="ws-section ws-batches py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
-        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
-          <div className="ws-section-intro space-y-1">
-            <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
-              Workshop Batches &amp; Guidelines
-            </h2>
-            <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
-              Batch Number and timing are assigned by JADMAA management and shared via WhatsApp after payment verification.
-            </p>
-          </div>
+      <section id="workshop-guidelines" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto">
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            {BATCHES.map((b) => (
-              <div key={b.batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
-                <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
-                <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
-              </div>
-            ))}
-          </div>
-
+          <details className="ws-disclosure">
+            <summary className="ws-accordion-trigger">
+              <h2>Guidelines</h2>
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <div className="ws-accordion-panel">
           <div className="ws-policy bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
             <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
               <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
@@ -153,6 +129,35 @@ export const WorkshopDetailsBlocks: React.FC = () => {
               <li><strong className="text-[#FAF6F0]">Refund Policy:</strong> Fees are non-refundable once paid (transfers require prior management approval; admin cancellation or date change receives a WhatsApp update and rescheduling/resolution).</li>
             </ul>
           </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="workshop-batches" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto">
+
+          <details className="ws-disclosure">
+            <summary className="ws-accordion-trigger">
+              <h2>Workshop Batches</h2>
+              <ChevronDown aria-hidden="true" />
+            </summary>
+            <div className="ws-accordion-panel">
+            <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
+              Batch Number and timing are assigned by JADMAA management and shared via WhatsApp after payment verification.
+            </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            {BATCHES.map((b) => (
+              <div key={b.batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
+                <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
+                <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
+              </div>
+            ))}
+          </div>
+            </div>
+          </details>
         </div>
       </section>
 
