@@ -66,7 +66,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       await adminApi.submitEnquiry({
         name: formData.fullName.trim(),
         mobile: formData.mobile.trim(),
-        email: 'workshop@jadmaa.com',
+        email: 'info@jadmaa.com',
         category: 'CLASS',
         type: 'OFFLINE_CLASS',
         courseTitle: 'JADMAA 3 Hours Special Varmakalai Workshop (₹99)',
@@ -74,19 +74,19 @@ export const WorkshopDetailsBlocks: React.FC = () => {
         message: `Age: ${formData.age}, Gender: ${formData.gender}, WhatsApp: ${formData.whatsapp}, Medical: ${formData.medicalIssues.trim() || 'None'}`,
       });
       setSubmitted(true);
-    } catch {
-      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration could not be submitted. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="bg-[#180B08] text-[#FAF6F0]">
+    <div className="ws-details bg-[#180B08] text-[#FAF6F0]">
       {/* Block A – About, 8 Learning Points & Trainer */}
-      <section id="workshop-details" className="scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
-          <div className="space-y-1.5 max-w-3xl">
+      <section id="workshop-details" className="ws-section ws-learning scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
+          <div className="ws-section-intro space-y-1.5 max-w-3xl">
             <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
               What You Will Learn
             </h2>
@@ -96,10 +96,10 @@ export const WorkshopDetailsBlocks: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            <div className="lg:col-span-8 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
+            <div className="ws-learning-list lg:col-span-8 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {LEARNING_TOPICS.map((topic, idx) => (
-                  <div key={topic} className="flex items-center gap-2 text-xs sm:text-sm text-[#FAF6F0] font-medium">
+                  <div key={topic} className="ws-topic flex items-center gap-2 text-xs sm:text-sm text-[#FAF6F0] font-medium">
                     <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
                     <span>{idx + 1}. {topic}</span>
                   </div>
@@ -107,7 +107,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-4 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-1.5">
+            <div className="ws-trainer lg:col-span-4 bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-1.5">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">Lead Trainer</div>
               <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">
                 Varma Aasan Bojagarajan
@@ -121,9 +121,9 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       </section>
 
       {/* Block B – Batches & Essential Safety / Policy Rules */}
-      <section className="py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
-          <div className="space-y-1">
+      <section className="ws-section ws-batches py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
+          <div className="ws-section-intro space-y-1">
             <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
               Workshop Batches &amp; Guidelines
             </h2>
@@ -134,7 +134,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             {BATCHES.map((b) => (
-              <div key={b.batch} className="bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
+              <div key={b.batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
                 <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
                 <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
@@ -142,7 +142,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
             ))}
           </div>
 
-          <div className="bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
+          <div className="ws-policy bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
             <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
               <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
               <span>Safety, Attire, Food &amp; Refund Policy</span>
@@ -157,9 +157,9 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       </section>
 
       {/* Block C – Payment-Mandatory Registration Form */}
-      <section id="workshop-register" className="scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <div className="bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
+      <section id="workshop-register" className="ws-section ws-register scroll-mt-24 py-6 sm:py-10 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+        <div className="ws-register-inner max-w-3xl mx-auto px-4 sm:px-6">
+          <div className="ws-form-card bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
             <div>
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
                 Workshop Registration
@@ -170,7 +170,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
             </div>
 
             {submitted ? (
-              <div className="p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
+              <div className="ws-success p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
                 <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
                 <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Submitted</h3>
                 <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
@@ -187,14 +187,15 @@ export const WorkshopDetailsBlocks: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3.5">
-                {error && <div className="p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200">{error}</div>}
+                {error && <div role="alert" className="p-2.5 rounded-lg bg-red-950/80 border border-red-500/50 text-xs text-red-200">{error}</div>}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Full Name *</label>
+                    <label htmlFor="ws-fullName" className="block text-xs font-semibold text-[#E8DDD0] mb-1">Full Name *</label>
                     <input
                       type="text"
                       required
+                      id="ws-fullName"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
@@ -202,19 +203,21 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Age *</label>
+                      <label htmlFor="ws-age" className="block text-xs font-semibold text-[#E8DDD0] mb-1">Age *</label>
                       <input
                         type="number"
                         min="8"
                         required
+                        id="ws-age"
                         value={formData.age}
                         onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                         className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Gender *</label>
+                      <label htmlFor="ws-gender" className="block text-xs font-semibold text-[#E8DDD0] mb-1">Gender *</label>
                       <select
+                        id="ws-gender"
                         value={formData.gender}
                         onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                         className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
@@ -229,30 +232,33 @@ export const WorkshopDetailsBlocks: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Mobile Number *</label>
+                    <label htmlFor="ws-mobile" className="block text-xs font-semibold text-[#E8DDD0] mb-1">Mobile Number *</label>
                     <input
                       type="tel"
                       required
+                      id="ws-mobile"
                       value={formData.mobile}
                       onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">WhatsApp Number *</label>
+                    <label htmlFor="ws-whatsapp" className="block text-xs font-semibold text-[#E8DDD0] mb-1">WhatsApp Number *</label>
                     <input
                       type="tel"
                       required
+                      id="ws-whatsapp"
                       value={formData.whatsapp}
                       onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">City / District *</label>
+                    <label htmlFor="ws-city" className="block text-xs font-semibold text-[#E8DDD0] mb-1">City / District *</label>
                     <input
                       type="text"
                       required
+                      id="ws-city"
                       value={formData.city}
                       onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                       className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
@@ -261,9 +267,10 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#E8DDD0] mb-1">Medical Issues (other surgeries / health conditions if any)</label>
+                  <label htmlFor="ws-medicalIssues" className="block text-xs font-semibold text-[#E8DDD0] mb-1">Medical Issues (other surgeries / health conditions if any)</label>
                   <textarea
                     rows={2}
+                    id="ws-medicalIssues"
                     value={formData.medicalIssues}
                     onChange={(e) => setFormData({ ...formData, medicalIssues: e.target.value })}
                     placeholder="Write 'None' if not applicable"
@@ -293,7 +300,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
+                  className="ws-submit w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
                 >
                   {submitting ? 'Submitting...' : 'PAY ₹99 & REGISTER NOW'}
                 </button>
@@ -304,19 +311,20 @@ export const WorkshopDetailsBlocks: React.FC = () => {
       </section>
 
       {/* Block D – Short FAQ & Contact */}
-      <section className="py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
+      <section className="ws-section ws-faq py-6 sm:py-10 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-4">
           <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
             Frequently Asked Questions
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <div className="ws-faq-grid grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {FAQS.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div key={item.q} className="bg-[#24100C]/90 rounded-xl border border-[#D97706]/30 overflow-hidden">
+                <div key={item.q} className="ws-faq-card bg-[#24100C]/90 rounded-xl border border-[#D97706]/30 overflow-hidden">
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={`ws-faq-answer-${idx}`}
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                     className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
@@ -324,7 +332,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                     <ChevronDown className={`w-4 h-4 text-[#F59E0B] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
                   {isOpen && (
-                    <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 text-xs sm:text-sm text-[#E8DDD0]/80 border-t border-[#D97706]/15 pt-2.5">
+                    <div id={`ws-faq-answer-${idx}`} className="ws-faq-answer px-3.5 sm:px-4 pb-3.5 sm:pb-4 text-xs sm:text-sm text-[#E8DDD0]/80 border-t border-[#D97706]/15 pt-2.5">
                       {item.a}
                     </div>
                   )}
@@ -332,10 +340,10 @@ export const WorkshopDetailsBlocks: React.FC = () => {
               );
             })}
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#D97706]/20 text-xs sm:text-sm text-[#E8DDD0]/80">
+          <div className="ws-contact flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#D97706]/20 text-xs sm:text-sm text-[#E8DDD0]/80">
             <div className="flex items-center gap-2 font-semibold text-[#FAF6F0]">
               <Phone className="w-4 h-4 text-[#F59E0B]" />
-              <span>WhatsApp / Call: 93452 20020</span>
+              <span><a href="https://wa.me/919345220020" target="_blank" rel="noopener noreferrer">WhatsApp</a> / <a href="tel:+919345220020">Call: 93452 20020</a></span>
             </div>
             <div className="font-semibold text-[#FAF6F0]">
               JADMAA Varmakalai — Ancient Power, Modern Training.

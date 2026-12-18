@@ -12,9 +12,10 @@ import {
 } from '../../components/campaigns';
 import { CampaignHeroSection } from '../../components/offers/CampaignHeroSection';
 import { WorkshopDetailsBlocks } from '../../components/offers/WorkshopDetailsBlocks';
+import { WorkshopCampaignHero } from '../../components/offers/WorkshopCampaignHero';
 import { CampaignClaimModal } from '../../components/offers/CampaignClaimModal';
 import {
-  AlertTriangle, Check, Copy, X, Send,
+  AlertTriangle, Check, CheckCircle2, Copy, X, Send,
   BookOpen, ChevronDown, ChevronUp, Play, Eye
 } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export const OfferLandingPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get('preview') === 'true';
   const navigate = useNavigate();
-  const { user, isLoggedIn, isLoading: authLoading } = useAuth();
+  const { user, isLoggedIn, loading: authLoading } = useAuth();
   const isAdminUser = isLoggedIn && (user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN');
 
   useEffect(() => {
@@ -288,6 +289,11 @@ export const OfferLandingPage: React.FC = () => {
 
   const isExpired = offer.computedStatus === 'EXPIRED';
   const campaignData = adaptOfferToCampaignData(offer);
+  const isCinematicWorkshop = offer.slug === 'workshop';
+  const scrollToWorkshopSection = (id: string) => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
 
   return (
     <>
@@ -299,9 +305,9 @@ export const OfferLandingPage: React.FC = () => {
         url={`/offers/${offer.slug}`}
       />
 
-      <div className="min-h-screen bg-[#F8F4EB] text-[#17120E] flex flex-col">
+      <div className={`min-h-screen bg-[#F8F4EB] text-[#17120E] flex flex-col${isCinematicWorkshop ? ' workshop-cinematic' : ''}`}>
         {/* Navigation / Share Top-Bar */}
-        <div className="bg-[#F8F4EB] border-b border-[#EAD8BD]">
+        <div className="ws-breadcrumb bg-[#F8F4EB] border-b border-[#EAD8BD]">
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs">
             <nav className="flex items-center gap-2 text-[#6B3C2B] truncate pr-4">
               <Link to="/" className="hover:text-[#A91414] transition font-semibold">Home</Link>
@@ -323,7 +329,7 @@ export const OfferLandingPage: React.FC = () => {
 
         {/* Admin Preview Mode Banner (Ultra-slim) */}
         {isPreview && (
-          <div className="bg-[#140907] border-b border-[#B12B2B]/30 px-3 py-1 text-center text-[#F59E0B] text-xs font-semibold flex items-center justify-center gap-1.5">
+          <div className="ws-preview bg-[#140907] border-b border-[#B12B2B]/30 px-3 py-1 text-center text-[#F59E0B] text-xs font-semibold flex items-center justify-center gap-1.5">
             <Eye className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
             <span>Admin Preview Mode — "{offer.title}"</span>
           </div>
@@ -338,7 +344,13 @@ export const OfferLandingPage: React.FC = () => {
         )}
 
         {/* MASTER REUSABLE PREMIUM CAMPAIGN TEMPLATE (Dark Luxury Default or Classic Cream Fallback) */}
-        {(offer as any).theme === 'classic-cream' ? (
+        {isCinematicWorkshop ? (
+          <WorkshopCampaignHero
+            offer={offer}
+            onClaim={() => scrollToWorkshopSection('workshop-register')}
+            onBrowseMore={() => scrollToWorkshopSection('workshop-details')}
+          />
+        ) : (offer as any).theme === 'classic-cream' ? (
           <PremiumCampaignLandingPage
             campaign={campaignData}
             onPrimaryAction={handlePrimaryAction}
