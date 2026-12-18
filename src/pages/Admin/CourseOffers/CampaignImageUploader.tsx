@@ -13,6 +13,9 @@ interface CampaignImageUploaderProps {
   onCopyFrom?: () => void;
   copyFromLabel?: string;
   previewHeightClass?: string;
+  allowCrop?: boolean;
+  requireStoredUrl?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
@@ -57,7 +60,7 @@ const prepareImageUpload = (file: File): Promise<{ dataUrl: string; dimensions: 
         }
 
         ctx.drawImage(img, 0, 0, targetW, targetH);
-        const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const mimeType = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp';
         const dataUrl = canvas.toDataURL(mimeType, 0.90);
         resolve({ dataUrl, dimensions: { width, height } });
       };
@@ -76,7 +79,10 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
   onChange,
   onCopyFrom,
   copyFromLabel,
-  previewHeightClass
+  previewHeightClass,
+  allowCrop = true,
+  requireStoredUrl = false,
+  onBusyChange,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isCropOpen, setIsCropOpen] = useState(false);
@@ -134,6 +140,7 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
     }
 
     setIsUploading(true);
+    onBusyChange?.(true);
     setUploadProgress('Analyzing & preparing image...');
 
     try {
@@ -143,11 +150,11 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
       setUploadProgress('Uploading to persistent cloud storage...');
       const uploadedUrl = await uploadApi.uploadImage(dataUrl, file.name);
 
-      if (uploadedUrl) {
+      if (uploadedUrl && (!requireStoredUrl || !uploadedUrl.startsWith('data:'))) {
         onChange(uploadedUrl);
         setUploadProgress(null);
       } else {
-        throw new Error('Storage returned an invalid URL.');
+        throw new Error('Image could not be saved to storage. Try uploading again.');
       }
     } catch (err: any) {
       console.error('[CampaignImageUploader] Upload failed:', err);
@@ -155,6 +162,7 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
       setUploadProgress(null);
     } finally {
       setIsUploading(false);
+      onBusyChange?.(false);
     }
   };
 
@@ -272,7 +280,7 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
           {/* Hover Action Controls Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3 text-white z-20">
             <div className="flex items-center justify-end gap-1.5">
-              <button
+              {allowCrop && <button
                 type="button"
                 onClick={() => setIsCropOpen(true)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold backdrop-blur-xs transition cursor-pointer"
@@ -280,7 +288,7 @@ export const CampaignImageUploader: React.FC<CampaignImageUploaderProps> = ({
               >
                 <Crop className="w-3 h-3" />
                 <span>Crop / Adjust</span>
-              </button>
+              </button>}
               <button
                 type="button"
                 onClick={() => onChange('')}

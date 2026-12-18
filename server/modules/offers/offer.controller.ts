@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
-import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
+import { offerArtworkFields } from './offerArtwork.js';
 import crypto from 'crypto';
 import { prisma } from '../../db.js';
 import { razorpayService } from '../payments/razorpay.service.js';
@@ -133,7 +133,6 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
       ? Math.round((discountAmount / validOffer.originalPrice) * 100)
       : 0;
 
-    const campaignImage = resolveCampaignImage(validOffer);
     return res.json({
       success: true,
       data: {
@@ -141,9 +140,7 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
         slug: validOffer.slug,
         title: validOffer.title,
         shortDescription: validOffer.shortDescription,
-        bannerImageUrl: campaignImage,
-        popupImageUrl: campaignImage,
-        mobileImageUrl: campaignImage,
+        ...offerArtworkFields(validOffer),
         category: validOffer.category || 'ONLINE_COURSE',
         customCategory: validOffer.customCategory,
         branchLocation: validOffer.branchLocation,
@@ -167,7 +164,8 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
         popupDelaySeconds: delaySeconds,
         course: validOffer.course ? {
           id: validOffer.course.id,
-          title: validOffer.course.title
+          title: validOffer.course.title,
+          thumbnailUrl: validOffer.course.thumbnailUrl
         } : null
       }
     });
@@ -259,7 +257,6 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
       : 0;
 
     const totalLessons = offer.course ? offer.course.modules.reduce((acc, m) => acc + m.lessons.length, 0) : 0;
-    const campaignImage = resolveCampaignImage(offer);
 
     return res.json({
       success: true,
@@ -269,9 +266,7 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
         title: offer.title,
         shortDescription: offer.shortDescription,
         description: offer.description,
-        bannerImageUrl: campaignImage,
-        popupImageUrl: campaignImage,
-        mobileImageUrl: campaignImage,
+        ...offerArtworkFields(offer),
         galleryImages: offer.galleryImages || [],
         category: offerData.category || 'ONLINE_COURSE',
         customCategory: offerData.customCategory,

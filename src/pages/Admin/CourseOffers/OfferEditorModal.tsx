@@ -3,8 +3,8 @@ import { RichTextEditor } from '../../../components/common/RichTextEditor';
 import { offerApi } from '../../../lib/api/offerApi';
 import type { CourseOfferItem } from '../../../lib/api/offerApi';
 import { adminApi } from '../../../lib/api/adminApi';
-import { resolveCampaignImage } from '../../../lib/campaignImage';
-import { CampaignImageUploader } from './CampaignImageUploader';
+import { readCampaignArtwork, resolveCampaignImage } from '../../../lib/campaignImage';
+import { CampaignArtworkEditor } from './CampaignArtworkEditor';
 import { PremiumCampaignPopup } from '../../../components/offers/PremiumCampaignPopup';
 import { PremiumCampaignLandingPage } from '../../../components/campaigns';
 import {
@@ -84,7 +84,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
   // Content & Media
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
-  const [bannerImageUrl, setBannerImageUrl] = useState('');
+  const [artwork, setArtwork] = useState(() => readCampaignArtwork({}));
+  const [artworkBusy, setArtworkBusy] = useState(false);
 
   // Editorial Campaign Design Fields
   const [headline, setHeadline] = useState('');
@@ -154,7 +155,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setDiscountPercent(offer.discountPercent ? offer.discountPercent.toString() : '');
       setShortDescription(offer.shortDescription || '');
       setDescription(offer.description || '');
-      setBannerImageUrl(resolveCampaignImage(offer));
+      setArtwork(readCampaignArtwork(offer));
+      setArtworkBusy(false);
       setHeadline(offer.headline || '');
       setEyebrow(offer.eyebrow || '');
       setImagePosition(offer.imagePosition || 'center');
@@ -201,7 +203,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setDiscountAmountVal('');
       setShortDescription('');
       setDescription('');
-      setBannerImageUrl('');
+      setArtwork(readCampaignArtwork({}));
+      setArtworkBusy(false);
       setHeadline('');
       setEyebrow('');
       setImagePosition('center');
@@ -257,7 +260,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
     const found = courses.find(c => c.id === selectedCourseId);
     if (found) {
       if (found.price) setOriginalPrice(found.price);
-      if (found.thumbnailUrl && !bannerImageUrl) setBannerImageUrl(found.thumbnailUrl);
+      if (found.thumbnailUrl) setArtwork((prev) => prev.artworkSourceUrl ? prev : { ...prev, artworkSourceUrl: found.thumbnailUrl || '' });
       if (found.subtitle && !shortDescription) setShortDescription(found.subtitle);
     }
   };
@@ -332,6 +335,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
   // Form Submit Handler
   const handleSubmit = async (e: React.FormEvent, targetStatus?: 'DRAFT' | 'PUBLISHED') => {
     e.preventDefault();
+    if (artworkBusy) return;
     setError(null);
 
     if (!title.trim()) {
@@ -373,9 +377,10 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       discountPercent: effectiveDiscountPercent,
       shortDescription: shortDescription.trim(),
       description: description.trim(),
-      bannerImageUrl: bannerImageUrl.trim() || null,
-      popupImageUrl: bannerImageUrl.trim() || null,
-      mobileImageUrl: bannerImageUrl.trim() || null,
+      artworkSourceUrl: artwork.artworkSourceUrl.trim() || null,
+      bannerImageUrl: artwork.bannerImageUrl.trim() || artwork.artworkSourceUrl.trim() || null,
+      popupImageUrl: artwork.popupImageUrl.trim() || artwork.artworkSourceUrl.trim() || null,
+      mobileImageUrl: artwork.mobileImageUrl.trim() || artwork.artworkSourceUrl.trim() || null,
       theme,
       primaryColor,
       secondaryColor,
@@ -681,28 +686,12 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                 />
               </div>
 
-              {/* One artwork source for all campaign placements */}
               <div className="pt-4 border-t border-gray-200">
-                {slug.trim().toLowerCase() === 'workshop' ? (
-                  <div>
-                    <p className="mb-2 text-xs font-semibold text-gray-700">Campaign Image</p>
-                    <img
-                      className="h-32 w-24 object-contain"
-                      src={resolveCampaignImage({ slug })}
-                      alt="Approved workshop portrait of Varma Aasan Bojagarajan"
-                    />
-                    <p className="mt-2 text-xs text-gray-500">This workshop uses its original campaign portrait.</p>
-                  </div>
-                ) : (
-                  <CampaignImageUploader
-                    label="Campaign Image"
-                    sublabel="Used on the admin card, promotional popup, and desktop and mobile landing page."
-                    recommendedAspect="Portrait or landscape"
-                    expectedAspect="any"
-                    value={bannerImageUrl}
-                    onChange={setBannerImageUrl}
-                  />
-                )}
+                <CampaignArtworkEditor
+                  value={artwork}
+                  onChange={setArtwork}
+                  onBusyChange={setArtworkBusy}
+                />
               </div>
 
               {/* 2b. Master Editorial Landing Page Typography & Presentation */}
@@ -1197,7 +1186,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
               <div className="flex items-center gap-2.5 w-full sm:w-auto">
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={saving || artworkBusy}
                   onClick={(e) => handleSubmit(e, 'DRAFT')}
                   className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-100 text-gray-800 font-bold text-xs transition cursor-pointer disabled:opacity-50"
                 >
@@ -1206,7 +1195,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
 
                 <button
                   type="button"
-                  disabled={saving}
+                  disabled={saving || artworkBusy}
                   onClick={(e) => handleSubmit(e, 'PUBLISHED')}
                   className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs shadow-md transition cursor-pointer disabled:opacity-50"
                 >
@@ -1300,7 +1289,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       slug: slug || 'preview-campaign',
                       title: title || 'Campaign Title',
                       shortDescription: shortDescription || 'Experience authentic traditional therapy for a healthier and stronger you.',
-                      bannerImageUrl,
+                      ...artwork,
                       category,
                       customCategory,
                       branchLocation,
@@ -1332,7 +1321,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       slug: slug || 'preview-campaign',
                       title: title || 'Campaign Title',
                       shortDescription: shortDescription || 'Experience authentic traditional therapy for a healthier and stronger you.',
-                      bannerImageUrl,
+                      ...artwork,
                       category,
                       customCategory,
                       branchLocation,
@@ -1369,7 +1358,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       headline: headline || title || 'A Healthier\nStronger You',
                       description: description || shortDescription || 'Experience authentic Varma treatment by experienced practitioners.',
                       brandLogo: '/logo.png',
-                      heroImage: resolveCampaignImage({ slug, bannerImageUrl }),
+                      heroImage: resolveCampaignImage({ slug, ...artwork }),
                       imagePosition: imagePosition || 'center',
                       imageTagline: imageTagline || 'Empowering your wellness naturally',
                       discountType: effectiveDiscountPercent > 0 ? 'percentage' : 'none',

@@ -581,6 +581,7 @@ model CourseOffer {
   slug                String         @unique
   shortDescription    String
   description         String         @db.Text
+  artworkSourceUrl    String?
   bannerImageUrl      String?
   popupImageUrl       String?
   mobileImageUrl      String?

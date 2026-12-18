@@ -1,3 +1,4 @@
+import { resolveCampaignImage } from '../../lib/campaignImage';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -389,6 +390,7 @@ export const OfferLandingPage: React.FC = () => {
                 originalPrice: offer.originalPrice,
                 promotionalPrice: offer.offerPrice,
                 heroImage: campaignData.heroImage,
+                mobileHeroImage: resolveCampaignImage(offer, 'mobile'),
                 imageFit: (offer as any).imageFit || 'cover',
                 imagePosition: (offer as any).imagePosition || 'center',
                 themePreset: 'dark-luxury',

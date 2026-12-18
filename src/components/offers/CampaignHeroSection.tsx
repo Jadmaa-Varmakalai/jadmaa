@@ -18,6 +18,7 @@ export interface CampaignHeroData {
   originalPrice?: number;
   promotionalPrice?: number;
   heroImage?: string;
+  mobileHeroImage?: string;
   imageFit?: 'cover' | 'contain' | 'fill' | string;
   imagePosition?: string;
   themePreset?: 'dark-luxury' | 'classic-cream';
@@ -221,11 +222,14 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
               {/* Tilted 1:1 Gold/Crimson-Rimmed Card */}
               <div className="relative z-10 -rotate-2 hover:rotate-0 transition-transform duration-500 rounded-2xl p-2 bg-gradient-to-br from-[#F59E0B] via-[#D97706] to-[#B12B2B] shadow-[0_24px_50px_rgba(0,0,0,0.65)]">
                 <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#1D0E0B] relative group">
-                  <img
-                    src={heroImage}
-                    alt={headline}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  />
+                  <picture>
+                    {campaign.mobileHeroImage && <source media="(max-width: 820px)" srcSet={campaign.mobileHeroImage} />}
+                    <img
+                      src={heroImage}
+                      alt={headline}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </picture>
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#180B08]/50 via-transparent to-transparent" />
                 </div>
               </div>

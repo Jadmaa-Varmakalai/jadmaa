@@ -145,7 +145,10 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
           </h1>
 
           <div className="ws-portrait">
-            <img src={resolveCampaignImage(offer)} alt="Varma Aasan Bojagarajan" width={1364} height={2048} fetchPriority="high" />
+            <picture>
+              <source media="(max-width: 820px)" srcSet={resolveCampaignImage(offer, 'mobile')} />
+              <img src={resolveCampaignImage(offer, 'desktop')} alt="Varma Aasan Bojagarajan" width={1364} height={2048} fetchPriority="high" />
+            </picture>
           </div>
           <div className="ws-stage-vignette" aria-hidden="true" />
 

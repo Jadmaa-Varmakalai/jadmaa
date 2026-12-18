@@ -6,9 +6,10 @@ export interface CourseOfferItem {
   slug: string;
   shortDescription: string;
   description?: string;
-  bannerImageUrl?: string;
-  popupImageUrl?: string;
-  mobileImageUrl?: string;
+  artworkSourceUrl?: string | null;
+  bannerImageUrl?: string | null;
+  popupImageUrl?: string | null;
+  mobileImageUrl?: string | null;
   galleryImages?: string[];
   category: string;
   customCategory?: string;
@@ -97,9 +98,10 @@ export interface PublicOfferDetails {
   title: string;
   shortDescription: string;
   description: string;
-  bannerImageUrl?: string;
-  popupImageUrl?: string;
-  mobileImageUrl?: string;
+  artworkSourceUrl?: string | null;
+  bannerImageUrl?: string | null;
+  popupImageUrl?: string | null;
+  mobileImageUrl?: string | null;
   galleryImages: string[];
   category: string;
   customCategory?: string;

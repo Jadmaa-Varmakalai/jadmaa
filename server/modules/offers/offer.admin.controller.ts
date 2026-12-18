@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { parseCampaignEventDate, toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
-import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
+import { offerArtworkFields, parseArtworkSourceUrl } from './offerArtwork.js';
 import { prisma } from '../../db.js';
 import { logAdminAction } from '../../utils/audit.js';
 import { computeOfferStatus, slugify } from './offer.utils.js';
@@ -39,16 +39,13 @@ export const getAdminOffers = async (req: Request, res: Response) => {
         ? Math.round((discountAmount / offer.originalPrice) * 100)
         : 0;
 
-      const campaignImage = resolveCampaignImage(offer);
       return {
         id: offer.id,
         title: offer.title,
         slug: offer.slug,
         shortDescription: offer.shortDescription,
         description: offer.description,
-        bannerImageUrl: campaignImage,
-        popupImageUrl: campaignImage,
-        mobileImageUrl: campaignImage,
+        ...offerArtworkFields(offer),
         galleryImages: offer.galleryImages || [],
         category: offer.category || 'ONLINE_COURSE',
         customCategory: offer.customCategory || null,
@@ -150,6 +147,7 @@ export const createOffer = async (req: Request, res: Response) => {
       slug: customSlug,
       shortDescription,
       description,
+      artworkSourceUrl,
       bannerImageUrl,
       popupImageUrl,
       mobileImageUrl,
@@ -193,6 +191,11 @@ export const createOffer = async (req: Request, res: Response) => {
 
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, error: { message: 'Offer title is required.' } });
+    }
+
+    const sourceArtwork = parseArtworkSourceUrl(artworkSourceUrl);
+    if (!sourceArtwork.ok) {
+      return res.status(400).json({ success: false, error: { message: 'Original artwork must be an upload path or a valid image URL.' } });
     }
 
     let resolvedCourseId: string | null = null;
@@ -277,6 +280,7 @@ export const createOffer = async (req: Request, res: Response) => {
         slug: finalSlug,
         shortDescription: shortDescription || '',
         description: description || '',
+        artworkSourceUrl: sourceArtwork.value ?? null,
         bannerImageUrl: bannerImageUrl || null,
         popupImageUrl: popupImageUrl || null,
         mobileImageUrl: mobileImageUrl || null,
@@ -347,6 +351,7 @@ export const updateOffer = async (req: Request, res: Response) => {
       slug: customSlug,
       shortDescription,
       description,
+      artworkSourceUrl,
       bannerImageUrl,
       popupImageUrl,
       mobileImageUrl,
@@ -388,7 +393,12 @@ export const updateOffer = async (req: Request, res: Response) => {
       bookingLimit
     } = req.body;
 
+    const sourceArtwork = parseArtworkSourceUrl(artworkSourceUrl);
+    if (!sourceArtwork.ok) {
+      return res.status(400).json({ success: false, error: { message: 'Original artwork must be an upload path or a valid image URL.' } });
+    }
     const updateData: any = {};
+    if (sourceArtwork.value !== undefined) updateData.artworkSourceUrl = sourceArtwork.value;
 
     if (title !== undefined) updateData.title = title.trim();
     if (shortDescription !== undefined) updateData.shortDescription = shortDescription;
@@ -546,9 +556,7 @@ export const duplicateOffer = async (req: Request, res: Response) => {
         slug: copySlug,
         shortDescription: source.shortDescription,
         description: source.description,
-        bannerImageUrl: source.bannerImageUrl,
-        popupImageUrl: source.popupImageUrl,
-        mobileImageUrl: source.mobileImageUrl,
+        ...offerArtworkFields(source),
         galleryImages: source.galleryImages,
         category: source.category,
         customCategory: source.customCategory,

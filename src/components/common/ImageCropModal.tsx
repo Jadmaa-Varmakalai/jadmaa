@@ -11,13 +11,16 @@ import {
   Check
 } from 'lucide-react';
 
+type CropAspect = '16:9' | '3:2' | '4:3' | '4:5' | '1:1' | 'contain';
+
 interface ImageCropModalProps {
   isOpen: boolean;
   onClose: () => void;
   imageUrl: string;
   onSave: (croppedUrl: string) => Promise<void> | void;
   title?: string;
-  aspectRatioPreset?: '16:9' | '3:2' | '4:3' | '1:1' | 'contain';
+  aspectRatioPreset?: CropAspect;
+  preserveTransparency?: boolean;
   useSameOriginProxy?: boolean;
 }
 
@@ -28,9 +31,10 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   onSave,
   title = 'Adjust & Crop Image',
   aspectRatioPreset = '16:9',
-  useSameOriginProxy = true
+  useSameOriginProxy = true,
+  preserveTransparency = false
 }) => {
-  const [aspectPreset, setAspectPreset] = useState<'16:9' | '3:2' | '4:3' | '1:1' | 'contain'>(aspectRatioPreset);
+  const [aspectPreset, setAspectPreset] = useState<CropAspect>(aspectRatioPreset);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [rotation, setRotation] = useState(0);
@@ -47,6 +51,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   const targetRatio = aspectPreset === '16:9' ? 16 / 9
     : aspectPreset === '3:2' ? 3 / 2
     : aspectPreset === '4:3' ? 4 / 3
+    : aspectPreset === '4:5' ? 4 / 5
     : aspectPreset === '1:1' ? 1
     : 16 / 9; // 'contain' fits inside standard 16:9 banner container
 
@@ -167,8 +172,10 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       canvas.width = exportWidth;
       canvas.height = exportHeight;
 
-      ctx.fillStyle = detectedBg;
-      ctx.fillRect(0, 0, exportWidth, exportHeight);
+      if (!preserveTransparency) {
+        ctx.fillStyle = detectedBg;
+        ctx.fillRect(0, 0, exportWidth, exportHeight);
+      }
 
       const cw = containerRef.current?.clientWidth || 600;
       const ch = containerRef.current?.clientHeight || Math.round(600 / (targetRatio || (16 / 9)));
@@ -181,7 +188,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         try {
           ctx.save();
           ctx.filter = 'blur(25px)';
-          ctx.globalAlpha = 0.35;
+          ctx.globalAlpha = preserveTransparency ? 0 : 0.35;
           const bgScale = Math.max(exportWidth / imgElement.width, exportHeight / imgElement.height) * 1.1;
           const bgW = imgElement.width * bgScale;
           const bgH = imgElement.height * bgScale;
@@ -278,6 +285,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                   { id: '16:9', label: '16:9 (Article Header)' },
                   { id: '3:2', label: '3:2 (Blog Card)' },
                   { id: '4:3', label: '4:3 (Classic)' },
+                  { id: '4:5', label: '4:5 (Portrait)' },
                   { id: '1:1', label: '1:1 (Square)' },
                 ] as const
               ).map((preset) => (
@@ -311,7 +319,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               className={`
                 relative w-full max-w-[640px] rounded-xl overflow-hidden border-2 border-dashed border-[#B12B2B] 
                 cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center
-                ${aspectPreset === '16:9' || aspectPreset === 'contain' ? 'aspect-video' : aspectPreset === '3:2' ? 'aspect-[3/2]' : aspectPreset === '4:3' ? 'aspect-[4/3]' : 'aspect-square'}
+                ${aspectPreset === '16:9' || aspectPreset === 'contain' ? 'aspect-video' : aspectPreset === '3:2' ? 'aspect-[3/2]' : aspectPreset === '4:3' ? 'aspect-[4/3]' : aspectPreset === '4:5' ? 'aspect-[4/5]' : 'aspect-square'}
               `}
             >
               {imgLoaded && imgElement ? (

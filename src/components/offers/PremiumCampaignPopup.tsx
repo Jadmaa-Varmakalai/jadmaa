@@ -7,9 +7,10 @@ export interface CampaignOfferDetails {
   slug: string;
   title: string;
   shortDescription?: string;
-  bannerImageUrl?: string;
-  popupImageUrl?: string;
-  mobileImageUrl?: string;
+  artworkSourceUrl?: string | null;
+  bannerImageUrl?: string | null;
+  popupImageUrl?: string | null;
+  mobileImageUrl?: string | null;
   category?: string;
   customCategory?: string;
   branchLocation?: string;
@@ -51,7 +52,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   onClose,
   onPrimaryCta,
 }) => {
-  const imageSrc = resolveCampaignImage(offer);
+  const imageSrc = resolveCampaignImage(offer, 'popup');
 
   const remainingSlots =
     typeof offer.bookingLimit === 'number' && offer.bookingLimit > 0
