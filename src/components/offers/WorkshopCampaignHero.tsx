@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Clock } from 'lucide-react';
 import type { PublicOfferDetails } from '../../lib/api/offerApi';
+import { offerApi } from '../../lib/api/offerApi';
 import './WorkshopCampaign.css';
 
 import { resolveCampaignImage } from '../../lib/campaignImage';
@@ -45,17 +46,70 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
   const discount = offer.discountPercent > 0 ? Math.round(offer.discountPercent)
     : savings > 0 && offer.originalPrice > 0 ? Math.round(savings / offer.originalPrice * 100) : 0;
   const limit = offer.bookingLimit && offer.bookingLimit > 0 ? offer.bookingLimit : 100;
-  const remaining = Math.max(0, limit - (offer.currentBookings || 0));
+  const [liveBookings, setLiveBookings] = useState<number | null>(null);
+  const remaining = Math.max(0, limit - (liveBookings ?? offer.currentBookings ?? 0));
+  const seatsText = remaining > 0
+    ? `Only ${remaining} ${remaining === 1 ? 'seat' : 'seats'} available`
+    : 'Seats fully booked';
+  useEffect(() => {
+    let active = true;
+    let inFlight = false;
+    setLiveBookings(null);
+    const refresh = async () => {
+      if (document.hidden || inFlight) return;
+      inFlight = true;
+      try {
+        const preview = new URLSearchParams(window.location.search).get('preview') === 'true';
+        const result = await offerApi.getOfferBySlug(offer.slug, preview);
+        if (active && result.success && typeof result.data?.currentBookings === 'number') {
+          setLiveBookings(result.data.currentBookings);
+        }
+      } catch {
+        // Keep the last server-confirmed count if a refresh fails.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const timer = window.setInterval(() => { void refresh(); }, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [offer.slug]);
+
   const heroRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
+    const stage = hero.querySelector('.ws-stage-inner');
+    const titleWord = hero.querySelector('.ws-hero-word');
+    const portrait = hero.querySelector('.ws-portrait');
+    const description = hero.querySelector('.ws-stage-description');
+    const phone = window.matchMedia('(max-width: 820px)');
+    let active = true;
     const measure = () => {
+      if (!active) return;
       const top = hero.getBoundingClientRect().top + window.scrollY;
       const height = window.visualViewport?.height ?? window.innerHeight;
       hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
+      const word = titleWord?.firstChild;
+      const a = word?.textContent?.indexOf('MA') ?? -1;
+      if (phone.matches && stage && word?.nodeType === Node.TEXT_NODE && a >= 0) {
+        const letter = document.createRange();
+        letter.setStart(word, a + 1);
+        letter.setEnd(word, a + 2);
+        const box = letter.getBoundingClientRect();
+        hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - stage.getBoundingClientRect().left}px`);
+        if (portrait && description) {
+          const room = description.getBoundingClientRect().top - portrait.getBoundingClientRect().top - 8;
+          hero.style.setProperty('--ws-portrait-room', `${Math.max(90, room)}px`);
+        }
+      }
     };
     measure();
+    if (phone.matches) void document.fonts?.ready.then(measure);
     const observer = new ResizeObserver(measure);
     for (let node: HTMLElement | null = hero; node; node = node.parentElement) {
       for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) observer.observe(sibling);
@@ -63,6 +117,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
     window.addEventListener('resize', measure);
     window.visualViewport?.addEventListener('resize', measure);
     return () => {
+      active = false;
       observer.disconnect();
       window.removeEventListener('resize', measure);
       window.visualViewport?.removeEventListener('resize', measure);
@@ -96,13 +151,9 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
 
           <div className="ws-stage-info">
             <div className="ws-stage-description">
+              <p className="ws-seat-callout" aria-live="polite">{seatsText}</p>
               <span className="ws-eyebrow">Traditional Tamil martial arts</span>
               <p>{offer.shortDescription || offer.description}</p>
-              <div className="ws-hero-trainer">
-                <span className="ws-eyebrow">Lead Trainer</span>
-                <strong>Varma Aasan Bojagarajan</strong>
-                <span>Founder, JADMAA Varmakalai · 15+ years of Varmakalai training experience.</span>
-              </div>
             </div>
             <div className="ws-stage-offer">
               {discount > 0 && <span className="ws-offer-tag">{discount}% OFF{savings > 0 && ` · SAVE ₹${savings.toLocaleString('en-IN')}`}</span>}
@@ -110,18 +161,26 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
                 <strong>{priceLabel}</strong>
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}
               </div>
-              <span className="ws-seat-badge">{remaining > 0 ? `Only ${remaining} ${remaining === 1 ? 'seat' : 'seats'} available` : 'Seats fully booked'}</span>
               <button type="button" className="ws-button ws-button-primary" onClick={onClaim}>
-                <span>{offer.ctaText || `REGISTER NOW – ${priceLabel}`}</span><ArrowRight size={20} aria-hidden="true" />
+                <span className="ws-label-desktop">{offer.ctaText || `REGISTER NOW – ${priceLabel}`}</span>
+                <span className="ws-label-mobile">Register Now</span><ArrowRight size={20} aria-hidden="true" />
               </button>
               <button type="button" className="ws-button ws-button-secondary" onClick={onBrowseMore}>
                 View Details <ArrowDown size={17} aria-hidden="true" />
               </button>
             </div>
           </div>
+
+          <div className="ws-stage-bottom">
+            <div className="ws-trainer-strip">
+              <span className="ws-eyebrow">Lead Trainer</span>
+              <h2>Varma Aasan Bojagarajan</h2>
+              <p>Founder, JADMAA Varmakalai · 15+ years of Varmakalai training experience.</p>
+            </div>
+            <span className="ws-seat-badge">{seatsText}</span>
+          </div>
         </div>
       </div>
-
     </section>
   );
 }

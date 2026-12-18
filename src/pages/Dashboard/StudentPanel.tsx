@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
+import { PaidCampaignRegistrations } from './PaidCampaignRegistrations';
 import { StudentDashboard } from './StudentDashboard';
 import { MyCourses } from './MyCourses';
 import { StudentProfile } from './StudentProfile';
@@ -49,7 +50,13 @@ export const StudentPanel: React.FC<StudentPanelProps> = ({ section: propSection
       {activeSection === 'dashboard' && <StudentDashboard />}
       {activeSection === 'courses' && <Courses />}
       {activeSection === 'my-courses' && <MyCourses />}
-      {activeSection === 'orders' && <StudentOrders />}
+      {activeSection === 'orders' && (
+        <>
+          <h1 className="text-2xl font-heading font-extrabold text-[#2B2521]">My Orders</h1>
+          <PaidCampaignRegistrations />
+          <StudentOrders />
+        </>
+      )}
       {activeSection === 'settings' && <StudentProfile />}
       {activeSection === 'certificates' && <CertificatesPage />}
     </div>

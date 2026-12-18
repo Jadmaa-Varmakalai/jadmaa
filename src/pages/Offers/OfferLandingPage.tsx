@@ -13,6 +13,7 @@ import {
 import { CampaignHeroSection } from '../../components/offers/CampaignHeroSection';
 import { WorkshopDetailsBlocks } from '../../components/offers/WorkshopDetailsBlocks';
 import { WorkshopCampaignHero } from '../../components/offers/WorkshopCampaignHero';
+import { CampaignCheckoutStatus, useCampaignCheckout } from '../../components/offers/CampaignCheckoutStatus';
 import { CampaignClaimModal } from '../../components/offers/CampaignClaimModal';
 import {
   AlertTriangle, Check, CheckCircle2, Copy, X, Send,
@@ -34,6 +35,7 @@ export const OfferLandingPage: React.FC = () => {
   }, [isPreview, authLoading, isAdminUser, navigate]);
 
   const [offer, setOffer] = useState<PublicOfferDetails | null>(null);
+  const checkout = useCampaignCheckout(offer ?? undefined, slug);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [, setPaymentStep] = useState<'IDLE' | 'PROCESSING' | 'VERIFYING' | 'SUCCESS' | 'FAILED'>('IDLE');
@@ -187,7 +189,10 @@ export const OfferLandingPage: React.FC = () => {
   // Primary Action Handler based on Campaign Type
   const handlePrimaryAction = () => {
     if (!offer) return;
-    if (offer.category === 'ONLINE_COURSE' && offer.course) {
+    if (checkout.enabled) {
+      const target = offer.slug === 'workshop' || offer.category === 'WORKSHOP' ? 'workshop-register' : 'campaign-register';
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (offer.category === 'ONLINE_COURSE' && offer.course) {
       handleCourseBooking();
     } else if (offer.ctaType === 'CUSTOM_URL' && offer.ctaUrl) {
       if (offer.ctaUrl.startsWith('http')) {
@@ -204,6 +209,7 @@ export const OfferLandingPage: React.FC = () => {
   // Secondary Action Handler
   const handleSecondaryAction = () => {
     if (!offer) return;
+    if (checkout.enabled) return handlePrimaryAction();
     if (offer.secondaryCtaUrl) {
       if (offer.secondaryCtaUrl.startsWith('http')) {
         window.open(offer.secondaryCtaUrl, '_blank');
@@ -224,6 +230,10 @@ export const OfferLandingPage: React.FC = () => {
     setEnquirySubmitting(true);
     setEnquiryError(null);
     try {
+      if (checkout.enabled) {
+        await checkout.begin({ name: enquiryName, mobile: enquiryPhone, city: enquiryBranch, medicalIssues: enquiryNotes });
+        return;
+      }
       const res = await offerApi.submitOfferEnquiry(offer.slug, {
         name: enquiryName,
         phone: enquiryPhone,
@@ -258,6 +268,10 @@ export const OfferLandingPage: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if ((error || !offer) && checkout.id && !isPreview) {
+    return <section className="max-w-xl mx-auto my-12 p-5 bg-[#24100C] text-white rounded-xl"><CampaignCheckoutStatus checkout={checkout} /></section>;
   }
 
   if (error || !offer) {
@@ -398,7 +412,7 @@ export const OfferLandingPage: React.FC = () => {
         )}
 
         {(offer.slug === 'workshop' || offer.category === 'WORKSHOP') ? (
-          <WorkshopDetailsBlocks />
+          <WorkshopDetailsBlocks offer={offer} />
         ) : (
           <section id="campaign-register" className="scroll-mt-24 py-8 sm:py-12 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
             <div className="max-w-3xl mx-auto px-4 sm:px-6">
@@ -411,11 +425,18 @@ export const OfferLandingPage: React.FC = () => {
                     {campaignData.primaryCtaText}
                   </h2>
                   <p className="text-sm text-[#E8DDD0]/80 mt-1">
-                    Complete your details below to register for this special campaign.
+                    {checkout.id && !checkout.preview
+                      ? 'Track the status of your campaign payment below.'
+                      : 'Complete your details below to register for this special campaign.'}
                   </p>
                 </div>
 
-                {enquirySuccessData ? (
+                {checkout.id && !checkout.preview ? <CampaignCheckoutStatus checkout={checkout} />
+                  : checkout.enabled && !checkout.preview && !checkout.loading && !checkout.isLoggedIn ? (
+                    <button type="button" className="px-6 py-3 rounded-full bg-[#B12B2B] text-white font-bold" onClick={checkout.goToSignIn}>
+                      Sign in to register
+                    </button>
+                  ) : enquirySuccessData ? (
                   <div className="p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
                     <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
                     <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Confirmed!</h3>
@@ -458,6 +479,9 @@ export const OfferLandingPage: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {checkout.enabled ? (
+                        <p className="text-sm text-[#E8DDD0]/80">Confirmation is sent to the email on your signed-in account.</p>
+                      ) : (
                       <div>
                         <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Email Address *</label>
                         <input
@@ -469,6 +493,7 @@ export const OfferLandingPage: React.FC = () => {
                           className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                         />
                       </div>
+                      )}
                       <div>
                         <label className="block text-sm font-semibold text-[#E8DDD0] mb-1">Preferred Academy Branch *</label>
                         <select
@@ -499,7 +524,7 @@ export const OfferLandingPage: React.FC = () => {
                       disabled={enquirySubmitting}
                       className="w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
                     >
-                      {enquirySubmitting ? 'Submitting...' : campaignData.primaryCtaText}
+                      {enquirySubmitting ? 'Please wait…' : checkout.enabled ? `Pay ₹${offer.offerPrice.toLocaleString('en-IN')} & Register Now` : campaignData.primaryCtaText}
                     </button>
                   </form>
                 )}

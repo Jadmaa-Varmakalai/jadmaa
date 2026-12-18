@@ -40,11 +40,11 @@ export const Footer: React.FC = () => {
         <div className="w-full flex flex-col items-center text-center mb-8 md:hidden">
           <Link to="/" className="inline-block mb-0.5 overflow-hidden">
             <img
-              src="/images/logo-1.png"
+              src="/images/jadmaa-footer-logo.webp"
               alt="JADMAA Varmakalai Academy logo"
-              width={120}
-              height={120}
-              className="w-[120px] h-[96px] block mx-auto object-cover object-top"
+              width={601}
+              height={481}
+              className="w-[120px] h-[96px] block mx-auto object-contain"
               loading="eager"
               decoding="async"
             />
@@ -124,11 +124,11 @@ export const Footer: React.FC = () => {
           <div className="hidden md:flex md:flex-col md:items-center md:text-center">
             <Link to="/" className="inline-block mb-0.5 overflow-hidden">
               <img
-                src="/images/logo-1.png"
+                src="/images/jadmaa-footer-logo.webp"
                 alt="JADMAA Varmakalai Academy logo"
-                width={125}
-                height={125}
-                className="w-[125px] h-[100px] block mx-auto object-cover object-top"
+                width={601}
+                height={481}
+                className="w-[125px] h-[100px] block mx-auto object-contain"
                 loading="eager"
                 decoding="async"
               />

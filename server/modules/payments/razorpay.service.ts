@@ -107,6 +107,27 @@ export class RazorpayService {
     }
   }
 
+  public async createCampaignPaymentLink(params: {
+    amountPaise: number; reference: string; description: string; expiresAt: number;
+    callbackUrl: string; customer: { name: string; email: string; contact: string };
+  }) {
+    return this.getClient().paymentLink.create({
+      amount: params.amountPaise, currency: 'INR', accept_partial: false,
+      expire_by: params.expiresAt, reference_id: params.reference, description: params.description,
+      customer: params.customer, notify: { email: false, sms: false, whatsapp: false },
+      reminder_enable: false, callback_url: params.callbackUrl, callback_method: 'get',
+    });
+  }
+
+  public async findCampaignPaymentLink(referenceId: string) {
+    const result = await this.getClient().paymentLink.all({ reference_id: referenceId } as never);
+    return result.payment_links.find(link => link.reference_id === referenceId);
+  }
+
+  public getCampaignPaymentLink(id: string) {
+    return this.getClient().paymentLink.fetch(id);
+  }
+
   /**
    * Fetch an order from Razorpay
    */

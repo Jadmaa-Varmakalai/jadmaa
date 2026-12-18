@@ -278,7 +278,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          <nav className="jadmaa-nav-desktop items-center space-x-1 lg:space-x-2">
             {currentNavItems.map((item) => {
               const fullPath = location.pathname + location.hash;
               const isActive = fullPath === item.href || (location.pathname === item.href && !item.href.includes('#'));
@@ -402,7 +402,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Mobile Actions: User + Shopping Bag + Hamburger */}
-          <div className="flex items-center space-x-0.5 min-[360px]:space-x-1 sm:space-x-1.5 md:hidden shrink-0">
+          <div className="jadmaa-nav-mobile flex items-center space-x-0.5 min-[360px]:space-x-1 sm:space-x-1.5 shrink-0">
             {/* Mobile User Profile Button */}
             <Link
               to={isLoggedIn ? getAuthenticatedDashboardRoute() : '/login'}
@@ -449,7 +449,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile Slide-Over Drawer with Darkened Backdrop */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="jadmaa-nav-mobile fixed inset-0 z-50">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-fade-in"

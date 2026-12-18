@@ -97,7 +97,7 @@ export const StudentOrders: React.FC = () => {
         <div className="w-16 h-16 bg-red-50 text-jadmaa-red rounded-full flex items-center justify-center mx-auto">
           <ShoppingBag className="w-8 h-8" />
         </div>
-        <h3 className="font-heading font-extrabold text-lg text-gray-900">No Orders Yet</h3>
+        <h3 className="font-heading font-extrabold text-lg text-gray-900">No Product Orders Yet</h3>
         <p className="text-xs text-gray-500 max-w-sm mx-auto">
           You haven't purchased any gear or uniforms from the JADMAA Store yet.
         </p>

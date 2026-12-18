@@ -46,6 +46,7 @@ export interface CourseOfferItem {
   popupPriority: number;
   startAt?: string | null;
   expiresAt?: string | null;
+  eventDate?: string | null;
   countdownEnabled: boolean;
   bookingLimit?: number | null;
   currentBookings: number;
@@ -90,6 +91,7 @@ export interface OfferSettings {
 }
 
 export interface PublicOfferDetails {
+  hostedCheckoutEnabled?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -129,6 +131,7 @@ export interface PublicOfferDetails {
   countdownEnabled: boolean;
   startAt?: string | null;
   expiresAt?: string | null;
+  eventDate?: string | null;
   bookingLimit?: number | null;
   currentBookings: number;
   computedStatus: string;
@@ -168,6 +171,20 @@ export interface PublicOfferDetails {
   } | null;
 }
 
+export interface PaidCampaignRegistration {
+  id: string;
+  status: 'HOLD' | 'CONFIRMED' | 'EXPIRED';
+  amountPaise: number;
+  seatNumber?: number | null;
+  batchName?: string | null;
+  batchTime?: string | null;
+  registrationNumber?: string | null;
+  checkoutUrl?: string | null;
+  confirmedAt?: string | null;
+  eventDate?: string | null;
+  offer?: { slug: string; title: string };
+}
+
 export const offerApi = {
   // Public endpoints
   getActiveBannerOffer: async () => {
@@ -177,6 +194,19 @@ export const offerApi = {
   getActivePopupOffer: async () => {
     return fetchApi('/offers/active-popup');
   },
+
+  startCampaignCheckout: (slug: string, data: Record<string, unknown>) =>
+    fetchApi<{ success: boolean; data: PaidCampaignRegistration }>(`/offers/${encodeURIComponent(slug)}/checkout`, {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+
+  getCampaignCheckoutStatus: (slug: string, id: string) =>
+    fetchApi<{ success: boolean; data: PaidCampaignRegistration }>(
+      `/offers/${encodeURIComponent(slug)}/checkout/${encodeURIComponent(id)}/status`, { method: 'POST' },
+    ),
+
+  getMyPaidCampaignRegistrations: () =>
+    fetchApi<{ success: boolean; data: PaidCampaignRegistration[] }>('/offers/mine/registrations'),
 
   getOfferBySlug: async (slug: string, preview = false) => {
     return fetchApi(`/offers/${slug}${preview ? '?preview=true' : ''}`);

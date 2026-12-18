@@ -31,6 +31,7 @@ export const authApi = {
   logout: async () => {
     return fetchApi('/auth/logout', {
       method: 'POST',
+      body: JSON.stringify({ refreshToken: localStorage.getItem('jadmaa_refresh_token') }),
     });
   },
   getMe: async () => {

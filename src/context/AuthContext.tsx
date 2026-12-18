@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User } from '../types';
 import { authApi } from '../lib/api/authApi';
+import { getAuthStorageChange } from './authStorageSync';
 
 interface AuthContextType {
   user: User | null;
@@ -13,6 +14,14 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+const clearTabSession = () => {
+  try {
+    sessionStorage.removeItem('jadmaa_enrollments_cache');
+    sessionStorage.removeItem('jadmaa_dashboard_cache');
+    sessionStorage.removeItem('jadmaa_instructor_approved_notice');
+  } catch (_) {}
+};
 
 const getInitialUser = (): User | null => {
   try {
@@ -35,12 +44,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   useEffect(() => {
+    let active = true;
+    const syncAuthFromOtherTabs = (event: StorageEvent) => {
+      // Login persists the account after its credentials. Ordinary access-token
+      // rotation is not an account change; token removal invalidates the tab.
+      const change = getAuthStorageChange(event, localStorage);
+      if (!change) return;
+      const syncedUser = getInitialUser();
+      setUser(syncedUser);
+      setLoading(false);
+      if (!syncedUser) {
+        clearTabSession();
+        if (change === 'logout') {
+          // Clear module caches as in the tab where logout originated.
+          if (window.location.pathname !== '/login') window.location.replace('/login');
+        }
+      }
+    };
+    window.addEventListener('storage', syncAuthFromOtherTabs);
+
     const initAuth = async () => {
       const token = localStorage.getItem('jadmaa_token');
       if (token) {
         try {
           const res = await authApi.getMe();
-          if (res.data) {
+          const currentUser = getInitialUser();
+          if (active && res.data && localStorage.getItem('jadmaa_token') &&
+              (!currentUser || currentUser.id === res.data.id)) {
             setUser(res.data);
             try {
               localStorage.setItem('jadmaa_user', JSON.stringify(res.data));
@@ -48,19 +78,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         } catch (err: any) {
           console.warn('Auth session expired or invalid', err.message);
-          localStorage.removeItem('jadmaa_token');
-          localStorage.removeItem('jadmaa_refresh_token');
-          localStorage.removeItem('jadmaa_user');
-          setUser(null);
+          if (active && localStorage.getItem('jadmaa_token') === token) {
+            localStorage.removeItem('jadmaa_token');
+            localStorage.removeItem('jadmaa_refresh_token');
+            localStorage.removeItem('jadmaa_user');
+            clearTabSession();
+          }
+          if (active) setUser(getInitialUser());
         }
-      } else {
-        localStorage.removeItem('jadmaa_user');
-        localStorage.removeItem('jadmaa_refresh_token');
-        setUser(null);
       }
-      setLoading(false);
+      if (active) setLoading(false);
     };
-    initAuth();
+    void initAuth();
+    return () => {
+      active = false;
+      window.removeEventListener('storage', syncAuthFromOtherTabs);
+    };
   }, []);
 
   const login = async (email: string, password?: string) => {
@@ -141,10 +174,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.removeItem('jadmaa_token');
       localStorage.removeItem('jadmaa_refresh_token');
       localStorage.removeItem('jadmaa_user');
-      try {
-        sessionStorage.removeItem('jadmaa_enrollments_cache');
-        sessionStorage.removeItem('jadmaa_dashboard_cache');
-      } catch (_) {}
+      clearTabSession();
       // Force a hard reload to clear all module memory caches
       window.location.href = '/login';
     }

@@ -113,6 +113,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
   const [popupPriority, setPopupPriority] = useState<number>(0);
   const [startAt, setStartAt] = useState('');
   const [expiresAt, setExpiresAt] = useState('');
+  const [eventDate, setEventDate] = useState('');
   const [countdownEnabled, setCountdownEnabled] = useState(true);
   const [bookingLimit, setBookingLimit] = useState<string>('');
 
@@ -182,6 +183,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setBookingLimit(offer.bookingLimit ? offer.bookingLimit.toString() : '');
       setStartAt(formatForDatetimeInput(offer.startAt));
       setExpiresAt(formatForDatetimeInput(offer.expiresAt));
+      setEventDate(offer.eventDate?.slice(0, 10) ?? '');
     } else {
       // Defaults for new
       setTitle('');
@@ -226,6 +228,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setBookingLimit('');
       setStartAt('');
       setExpiresAt('');
+      setEventDate('');
+      setEventDate('');
     }
     setError(null);
   }, [offer, isOpen]);
@@ -396,7 +400,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       countdownEnabled,
       bookingLimit: bookingLimit ? parseInt(bookingLimit, 10) : null,
       startAt: startAt ? new Date(startAt).toISOString() : null,
-      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null
+      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+      eventDate: eventDate || null
     };
 
     try {
@@ -1084,6 +1089,12 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                     onChange={(e) => setExpiresAt(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:border-red-600 font-mono"
                   />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="campaign-event-date" className="block text-xs font-semibold text-gray-700 mb-1">Event date (optional, IST)</label>
+                  <input id="campaign-event-date" type="date" value={eventDate} onChange={e => setEventDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm" />
+                  <p className="mt-1 text-xs text-gray-500">When the program happens. This does not change the registration deadline.</p>
                 </div>
 
                 <div>

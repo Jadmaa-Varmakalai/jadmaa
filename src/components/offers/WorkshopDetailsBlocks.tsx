@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
+import { formatCampaignEventDate } from '../../lib/campaignEventDate';
+import type { PublicOfferDetails } from '../../lib/api/offerApi';
+import { CampaignCheckoutStatus, useCampaignCheckout } from './CampaignCheckoutStatus';
 import { adminApi } from '../../lib/api/adminApi';
+import { WORKSHOP_BATCHES, formatWorkshopSeat } from '../../lib/workshopBatches';
 import { CheckCircle2, ShieldAlert, Phone, MessageCircle, ChevronDown } from 'lucide-react';
 
 const LEARNING_TOPICS = [
@@ -13,11 +17,12 @@ const LEARNING_TOPICS = [
   'Awareness & Discipline',
 ];
 
-const BATCHES = [
-  { batch: 'Batch 01', reg: '001–035', time: '7:00 AM – 10:00 AM', seats: '35 Participants' },
-  { batch: 'Batch 02', reg: '036–070', time: '10:30 AM – 1:30 PM', seats: '35 Participants' },
-  { batch: 'Batch 03', reg: '071–100', time: '3:00 PM – 6:00 PM', seats: '30 Participants' },
-];
+const BATCHES = WORKSHOP_BATCHES.map(({ batch, firstSeat, lastSeat, time }) => ({
+  batch,
+  reg: `${formatWorkshopSeat(firstSeat)}–${formatWorkshopSeat(lastSeat)}`,
+  time,
+  seats: `${lastSeat - firstSeat + 1} Participants`,
+}));
 
 const FAQS = [
   { q: 'What is the workshop duration & fee?', a: '3 hours in-person training. Registration fee is ₹99/-.' },
@@ -28,7 +33,8 @@ const FAQS = [
   { q: 'Who should avoid or declare medical conditions?', a: 'Avoid if you have had heart surgery, internal organ surgery, or a major operation. Declare any other surgeries or health issues in the form; management’s decision is final.' },
 ];
 
-export const WorkshopDetailsBlocks: React.FC = () => {
+export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails }> = ({ offer }) => {
+  const checkout = useCampaignCheckout(offer);
   const [formData, setFormData] = useState({
     fullName: '',
     age: '',
@@ -63,6 +69,10 @@ export const WorkshopDetailsBlocks: React.FC = () => {
 
     setSubmitting(true);
     try {
+      if (checkout.enabled) {
+        await checkout.begin({ ...formData, name: formData.fullName, acceptedDeclarations: true });
+        return;
+      }
       await adminApi.submitEnquiry({
         name: formData.fullName.trim(),
         mobile: formData.mobile.trim(),
@@ -83,79 +93,86 @@ export const WorkshopDetailsBlocks: React.FC = () => {
 
   return (
     <div className="ws-details bg-[#180B08] text-[#FAF6F0]">
-      <section id="workshop-details" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
-        <div className="ws-section-inner max-w-7xl mx-auto">
+      <section id="workshop-details" className="ws-section ws-learning ws-accordion-section scroll-mt-24 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="ws-section-intro ws-topics-intro max-w-3xl">
             <p className="font-body text-xs sm:text-sm text-[#E8DDD0]/80 leading-relaxed">
-              Introductory session only (continued practice required for full mastery). Registration closes <strong className="text-[#FBBF24]">23 January 2027</strong> • Date &amp; Venue: <strong className="text-[#FBBF24]">To be announced</strong>. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
+              Introductory session only (continued practice required for full mastery). Registration closes <strong className="text-[#FBBF24]">23 January 2027</strong> • {offer?.eventDate ? <>Event date: <strong className="text-[#FBBF24]">{formatCampaignEventDate(offer.eventDate)}</strong> • Venue: <strong className="text-[#FBBF24]">To be announced</strong></> : <>Date &amp; Venue: <strong className="text-[#FBBF24]">To be announced</strong></>}. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
             </p>
+          </div>
           <details className="ws-disclosure">
             <summary className="ws-accordion-trigger">
-              <h2>Topics Covered in This Session</h2>
-              <ChevronDown aria-hidden="true" />
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
+                <span>Topics Covered in This Session</span>
+                <ChevronDown aria-hidden="true" />
+              </h2>
             </summary>
-            <div className="ws-accordion-panel">
-          <div className="ws-learning-list ws-accordion-panel">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {LEARNING_TOPICS.map(topic => (
-                <div key={topic} className="ws-topic flex items-center gap-2 font-medium">
-                  <CheckCircle2 className="shrink-0" aria-hidden="true" />
-                  <span>{topic}</span>
+            <div className="ws-accordion-panel ws-topics-panel">
+              <div className="ws-learning-list bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {LEARNING_TOPICS.map((topic) => (
+                    <div key={topic} className="ws-topic flex items-center gap-2 text-xs sm:text-sm text-[#FAF6F0] font-medium">
+                      <CheckCircle2 className="w-4 h-4 text-[#F59E0B] shrink-0" aria-hidden="true" />
+                      <span>{topic}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-            </div>
-          </details>
-        </div>
-      </section>
-
-      <section id="workshop-guidelines" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
-        <div className="ws-section-inner max-w-7xl mx-auto">
-
-          <details className="ws-disclosure">
-            <summary className="ws-accordion-trigger">
-              <h2>Guidelines</h2>
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <div className="ws-accordion-panel">
-          <div className="ws-policy bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
-            <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
-              <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
-              <span>Safety, Attire, Food &amp; Refund Policy</span>
-            </div>
-            <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-[#FAF6F0]">Health &amp; Safety:</strong> Avoid if you have had heart surgery, internal organ surgery, or a major operation. Declare any other surgeries or health issues in the form; management’s decision on participation is final.</li>
-              <li><strong className="text-[#FAF6F0]">Attire &amp; Items:</strong> Wear loose workout attire, bring a floor mat/cloth, personal gear if any, and a water bottle. No food or snacks are provided or allowed during training except water.</li>
-              <li><strong className="text-[#FAF6F0]">Refund Policy:</strong> Fees are non-refundable once paid (transfers require prior management approval; admin cancellation or date change receives a WhatsApp update and rescheduling/resolution).</li>
-            </ul>
-          </div>
-            </div>
-          </details>
-        </div>
-      </section>
-
-      <section id="workshop-batches" className="ws-section ws-accordion-section scroll-mt-24 border-t text-left">
-        <div className="ws-section-inner max-w-7xl mx-auto">
-
-          <details className="ws-disclosure">
-            <summary className="ws-accordion-trigger">
-              <h2>Workshop Batches</h2>
-              <ChevronDown aria-hidden="true" />
-            </summary>
-            <div className="ws-accordion-panel">
-            <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
-              Batch Number and timing are assigned by JADMAA management and shared via WhatsApp after payment verification.
-            </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-            {BATCHES.map((b) => (
-              <div key={b.batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
-                <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
-                <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
               </div>
-            ))}
-          </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="workshop-guidelines" className="ws-section ws-batches ws-accordion-section scroll-mt-24 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <details className="ws-disclosure">
+            <summary className="ws-accordion-trigger">
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
+                <span>Guidelines</span>
+                <ChevronDown aria-hidden="true" />
+              </h2>
+            </summary>
+            <div className="ws-accordion-panel">
+              <div className="ws-policy bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
+                <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
+                  <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
+                  <span>Safety, Attire, Food &amp; Refund Policy</span>
+                </div>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li><strong className="text-[#FAF6F0]">Health &amp; Safety:</strong> Avoid if you have had heart surgery, internal organ surgery, or a major operation. Declare any other surgeries or health issues in the form; management’s decision on participation is final.</li>
+                  <li><strong className="text-[#FAF6F0]">Attire &amp; Items:</strong> Wear loose workout attire, bring a floor mat/cloth, personal gear if any, and a water bottle. No food or snacks are provided or allowed during training except water.</li>
+                  <li><strong className="text-[#FAF6F0]">Refund Policy:</strong> Fees are non-refundable once paid (transfers require prior management approval; admin cancellation or date change receives a WhatsApp update and rescheduling/resolution).</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="workshop-batches" className="ws-section ws-batches ws-accordion-section scroll-mt-24 bg-[#180B08] border-t border-[#D97706]/20 text-left">
+        <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <details className="ws-disclosure">
+            <summary className="ws-accordion-trigger">
+              <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
+                <span>Workshop Batches</span>
+                <ChevronDown aria-hidden="true" />
+              </h2>
+            </summary>
+            <div className="ws-accordion-panel">
+              <div className="ws-section-intro space-y-1">
+                <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
+                  {checkout.enabled ? 'For this workshop, batches are allocated in confirmed payment order. Your batch appears in your dashboard and confirmation email.' : 'Batch number and timing are shared after payment verification.'}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                {BATCHES.map((b) => (
+                  <div key={b.batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{b.batch}</div>
+                    <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{b.time}</div>
+                    <div className="text-xs text-[#E8DDD0]/75">Reg {b.reg} • {b.seats}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </details>
         </div>
@@ -170,16 +187,23 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                 Workshop Registration
               </h2>
               <p className="text-xs sm:text-sm text-[#E8DDD0]/80 mt-1">
-                Razorpay – ₹99/- (registration is confirmed only after payment verification; Registration ID, Batch Number, Training Timing &amp; Workshop Instructions sent via WhatsApp).
+                {checkout.enabled
+                  ? 'Pay through Razorpay. After payment is verified, your confirmation will appear here and on your dashboard, and will be sent to your account email.'
+                  : 'Registration is confirmed only after payment verification by the academy.'}
               </p>
             </div>
 
-            {submitted ? (
+            {checkout.id && !checkout.preview ? <CampaignCheckoutStatus checkout={checkout} />
+              : checkout.enabled && !checkout.preview && !checkout.loading && !checkout.isLoggedIn ? (
+                <button type="button" className="ws-submit px-6 py-3 font-bold rounded-full" onClick={checkout.goToSignIn}>
+                  Sign in to register
+                </button>
+              ) : submitted ? (
               <div className="ws-success p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
                 <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
                 <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Submitted</h3>
                 <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
-                  Thank you, {formData.fullName}. Our team will verify your ₹99/- payment and send your Registration ID, Batch Number, and instructions via WhatsApp.
+                  Thank you, {formData.fullName}. The academy will contact you with the next steps. This enquiry is not a paid registration.
                 </p>
                 <a
                   href={`https://wa.me/919345220020?text=${encodeURIComponent(`Hello JADMAA, I registered for the 3 Hours Special Varmakalai Workshop (₹99). Name: ${formData.fullName}, City: ${formData.city}`)}`}
@@ -307,7 +331,7 @@ export const WorkshopDetailsBlocks: React.FC = () => {
                   disabled={submitting}
                   className="ws-submit w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
                 >
-                  {submitting ? 'Submitting...' : 'PAY ₹99 & REGISTER NOW'}
+                  {submitting ? 'Please wait…' : checkout.enabled ? `Pay ₹${offer?.offerPrice.toLocaleString('en-IN')} & Register Now` : 'Submit registration enquiry'}
                 </button>
               </form>
             )}

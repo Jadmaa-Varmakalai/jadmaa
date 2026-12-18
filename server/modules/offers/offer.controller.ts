@@ -1,9 +1,11 @@
 import { Request, Response } from 'express';
+import { toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
 import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
 import crypto from 'crypto';
 import { prisma } from '../../db.js';
 import { razorpayService } from '../payments/razorpay.service.js';
 import { sendCoursePurchaseAdminNotificationEmail } from '../../services/email/email.service.js';
+import { usesHostedCampaignCheckout, verifiedCampaignCount } from './campaignRegistration.controller.js';
 import { computeOfferStatus } from './offer.utils.js';
 
 /**
@@ -301,8 +303,10 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
         countdownEnabled: offer.countdownEnabled,
         startAt: offer.startAt,
         expiresAt: offer.expiresAt,
+        eventDate: toCampaignEventDate(offer.eventDate),
         bookingLimit: offer.bookingLimit,
-        currentBookings: offer.currentBookings,
+        currentBookings: await verifiedCampaignCount(offer),
+        hostedCheckoutEnabled: usesHostedCampaignCheckout(offer),
         computedStatus,
         isBookable: computedStatus === 'PUBLISHED' && courseAvailable,
         isEnquiryOnly: offerData.pricingType === 'ENQUIRY_ONLY',
@@ -363,6 +367,10 @@ export const submitOfferEnquiry = async (req: Request, res: Response) => {
 
     if (!offer) {
       return res.status(404).json({ success: false, error: { message: 'Campaign offer not found.' } });
+    }
+
+    if (usesHostedCampaignCheckout(offer)) {
+      return res.status(409).json({ success: false, error: { message: 'This offer requires verified checkout. Refresh the campaign page to continue.' } });
     }
 
     const offerData = offer as any;
@@ -451,6 +459,10 @@ export const initiateOfferBooking = async (req: Request, res: Response) => {
 
     if (!offer) {
       return res.status(404).json({ success: false, error: { message: 'Offer not found' } });
+    }
+
+    if (usesHostedCampaignCheckout(offer)) {
+      return res.status(409).json({ success: false, error: { message: 'This offer requires verified checkout. Refresh the campaign page to continue.' } });
     }
 
     // Server-side publication and eligibility validation

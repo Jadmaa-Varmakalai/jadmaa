@@ -8,6 +8,7 @@ import {
   sendCoursePurchaseAdminNotificationEmail,
   sendProductOrderAdminNotificationEmail,
 } from '../../services/email/email.service.js';
+import { handleCampaignPaymentLinkEvent } from '../offers/campaignRegistration.controller.js';
 import { isCourseAvailable } from '../../services/courseAvailability.service.js';
 
 /**
@@ -385,6 +386,12 @@ export const razorpayWebhook = async (req: Request, res: Response) => {
 
     const event = req.body;
     const eventType = event.event;
+
+    if (['payment_link.paid', 'payment_link.expired', 'payment_link.cancelled'].includes(eventType)) {
+      const link = event.payload?.payment_link?.entity;
+      await handleCampaignPaymentLinkEvent(link?.id, link?.reference_id);
+      return res.status(200).json({ success: true });
+    }
 
     if (eventType === 'order.paid' || eventType === 'payment.captured') {
       const paymentEntity = event.payload?.payment?.entity;

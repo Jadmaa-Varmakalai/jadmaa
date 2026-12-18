@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { parseCampaignEventDate, toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
 import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
 import { prisma } from '../../db.js';
 import { logAdminAction } from '../../utils/audit.js';
@@ -82,6 +83,7 @@ export const getAdminOffers = async (req: Request, res: Response) => {
         popupPriority: offer.popupPriority,
         startAt: offer.startAt,
         expiresAt: offer.expiresAt,
+        eventDate: toCampaignEventDate(offer.eventDate),
         countdownEnabled: offer.countdownEnabled,
         bookingLimit: offer.bookingLimit,
         currentBookings: offer.currentBookings,
@@ -184,6 +186,7 @@ export const createOffer = async (req: Request, res: Response) => {
       popupPriority = 0,
       startAt,
       expiresAt,
+      eventDate,
       countdownEnabled = false,
       bookingLimit
     } = req.body;
@@ -245,6 +248,9 @@ export const createOffer = async (req: Request, res: Response) => {
     const finalSlug = await getUniqueSlug(prisma.courseOffer, baseSlug);
 
     // Validate dates if provided
+    if (eventDate != null && eventDate !== '' && !parseCampaignEventDate(eventDate)) {
+      return res.status(400).json({ success: false, error: { message: 'Event date must be a valid YYYY-MM-DD date.' } });
+    }
     let parsedStartAt: Date | null = null;
     let parsedExpiresAt: Date | null = null;
 
@@ -308,6 +314,7 @@ export const createOffer = async (req: Request, res: Response) => {
         popupPriority: parseInt(popupPriority, 10) || 0,
         startAt: parsedStartAt,
         expiresAt: parsedExpiresAt,
+        eventDate: parseCampaignEventDate(eventDate),
         countdownEnabled: Boolean(countdownEnabled),
         bookingLimit: bookingLimit ? parseInt(bookingLimit, 10) : null
       } as any
@@ -376,6 +383,7 @@ export const updateOffer = async (req: Request, res: Response) => {
       popupPriority,
       startAt,
       expiresAt,
+      eventDate,
       countdownEnabled,
       bookingLimit
     } = req.body;
@@ -434,6 +442,13 @@ export const updateOffer = async (req: Request, res: Response) => {
     }
     if (expiresAt !== undefined) {
       updateData.expiresAt = expiresAt ? new Date(expiresAt) : null;
+    }
+
+    if (eventDate !== undefined) {
+      if (eventDate != null && eventDate !== '' && !parseCampaignEventDate(eventDate)) {
+        return res.status(400).json({ success: false, error: { message: 'Event date must be a valid YYYY-MM-DD date.' } });
+      }
+      updateData.eventDate = parseCampaignEventDate(eventDate);
     }
 
     if (updateData.startAt && updateData.expiresAt && updateData.expiresAt <= updateData.startAt) {

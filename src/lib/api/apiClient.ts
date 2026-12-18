@@ -32,7 +32,8 @@ export const fetchApi = async <T = any>(endpoint: string, options: RequestInit =
     headers,
   });
 
-  if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register') && !endpoint.includes('/auth/refresh')) {
+  if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register') &&
+      !endpoint.includes('/auth/refresh') && endpoint !== '/auth/logout') {
     if (isRefreshing) {
       return new Promise<T>((resolve, reject) => {
         failedQueue.push({ resolve, reject });
@@ -45,8 +46,9 @@ export const fetchApi = async <T = any>(endpoint: string, options: RequestInit =
 
     isRefreshing = true;
 
+    const storedRefreshToken = localStorage.getItem('jadmaa_refresh_token');
+    const storedAccessToken = localStorage.getItem('jadmaa_token');
     try {
-      const storedRefreshToken = localStorage.getItem('jadmaa_refresh_token');
       const refreshResponse = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         headers: { 
@@ -63,6 +65,13 @@ export const fetchApi = async <T = any>(endpoint: string, options: RequestInit =
         throw new Error(refreshData.error?.message || 'Refresh failed');
       }
 
+      // Ignore a refresh response that arrived after another tab signed out
+      // or replaced the credentials. It must not restore cleared storage.
+      if (localStorage.getItem('jadmaa_refresh_token') !== storedRefreshToken ||
+          localStorage.getItem('jadmaa_token') !== storedAccessToken) {
+        throw new Error('Session changed during token refresh');
+      }
+
       const newToken = refreshData.data?.token;
       if (newToken) {
         localStorage.setItem('jadmaa_token', newToken);
@@ -76,8 +85,11 @@ export const fetchApi = async <T = any>(endpoint: string, options: RequestInit =
       return fetchApi<T>(endpoint, options);
     } catch (err: any) {
       processQueue(err, null);
-      localStorage.removeItem('jadmaa_token');
-      localStorage.removeItem('jadmaa_refresh_token');
+      if (localStorage.getItem('jadmaa_refresh_token') === storedRefreshToken &&
+          localStorage.getItem('jadmaa_token') === storedAccessToken) {
+        localStorage.removeItem('jadmaa_token');
+        localStorage.removeItem('jadmaa_refresh_token');
+      }
       const responseData = await response.json().catch(() => ({}));
       throw new Error(responseData.error?.message || 'Invalid or expired token');
     } finally {

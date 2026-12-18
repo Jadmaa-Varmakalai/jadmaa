@@ -69,3 +69,13 @@ export const publicEnquiryLimiter = rateLimit({
   handler: defaultHandler('Too many enquiry submissions from this connection. Please wait a few minutes.')
 });
 
+
+// Authenticated customers sharing a venue network can check their own payment independently.
+export const campaignCheckoutLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 40,
+  keyGenerator: req => String((req as typeof req & { user: { id: string } }).user.id),
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: defaultHandler('Too many checkout checks. Please wait before retrying.')
+});

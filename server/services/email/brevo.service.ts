@@ -126,7 +126,8 @@ export class BrevoService {
     to: string,
     subject: string,
     htmlContent: string,
-    senderName = 'JADMAA Varmakalai'
+    senderName = 'JADMAA Varmakalai',
+    strictSender = false
   ): Promise<{ success: boolean; reason?: string }> {
     const start = Date.now();
     const maskedEmail = to.replace(/(.{2})(.*)(?=@)/, (_gp1, gp2, gp3) => gp2 + '*'.repeat(gp3.length));
@@ -193,7 +194,7 @@ export class BrevoService {
           const errorData = await response.text();
           console.warn(`[EmailEngine] Brevo attempt failed (${response.status}): ${errorData}`);
 
-          if (errorData.includes('invalid_parameter') || errorData.includes('sender')) {
+          if (!strictSender && (errorData.includes('invalid_parameter') || errorData.includes('sender'))) {
             const verified = await this.getVerifiedSenders();
             if (verified.length > 0 && verified[0] !== senderEmail) {
               console.log(`[EmailEngine] Retrying Brevo with verified sender: ${verified[0]}`);
@@ -240,9 +241,10 @@ export class BrevoService {
     to: string,
     subject: string,
     htmlContent: string,
-    senderName = 'JADMAA Varmakalai'
+    senderName = 'JADMAA Varmakalai',
+    strictSender = false
   ): Promise<boolean> {
-    const result = await this.sendTransactionalEmail(to, subject, htmlContent, senderName);
+    const result = await this.sendTransactionalEmail(to, subject, htmlContent, senderName, strictSender);
     return result.success;
   }
 

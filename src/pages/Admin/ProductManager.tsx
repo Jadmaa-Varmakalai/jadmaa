@@ -62,7 +62,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
   // Digital eBook / File Delivery State
   const [productType, setProductType] = useState<'PHYSICAL' | 'DIGITAL_DIRECT' | 'DIGITAL_EXTERNAL'>('PHYSICAL');
-  const [isDigital, setIsDigital] = useState(false);
+  const isDigital = productType !== 'PHYSICAL';
   const [downloadUrl, setDownloadUrl] = useState('');
   const [externalUrl, setExternalUrl] = useState('');
   const [ctaLabel, setCtaLabel] = useState('Buy this Book on Amazon');
@@ -161,7 +161,6 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
     setIsActive(true);
     setFormError('');
     setProductType('PHYSICAL');
-    setIsDigital(false);
     setDownloadUrl('');
     setExternalUrl('');
     setCtaLabel('Buy this Book on Amazon');
@@ -192,9 +191,11 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
       prod.category?.name?.toLowerCase().includes('book') ||
       (prod.category as any)?.slug?.includes('book')
     );
-    const pType = (prod.productType as any) || (prod.externalUrl ? 'DIGITAL_EXTERNAL' : (prod.isDigital || isEbookCat ? 'DIGITAL_DIRECT' : 'PHYSICAL'));
+    const savedType = prod.productType;
+    const pType = savedType === 'PHYSICAL' || savedType === 'DIGITAL_DIRECT' || savedType === 'DIGITAL_EXTERNAL'
+      ? savedType
+      : prod.externalUrl ? 'DIGITAL_EXTERNAL' : (prod.isDigital || isEbookCat ? 'DIGITAL_DIRECT' : 'PHYSICAL');
     setProductType(pType);
-    setIsDigital(pType !== 'PHYSICAL');
     setDownloadUrl(prod.downloadUrl || prod.driveFileUrl || '');
     setExternalUrl(prod.externalUrl || '');
     setCtaLabel(prod.ctaLabel || 'Buy this Book on Amazon');
@@ -838,7 +839,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                       setCategoryId(newCatId);
                       const cat = categories.find((c) => c.id === newCatId);
                       if (cat && (cat.name.toLowerCase().includes('book') || cat.slug.toLowerCase().includes('book'))) {
-                        setIsDigital(true);
+                        setProductType((type) => type === 'PHYSICAL' ? 'DIGITAL_DIRECT' : type);
                       }
                     }}
                     className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-1 focus:ring-jadmaa-red text-xs font-medium"
@@ -974,14 +975,9 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                       checked={isDigital}
                       onChange={(e) => {
                         const checked = e.target.checked;
-                        setIsDigital(checked);
-                        if (checked) {
-                          if (productType === 'PHYSICAL') {
-                            setProductType('DIGITAL_DIRECT');
-                          }
-                        } else {
-                          setProductType('PHYSICAL');
-                        }
+                        setProductType((type) => checked
+                          ? (type === 'PHYSICAL' ? 'DIGITAL_DIRECT' : type)
+                          : 'PHYSICAL');
                       }}
                       className="w-4 h-4 text-jadmaa-red rounded"
                     />
@@ -991,22 +987,19 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
                 {isDigital && (
                   <div className="space-y-3 pt-2 border-t border-amber-200/60">
-                    {/* Product Type Selector (Physical vs Digital Direct vs Digital External) */}
+                    {/* eBook delivery type selector */}
                     <div className="mb-3">
                       <label className="block font-bold text-gray-800 mb-1.5 text-xs">Product Type</label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        {[
-                          { id: 'PHYSICAL', label: 'Physical Product', sub: 'Shipping + COD/Online + OTP' },
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {([
                           { id: 'DIGITAL_DIRECT', label: 'Digital eBook (Direct)', sub: 'Hosted / Google Drive' },
                           { id: 'DIGITAL_EXTERNAL', label: 'External eBook Link', sub: 'Amazon / Kindle Redirect' },
-                        ].map((opt) => (
+                        ] as const).map((opt) => (
                           <button
                             key={opt.id}
                             type="button"
-                            onClick={() => {
-                              setProductType(opt.id as any);
-                              setIsDigital(opt.id !== 'PHYSICAL');
-                            }}
+                            aria-pressed={productType === opt.id}
+                            onClick={() => setProductType(opt.id)}
                             className={`p-2.5 rounded-xl border text-left transition cursor-pointer ${
                               productType === opt.id
                                 ? 'border-jadmaa-red bg-red-50/70 text-jadmaa-red shadow-xs'
