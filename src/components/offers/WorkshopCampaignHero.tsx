@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight, Clock } from 'lucide-react';
 import type { PublicOfferDetails } from '../../lib/api/offerApi';
 import './WorkshopCampaign.css';
 
-export const WORKSHOP_PORTRAIT = '/images/campaigns/workshop-instructor.webp';
+import { resolveCampaignImage } from '../../lib/campaignImage';
 
 function Countdown({ expiresAt }: { expiresAt: string }) {
   const deadline = Date.parse(expiresAt);
@@ -90,7 +90,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
           </h1>
 
           <div className="ws-portrait">
-            <img src={WORKSHOP_PORTRAIT} alt="Varma Aasan Bojagarajan" width={1364} height={2048} fetchPriority="high" />
+            <img src={resolveCampaignImage(offer)} alt="Varma Aasan Bojagarajan" width={1364} height={2048} fetchPriority="high" />
           </div>
           <div className="ws-stage-vignette" aria-hidden="true" />
 

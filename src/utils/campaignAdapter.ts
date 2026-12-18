@@ -1,3 +1,4 @@
+import { resolveCampaignImage } from '../lib/campaignImage';
 import type { PublicOfferDetails, CourseOfferItem } from '../lib/api/offerApi';
 import type { CampaignLandingData } from '../components/campaigns/PremiumCampaignLandingPage';
 
@@ -169,11 +170,7 @@ export function adaptOfferToCampaignData(offer: PublicOfferDetails | CourseOffer
     }
   }
 
-  // Hero image fallback: pick 16:9 landscape asset
-  let heroImage = offer.bannerImageUrl;
-  if (!heroImage) {
-    heroImage = '/images/optimized/training-stance.webp';
-  }
+  const heroImage = resolveCampaignImage(offer);
 
   const benefits =
     (offer as any).benefits && Array.isArray((offer as any).benefits) && (offer as any).benefits.length > 0
@@ -190,7 +187,6 @@ export function adaptOfferToCampaignData(offer: PublicOfferDetails | CourseOffer
     description: offer.description || offer.shortDescription,
     brandLogo: '/logo.png',
     heroImage,
-    mobileHeroImage: offer.mobileImageUrl || undefined,
     imagePosition: (offer as any).imagePosition || 'center',
     imageFit: (offer as any).imageFit || 'cover',
     imageTagline: (offer as any).imageTagline || defaultTagline,

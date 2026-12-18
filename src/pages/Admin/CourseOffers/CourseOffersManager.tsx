@@ -3,6 +3,7 @@ import { offerApi } from '../../../lib/api/offerApi';
 import type { CourseOfferItem } from '../../../lib/api/offerApi';
 import { OfferEditorModal } from './OfferEditorModal';
 import { OfferBookingsTable } from './OfferBookingsTable';
+import { resolveCampaignImage } from '../../../lib/campaignImage';
 import { PopupSettingsModal } from './PopupSettingsModal';
 import {
   Sparkles, Plus, Copy, Check, ExternalLink, Edit3, Trash2,
@@ -369,17 +370,11 @@ export const CourseOffersManager: React.FC = () => {
                     {/* Left: Thumbnail & Offer Info */}
                     <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0 w-full">
                       <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100 relative">
-                        {offer.bannerImageUrl ? (
-                          <img
-                            src={offer.bannerImageUrl}
-                            alt={offer.title}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gray-50 text-red-700 font-bold text-xs">
-                            CAMPAIGN
-                          </div>
-                        )}
+                        <img
+                          src={resolveCampaignImage(offer)}
+                          alt={offer.title}
+                          className="w-full h-full object-cover object-top"
+                        />
                         {offer.showPopup && (
                           <span
                             className="absolute bottom-1 right-1 bg-red-700 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow tracking-wider uppercase"

@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveCampaignImage } from '../../lib/campaignImage';
 import { X, ArrowRight } from 'lucide-react';
 
 export interface CampaignOfferDetails {
@@ -50,13 +51,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
   onClose,
   onPrimaryCta,
 }) => {
-  const isWorkshop = offer.slug === 'workshop' || offer.category === 'WORKSHOP';
-  const imageSrc = isWorkshop
-    ? offer.popupImageUrl || '/images/pose-dab-red-transparent.png'
-    : offer.popupImageUrl ||
-      offer.bannerImageUrl ||
-      offer.mobileImageUrl ||
-      '/images/pose-dab-red-transparent.png';
+  const imageSrc = resolveCampaignImage(offer);
 
   const remainingSlots =
     typeof offer.bookingLimit === 'number' && offer.bookingLimit > 0
@@ -87,7 +82,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
         <img
           src={imageSrc}
           alt={offer.title || 'Special Campaign Offer'}
-          className="w-full h-full object-cover object-top"
+          className={`w-full h-full object-top ${offer.slug === 'workshop' ? 'object-contain' : 'object-cover'}`}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#180B08]/50 via-transparent to-transparent" />
       </div>

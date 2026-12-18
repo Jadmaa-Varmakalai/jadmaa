@@ -3,6 +3,7 @@ import { RichTextEditor } from '../../../components/common/RichTextEditor';
 import { offerApi } from '../../../lib/api/offerApi';
 import type { CourseOfferItem } from '../../../lib/api/offerApi';
 import { adminApi } from '../../../lib/api/adminApi';
+import { resolveCampaignImage } from '../../../lib/campaignImage';
 import { CampaignImageUploader } from './CampaignImageUploader';
 import { PremiumCampaignPopup } from '../../../components/offers/PremiumCampaignPopup';
 import { PremiumCampaignLandingPage } from '../../../components/campaigns';
@@ -84,8 +85,6 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
   const [shortDescription, setShortDescription] = useState('');
   const [description, setDescription] = useState('');
   const [bannerImageUrl, setBannerImageUrl] = useState('');
-  const [popupImageUrl, setPopupImageUrl] = useState('');
-  const [mobileImageUrl, setMobileImageUrl] = useState('');
 
   // Editorial Campaign Design Fields
   const [headline, setHeadline] = useState('');
@@ -154,9 +153,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setDiscountPercent(offer.discountPercent ? offer.discountPercent.toString() : '');
       setShortDescription(offer.shortDescription || '');
       setDescription(offer.description || '');
-      setBannerImageUrl(offer.bannerImageUrl || '');
-      setPopupImageUrl(offer.popupImageUrl || '');
-      setMobileImageUrl(offer.mobileImageUrl || '');
+      setBannerImageUrl(resolveCampaignImage(offer));
       setHeadline(offer.headline || '');
       setEyebrow(offer.eyebrow || '');
       setImagePosition(offer.imagePosition || 'center');
@@ -203,8 +200,6 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setShortDescription('');
       setDescription('');
       setBannerImageUrl('');
-      setPopupImageUrl('');
-      setMobileImageUrl('');
       setHeadline('');
       setEyebrow('');
       setImagePosition('center');
@@ -375,8 +370,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       shortDescription: shortDescription.trim(),
       description: description.trim(),
       bannerImageUrl: bannerImageUrl.trim() || null,
-      popupImageUrl: popupImageUrl.trim() || null,
-      mobileImageUrl: mobileImageUrl.trim() || null,
+      popupImageUrl: bannerImageUrl.trim() || null,
+      mobileImageUrl: bannerImageUrl.trim() || null,
       theme,
       primaryColor,
       secondaryColor,
@@ -681,56 +676,16 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                 />
               </div>
 
-              {/* Device Image Upload Controls */}
-              <div className="space-y-4 pt-2 border-t border-gray-200">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-900 uppercase tracking-wider">
-                      Campaign Artwork &amp; Independent Device Uploads
-                    </span>
-                    <span className="text-[10px] bg-red-100 text-red-700 font-extrabold px-2 py-0.5 rounded-full">
-                      16:9 Landscape Verified
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* 1. Popup Campaign Image */}
-                  <div className="p-3.5 rounded-xl bg-white border border-gray-200 shadow-2xs">
-                    <CampaignImageUploader
-                      label="1. Popup Campaign Image"
-                      sublabel="Used only for promotional popup"
-                      recommendedAspect="4:5 or 1:1"
-                      expectedAspect="4:5"
-                      value={popupImageUrl}
-                      onChange={(url) => setPopupImageUrl(url)}
-                    />
-                  </div>
-
-                  {/* 2. Landing Page Hero Image */}
-                  <div className="p-3.5 rounded-xl bg-white border border-gray-200 shadow-2xs">
-                    <CampaignImageUploader
-                      label="2. Landing Page Hero Image"
-                      sublabel="Full-height 16:9 landscape hero on /offers/:slug"
-                      recommendedAspect="16:9 Landscape"
-                      expectedAspect="16:9"
-                      value={bannerImageUrl}
-                      onChange={(url) => setBannerImageUrl(url)}
-                    />
-                  </div>
-
-                  {/* 3. Optional Mobile Image */}
-                  <div className="p-3.5 rounded-xl bg-white border border-gray-200 shadow-2xs">
-                    <CampaignImageUploader
-                      label="3. Mobile Hero Image (Optional)"
-                      sublabel="16:9 mobile artwork (leave empty to reuse desktop hero)"
-                      recommendedAspect="16:9 Mobile"
-                      expectedAspect="16:9"
-                      value={mobileImageUrl}
-                      onChange={(url) => setMobileImageUrl(url)}
-                    />
-                  </div>
-                </div>
+              {/* One artwork source for all campaign placements */}
+              <div className="pt-4 border-t border-gray-200">
+                <CampaignImageUploader
+                  label="Campaign Image"
+                  sublabel="Used on the admin card, promotional popup, and desktop and mobile landing page."
+                  recommendedAspect="Portrait or landscape"
+                  expectedAspect="any"
+                  value={bannerImageUrl}
+                  onChange={setBannerImageUrl}
+                />
               </div>
 
               {/* 2b. Master Editorial Landing Page Typography & Presentation */}
@@ -1323,8 +1278,6 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       title: title || 'Campaign Title',
                       shortDescription: shortDescription || 'Experience authentic traditional therapy for a healthier and stronger you.',
                       bannerImageUrl,
-                      popupImageUrl,
-                      mobileImageUrl,
                       category,
                       customCategory,
                       branchLocation,
@@ -1357,8 +1310,6 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       title: title || 'Campaign Title',
                       shortDescription: shortDescription || 'Experience authentic traditional therapy for a healthier and stronger you.',
                       bannerImageUrl,
-                      popupImageUrl,
-                      mobileImageUrl,
                       category,
                       customCategory,
                       branchLocation,
@@ -1395,8 +1346,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                       headline: headline || title || 'A Healthier\nStronger You',
                       description: description || shortDescription || 'Experience authentic Varma treatment by experienced practitioners.',
                       brandLogo: '/logo.png',
-                      heroImage: bannerImageUrl || '/images/wellness-682x1024.png',
-                      mobileHeroImage: mobileImageUrl || bannerImageUrl || '/images/wellness-682x1024.png',
+                      heroImage: resolveCampaignImage({ slug, bannerImageUrl }),
                       imagePosition: imagePosition || 'center',
                       imageTagline: imageTagline || 'Empowering your wellness naturally',
                       discountType: effectiveDiscountPercent > 0 ? 'percentage' : 'none',

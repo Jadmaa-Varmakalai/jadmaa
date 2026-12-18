@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
 import { prisma } from '../../db.js';
 import { logAdminAction } from '../../utils/audit.js';
 import { computeOfferStatus, slugify } from './offer.utils.js';
@@ -37,15 +38,16 @@ export const getAdminOffers = async (req: Request, res: Response) => {
         ? Math.round((discountAmount / offer.originalPrice) * 100)
         : 0;
 
+      const campaignImage = resolveCampaignImage(offer);
       return {
         id: offer.id,
         title: offer.title,
         slug: offer.slug,
         shortDescription: offer.shortDescription,
         description: offer.description,
-        bannerImageUrl: offer.bannerImageUrl || offer.course?.thumbnailUrl || null,
-        popupImageUrl: offer.popupImageUrl || null,
-        mobileImageUrl: offer.mobileImageUrl || null,
+        bannerImageUrl: campaignImage,
+        popupImageUrl: campaignImage,
+        mobileImageUrl: campaignImage,
         galleryImages: offer.galleryImages || [],
         category: offer.category || 'ONLINE_COURSE',
         customCategory: offer.customCategory || null,

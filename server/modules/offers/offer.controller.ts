@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { resolveCampaignImage } from '../../../src/lib/campaignImage.js';
 import crypto from 'crypto';
 import { prisma } from '../../db.js';
 import { razorpayService } from '../payments/razorpay.service.js';
@@ -130,6 +131,7 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
       ? Math.round((discountAmount / validOffer.originalPrice) * 100)
       : 0;
 
+    const campaignImage = resolveCampaignImage(validOffer);
     return res.json({
       success: true,
       data: {
@@ -137,9 +139,9 @@ export const getActivePopupOffer = async (req: Request, res: Response) => {
         slug: validOffer.slug,
         title: validOffer.title,
         shortDescription: validOffer.shortDescription,
-        bannerImageUrl: validOffer.bannerImageUrl || validOffer.course?.thumbnailUrl || '/images/hero-kick-action-transparent.png',
-        popupImageUrl: validOffer.popupImageUrl || validOffer.bannerImageUrl || validOffer.course?.thumbnailUrl || '/images/hero-kick-action-transparent.png',
-        mobileImageUrl: validOffer.mobileImageUrl || validOffer.popupImageUrl || validOffer.bannerImageUrl || validOffer.course?.thumbnailUrl || null,
+        bannerImageUrl: campaignImage,
+        popupImageUrl: campaignImage,
+        mobileImageUrl: campaignImage,
         category: validOffer.category || 'ONLINE_COURSE',
         customCategory: validOffer.customCategory,
         branchLocation: validOffer.branchLocation,
@@ -255,6 +257,7 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
       : 0;
 
     const totalLessons = offer.course ? offer.course.modules.reduce((acc, m) => acc + m.lessons.length, 0) : 0;
+    const campaignImage = resolveCampaignImage(offer);
 
     return res.json({
       success: true,
@@ -264,9 +267,9 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
         title: offer.title,
         shortDescription: offer.shortDescription,
         description: offer.description,
-        bannerImageUrl: offer.bannerImageUrl || offer.course?.thumbnailUrl || null,
-        popupImageUrl: offerData.popupImageUrl || null,
-        mobileImageUrl: offerData.mobileImageUrl || null,
+        bannerImageUrl: campaignImage,
+        popupImageUrl: campaignImage,
+        mobileImageUrl: campaignImage,
         galleryImages: offer.galleryImages || [],
         category: offerData.category || 'ONLINE_COURSE',
         customCategory: offerData.customCategory,
