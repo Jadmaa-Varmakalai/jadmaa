@@ -13,7 +13,6 @@ import {
   Link2,
   RemoveFormatting,
   Undo2,
-  Redo2,
   Quote,
 } from 'lucide-react';
 import {
@@ -416,16 +415,6 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => exec('undo')} className={btnClass()} title="Undo">
           <Undo2 className="w-4 h-4" />
         </button>
-        {blogTools && (
-          <>
-            <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => exec('redo')} className={btnClass()} title="Redo">
-              <Redo2 className="w-4 h-4" />
-            </button>
-            <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => exec('insertHorizontalRule')} className={btnClass()} title="Insert divider">
-              <span className="px-1 text-xs font-bold">Divider</span>
-            </button>
-          </>
-        )}
       </div>
 
       {blogTools && <BlogMediaControls editor={editorRef} selection={savedRangeRef} onChange={emitChange} />}
@@ -445,7 +434,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         onPaste={handlePaste}
         data-placeholder={placeholder}
         style={{ minHeight }}
-        className="jadmaa-article-content jadmaa-editor-content max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline"
+        className={`jadmaa-article-content jadmaa-editor-content ${blogTools ? 'jadmaa-blog-article-content' : ''} max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline`}
       />
     </div>
   );

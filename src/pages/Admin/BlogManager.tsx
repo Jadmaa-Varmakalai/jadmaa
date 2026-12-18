@@ -5,7 +5,6 @@ import type { BlogPost } from '../../lib/api/blogApi';
 import { Plus, Edit, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { ImageUpload } from '../../components/common/ImageUpload';
-import { RichTextContent } from '../../components/common/RichTextContent';
 import { RichTextEditor } from '../../components/common/RichTextEditor';
 import { useModalHistory } from '../../hooks/useModalHistory';
 
@@ -25,8 +24,6 @@ export const BlogManager: React.FC = () => {
   const [error, setError] = useState('');
   
   const [isEditing, setIsEditing] = useState(false);
-  const [showArticlePreview, setShowArticlePreview] = useState(false);
-  useEffect(() => { setShowArticlePreview(false); }, [isEditing]);
   const [currentBlog, setCurrentBlog] = useState<Partial<BlogPost>>({});
 
   const { closeWithHistory } = useModalHistory(isEditing, () => setIsEditing(false), 'blog-editor');
@@ -181,29 +178,14 @@ export const BlogManager: React.FC = () => {
               </span>
             </div>
             <p className="text-[11px] text-gray-500 mb-1.5">
-              Insert photos where you write. Click any inserted photo to resize it, crop it, or add a caption.
+              Insert photos where you write. Select an inserted photo to resize, crop, align or add alt text.
             </p>
-            <div className="mb-2 flex justify-end">
-              <button type="button" aria-pressed={showArticlePreview} onClick={() => setShowArticlePreview(value => !value)}
-                className="rounded-lg border border-[#E8DDD0] bg-[#FAF6F0] px-3 py-1.5 text-xs font-bold text-[#A91414]">
-                {showArticlePreview ? 'Back to editor' : 'Preview article'}
-              </button>
-            </div>
-            <div hidden={showArticlePreview}>
-              <RichTextEditor
-                blogTools
-                value={currentBlog.excerpt || ''}
-                onChange={(html) => setCurrentBlog(prev => ({ ...prev, excerpt: html }))}
-                placeholder="Write your full article here..."
-              />
-            </div>
-            {showArticlePreview && (
-              <article aria-label="Unpublished article preview" className="rounded-xl border border-[#E8DDD0] bg-white p-5 sm:p-8">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#A91414]">Preview only · not published</p>
-                <h2 className="mb-4 mt-2 text-2xl font-bold text-[#2B2521]">{currentBlog.title || 'Untitled article'}</h2>
-                <RichTextContent content={currentBlog.excerpt || ''} sanitizeBlog />
-              </article>
-            )}
+            <RichTextEditor
+              blogTools
+              value={currentBlog.excerpt || ''}
+              onChange={(html) => setCurrentBlog(prev => ({ ...prev, excerpt: html }))}
+              placeholder="Write your full article here..."
+            />
           </div>
 
           <div className="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
@@ -301,7 +283,7 @@ export const BlogManager: React.FC = () => {
               type="submit"
               className="px-4 py-2 text-sm font-bold bg-jadmaa-red text-white rounded-lg hover:bg-red-700 transition-colors"
             >
-              {currentBlog.published ? 'Save & publish' : 'Save draft'}
+              Save Post
             </button>
           </div>
         </form>
@@ -315,7 +297,7 @@ export const BlogManager: React.FC = () => {
         <h3 className="font-heading font-extrabold text-2xl text-jadmaa-charcoal">Blog Posts</h3>
         <button 
           onClick={() => {
-            setCurrentBlog({ published: false, content: DEFAULT_BLOG_CONTACT_TEMPLATE });
+            setCurrentBlog({ published: true, content: DEFAULT_BLOG_CONTACT_TEMPLATE });
             setIsEditing(true);
           }}
           className="flex items-center justify-center space-x-1 bg-jadmaa-charcoal text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-800 transition-colors shrink-0 w-full sm:w-auto"

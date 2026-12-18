@@ -806,6 +806,10 @@ a[role="button"]:active {
   border-radius: 0 8px 8px 0;
 }
 
+.jadmaa-article-content.jadmaa-blog-article-content blockquote {
+  background-color: transparent;
+}
+
 .jadmaa-article-content font[size="1"] { font-size: 12px; }
 .jadmaa-article-content font[size="2"] { font-size: 14px; }
 .jadmaa-article-content font[size="3"] { font-size: 16px; }

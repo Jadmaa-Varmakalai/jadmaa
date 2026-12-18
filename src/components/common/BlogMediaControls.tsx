@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { Crop, ImagePlus, MoveHorizontal, Play, Trash2 } from 'lucide-react';
+import { Crop, ImagePlus, MoveHorizontal, Trash2 } from 'lucide-react';
 import { fetchApi } from '../../lib/api/apiClient';
-import { blogEmbedUrl, blogImageUrl } from '../../utils/blogMediaRules';
+import { blogImageUrl } from '../../utils/blogMediaRules';
 import { ImageCropModal } from './ImageCropModal';
 
 type Alignment = 'left' | 'center' | 'right';
-type ImageDetails = { width: number; align: Alignment; alt: string; caption: string };
+type ImageDetails = { width: number; align: Alignment; alt: string };
 interface Props {
   editor: RefObject<HTMLDivElement | null>;
   selection: RefObject<Range | null>;
@@ -44,9 +44,9 @@ async function uploadImage(data: string) {
   return src;
 }
 
-function editorFigure(kind: 'image' | 'video') {
+function editorImageFigure() {
   const figure = document.createElement('figure');
-  figure.dataset.blogMedia = kind;
+  figure.dataset.blogMedia = 'image';
   figure.dataset.blogAlign = 'center';
   figure.contentEditable = 'false';
   figure.tabIndex = 0;
@@ -59,26 +59,23 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
   const activeRef = useRef<HTMLElement | null>(null);
   const busyRef = useRef(false);
   const activeTask = useRef(true);
-  const [kind, setKind] = useState<'image' | 'video' | null>(null);
-  const [details, setDetails] = useState<ImageDetails>({ width: 100, align: 'center', alt: '', caption: '' });
+  const [selected, setSelected] = useState(false);
+  const [details, setDetails] = useState<ImageDetails>({ width: 100, align: 'center', alt: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [crop, setCrop] = useState<{ url: string; target: HTMLElement } | null>(null);
-  const [addVideo, setAddVideo] = useState(false);
-  const [videoUrl, setVideoUrl] = useState('');
 
   const select = (node: HTMLElement | null) => {
     activeRef.current?.removeAttribute('data-editor-selected');
     activeRef.current = node;
-    if (!node) { setKind(null); return; }
+    if (!node) { setSelected(false); return; }
     node.setAttribute('data-editor-selected', 'true');
-    setKind(node.dataset.blogMedia === 'video' ? 'video' : 'image');
+    setSelected(true);
     setDetails({
       width: Number.parseInt(node.style.width, 10) || 100,
       align: (['left', 'center', 'right'].includes(node.dataset.blogAlign || '') ? node.dataset.blogAlign : 'center') as Alignment,
       alt: node.querySelector('img')?.getAttribute('alt') || '',
-      caption: node.querySelector('figcaption')?.textContent || '',
     });
   };
 
@@ -121,14 +118,14 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
         select(target);
         onChange();
       } else {
-        const figure = editorFigure('image');
+        const figure = editorImageFigure();
         const img = document.createElement('img');
         img.src = src;
         img.alt = '';
         figure.append(img);
         placeFigure(figure, range);
       }
-      setNotice('Image inserted. Select it to resize, crop or add a caption.');
+      setNotice('Image inserted. Select it to resize, crop, align or add alt text.');
     } catch (err) {
       if (activeTask.current) setError(err instanceof Error ? err.message : 'Image upload failed.');
     } finally {
@@ -143,7 +140,7 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
     activeTask.current = true;
     if (!root) return;
     const onPointer = (e: Event) => {
-      const target = e.target instanceof Element ? e.target.closest<HTMLElement>('figure[data-blog-media]') : null;
+      const target = e.target instanceof Element ? e.target.closest<HTMLElement>('figure[data-blog-media="image"]') : null;
       select(target && root.contains(target) ? target : null);
     };
     const onPaste = (e: ClipboardEvent) => {
@@ -187,12 +184,6 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
     figure.style.width = next.width + '%';
     const img = figure.querySelector('img');
     if (img) img.alt = next.alt;
-    const oldCaption = figure.querySelector('figcaption');
-    if (next.caption.trim()) {
-      const caption = oldCaption || document.createElement('figcaption');
-      caption.textContent = next.caption;
-      if (!oldCaption) figure.append(caption);
-    } else oldCaption?.remove();
     onChange();
   };
 
@@ -201,28 +192,9 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
     fileInput.current?.click();
   };
 
-  const insertVideo = () => {
-    const src = blogEmbedUrl(videoUrl);
-    if (!src) { setError('Paste a valid HTTPS YouTube video link.'); return; }
-    try {
-      const figure = editorFigure('video');
-      const iframe = document.createElement('iframe');
-      iframe.src = src;
-      iframe.title = 'YouTube video';
-      iframe.loading = 'lazy';
-      iframe.allowFullscreen = true;
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      figure.append(iframe);
-      placeFigure(figure, selection.current?.cloneRange() || null);
-      setError('');
-      setAddVideo(false);
-      setVideoUrl('');
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not insert video.'); }
-  };
-
   const control = 'inline-flex min-h-8 items-center gap-1.5 rounded-md border border-[#E8DDD0] bg-white px-2.5 text-xs font-semibold text-[#2B2521] hover:bg-[#FAF6F0] disabled:opacity-60';
   return (
-    <div className="space-y-2 border-b border-[#E8DDD0] bg-[#FAF6F0] p-2.5" aria-label="Article media">
+    <div className="space-y-2 border-b border-[#E8DDD0] bg-[#FAF6F0] p-2.5" aria-label="Article images">
       <input ref={fileInput} type="file" accept={acceptedTypes.join(',')} hidden
         onChange={e => {
           const file = e.target.files?.[0];
@@ -233,23 +205,11 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
         <button type="button" className={control} disabled={busy} onMouseDown={e => e.preventDefault()} onClick={() => filePicker(null)}>
           <ImagePlus size={15} aria-hidden="true" />{busy ? 'Uploading…' : 'Insert image'}
         </button>
-        <button type="button" className={control} onMouseDown={e => e.preventDefault()} onClick={() => setAddVideo(x => !x)}>
-          <Play size={14} aria-hidden="true" /> Embed YouTube
-        </button>
         <span className="text-xs text-[#66574C]">Insert at your cursor, or drop in an image.</span>
       </div>
-      {addVideo && (
-        <div className="flex flex-wrap gap-2">
-          <input type="url" aria-label="YouTube video URL" placeholder="https://www.youtube.com/watch?v=…"
-            className="min-w-44 flex-1 rounded border border-[#E8DDD0] bg-white px-2 py-1.5 text-xs" value={videoUrl}
-            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); insertVideo(); } }} onChange={e => setVideoUrl(e.target.value)} />
-          <button type="button" className={control} onClick={insertVideo}>Insert video</button>
-        </div>
-      )}
-      {kind && (
+      {selected && (
         <div className="flex flex-col gap-2 rounded-lg border border-[#E8DDD0] bg-white p-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            {kind === 'image' && <>
               <label className="flex items-center gap-1.5 font-semibold">
                 <MoveHorizontal size={15} aria-hidden="true" /> Image width
                 <input aria-label="Image width" type="range" min="25" max="100" step="5" value={details.width}
@@ -262,19 +222,14 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
                 if (target && url) setCrop({ url, target });
               }}><Crop size={15} aria-hidden="true" /> Crop / adjust</button>
               <button type="button" disabled={busy} className={control} onClick={() => filePicker(activeRef.current)}>Replace</button>
-            </>}
-            <button type="button" className={control} aria-label="Remove selected media" onClick={() => {
+            <button type="button" className={control} aria-label="Remove selected image" onClick={() => {
               activeRef.current?.remove(); select(null); onChange();
             }}><Trash2 size={14} aria-hidden="true" /> Remove</button>
           </div>
-          {kind === 'image' && <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label className="grid gap-1">Alt text
               <input className="min-w-0 rounded border border-[#E8DDD0] p-1.5" maxLength={220}
                 value={details.alt} onChange={e => changeDetails({ ...details, alt: e.target.value })} />
-            </label>
-            <label className="grid gap-1">Caption
-              <input className="min-w-0 rounded border border-[#E8DDD0] p-1.5" maxLength={500}
-                value={details.caption} onChange={e => changeDetails({ ...details, caption: e.target.value })} />
             </label>
             <label className="grid gap-1">Image alignment
               <select className="rounded border border-[#E8DDD0] p-1.5" value={details.align}
@@ -282,7 +237,7 @@ export function BlogMediaControls({ editor, selection, onChange }: Props) {
                 <option value="left">Left</option><option value="center">Center</option><option value="right">Right</option>
               </select>
             </label>
-          </div>}
+          </div>
         </div>
       )}
       {error && <p role="alert" className="m-0 text-xs text-red-800">{error}</p>}

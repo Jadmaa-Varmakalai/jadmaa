@@ -162,8 +162,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}
               </div>
               <button type="button" className="ws-button ws-button-primary" onClick={onClaim}>
-                <span className="ws-label-desktop">{offer.ctaText || `REGISTER NOW – ${priceLabel}`}</span>
-                <span className="ws-label-mobile">Register Now</span><ArrowRight size={20} aria-hidden="true" />
+                <span>Register Now</span><ArrowRight size={20} aria-hidden="true" />
               </button>
               <button type="button" className="ws-button ws-button-secondary" onClick={onBrowseMore}>
                 View Details <ArrowDown size={17} aria-hidden="true" />
@@ -177,7 +176,6 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
               <h2>Varma Aasan Bojagarajan</h2>
               <p>Founder, JADMAA Varmakalai · 15+ years of Varmakalai training experience.</p>
             </div>
-            <span className="ws-seat-badge">{seatsText}</span>
           </div>
         </div>
       </div>
