@@ -10,17 +10,15 @@ type CampaignArtwork = {
 };
 
 export function resolveCampaignImage(offer: CampaignArtwork): string {
-  const isFeaturedWorkshop = offer.slug?.toLowerCase() === 'workshop';
+  // This specific workshop uses the approved campaign portrait even when
+  // an older production row still references legacy uploaded artwork.
+  if (offer.slug?.trim().toLowerCase() === 'workshop') return WORKSHOP_PORTRAIT;
   const candidates = [
     offer.bannerImageUrl, offer.popupImageUrl, offer.mobileImageUrl, offer.course?.thumbnailUrl,
   ];
   for (const candidate of candidates) {
     const url = candidate?.trim();
-    if (!url) continue;
-    // Do not let the featured workshop's old bundled artwork override its new portrait.
-    const imageName = url.split(/[?#]/, 1)[0].split('/').pop() || '';
-    if (isFeaturedWorkshop && /^(pose-dab-red|hero-kick-action-transparent)(?:[.-]|$)/i.test(imageName)) continue;
-    return url;
+    if (url) return url;
   }
-  return isFeaturedWorkshop ? WORKSHOP_PORTRAIT : DEFAULT_CAMPAIGN_IMAGE;
+  return DEFAULT_CAMPAIGN_IMAGE;
 }

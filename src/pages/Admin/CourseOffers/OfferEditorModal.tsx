@@ -683,14 +683,26 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
 
               {/* One artwork source for all campaign placements */}
               <div className="pt-4 border-t border-gray-200">
-                <CampaignImageUploader
-                  label="Campaign Image"
-                  sublabel="Used on the admin card, promotional popup, and desktop and mobile landing page."
-                  recommendedAspect="Portrait or landscape"
-                  expectedAspect="any"
-                  value={bannerImageUrl}
-                  onChange={setBannerImageUrl}
-                />
+                {slug.trim().toLowerCase() === 'workshop' ? (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold text-gray-700">Campaign Image</p>
+                    <img
+                      className="h-32 w-24 object-contain"
+                      src={resolveCampaignImage({ slug })}
+                      alt="Approved workshop portrait of Varma Aasan Bojagarajan"
+                    />
+                    <p className="mt-2 text-xs text-gray-500">This workshop uses its original campaign portrait.</p>
+                  </div>
+                ) : (
+                  <CampaignImageUploader
+                    label="Campaign Image"
+                    sublabel="Used on the admin card, promotional popup, and desktop and mobile landing page."
+                    recommendedAspect="Portrait or landscape"
+                    expectedAspect="any"
+                    value={bannerImageUrl}
+                    onChange={setBannerImageUrl}
+                  />
+                )}
               </div>
 
               {/* 2b. Master Editorial Landing Page Typography & Presentation */}

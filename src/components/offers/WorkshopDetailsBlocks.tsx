@@ -100,14 +100,14 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails }> = (
               Introductory session only (continued practice required for full mastery). Registration closes <strong className="text-[#FBBF24]">23 January 2027</strong> • {offer?.eventDate ? <>Event date: <strong className="text-[#FBBF24]">{formatCampaignEventDate(offer.eventDate)}</strong> • Venue: <strong className="text-[#FBBF24]">To be announced</strong></> : <>Date &amp; Venue: <strong className="text-[#FBBF24]">To be announced</strong></>}. Open to beginners, enthusiasts, children (with parent/guardian consent), youth, men &amp; women, fitness seekers, and fellow practitioners.
             </p>
           </div>
-          <details className="ws-disclosure">
-            <summary className="ws-accordion-trigger">
+          <details open className="ws-disclosure ws-content-section">
+            <summary className="ws-accordion-trigger" aria-controls="workshop-topics-panel">
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
                 <span>Topics Covered in This Session</span>
                 <ChevronDown aria-hidden="true" />
               </h2>
             </summary>
-            <div className="ws-accordion-panel ws-topics-panel">
+            <div id="workshop-topics-panel" className="ws-accordion-panel ws-topics-panel">
               <div className="ws-learning-list bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {LEARNING_TOPICS.map((topic) => (
@@ -125,14 +125,14 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails }> = (
 
       <section id="workshop-guidelines" className="ws-section ws-batches ws-accordion-section scroll-mt-24 bg-[#180B08] border-t border-[#D97706]/20 text-left">
         <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-          <details className="ws-disclosure">
-            <summary className="ws-accordion-trigger">
+          <details open className="ws-disclosure ws-content-section">
+            <summary className="ws-accordion-trigger" aria-controls="workshop-guidelines-panel">
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
                 <span>Guidelines</span>
                 <ChevronDown aria-hidden="true" />
               </h2>
             </summary>
-            <div className="ws-accordion-panel">
+            <div id="workshop-guidelines-panel" className="ws-accordion-panel">
               <div className="ws-policy bg-[#24100C]/90 p-4 sm:p-5 rounded-2xl border border-[#D97706]/30 space-y-2 text-xs sm:text-sm text-[#E8DDD0]/80">
                 <div className="flex items-center gap-2 font-bold text-[#FAF6F0]">
                   <ShieldAlert className="w-4 h-4 text-[#F59E0B]" />
@@ -151,14 +151,14 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails }> = (
 
       <section id="workshop-batches" className="ws-section ws-batches ws-accordion-section scroll-mt-24 bg-[#180B08] border-t border-[#D97706]/20 text-left">
         <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-          <details className="ws-disclosure">
-            <summary className="ws-accordion-trigger">
+          <details open className="ws-disclosure ws-content-section">
+            <summary className="ws-accordion-trigger" aria-controls="workshop-batches-panel">
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
                 <span>Workshop Batches</span>
                 <ChevronDown aria-hidden="true" />
               </h2>
             </summary>
-            <div className="ws-accordion-panel">
+            <div id="workshop-batches-panel" className="ws-accordion-panel">
               <div className="ws-section-intro space-y-1">
                 <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
                   {checkout.enabled ? 'For this workshop, batches are allocated in confirmed payment order. Your batch appears in your dashboard and confirmation email.' : 'Batch number and timing are shared after payment verification.'}
