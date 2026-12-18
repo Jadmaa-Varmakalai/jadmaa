@@ -270,7 +270,9 @@ function getEmbeddedTamilFontBase64(): string {
     path.join(process.cwd(), 'public', 'fonts', 'NotoSansTamil-Bold.ttf'),
     path.join('/opt/jadmaa/backend', 'public', 'fonts', 'NotoSansTamil-Bold.ttf'),
     path.join('/var/www/jadmaa/frontend', 'fonts', 'NotoSansTamil-Bold.ttf'),
-    path.join(__dirname, '..', '..', '..', 'public', 'fonts', 'NotoSansTamil-Bold.ttf'),
+    ...(typeof __dirname !== 'undefined'
+      ? [path.join(__dirname, '..', '..', '..', 'public', 'fonts', 'NotoSansTamil-Bold.ttf')]
+      : []),
     path.resolve(process.cwd(), '..', 'public', 'fonts', 'NotoSansTamil-Bold.ttf')
   ];
   for (const p of candidates) {

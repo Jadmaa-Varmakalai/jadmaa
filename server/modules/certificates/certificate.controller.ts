@@ -155,7 +155,9 @@ export const renderCertificateHtml = async (req: Request, res: Response) => {
       path.resolve(process.cwd(), 'public', 'certificate-template.html'),
       path.resolve(process.cwd(), 'dist', 'certificate-template.html'),
       '/var/www/jadmaa/frontend/certificate-template.html',
-      path.resolve(__dirname, '../../public/certificate-template.html')
+      ...(typeof __dirname !== 'undefined'
+        ? [path.resolve(__dirname, '../../public/certificate-template.html')]
+        : [])
     ];
 
     let templateHtml = '';
