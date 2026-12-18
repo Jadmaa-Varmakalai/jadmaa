@@ -118,7 +118,7 @@ export function sanitizeInlineStyles(html: string): string {
  */
 export function isHtmlBlogContent(content: string): boolean {
   if (!content) return false;
-  return /<(?:p|div|span|h[1-6]|b|strong|i|em|u|s|ul|ol|li|br|a|blockquote|font|table|img)\b[^>]*>/i.test(content);
+  return /<(?:p|div|span|h[1-6]|b|strong|i|em|u|s|ul|ol|li|br|a|blockquote|font|table|img|figure|figcaption|iframe|hr)\b[^>]*>/i.test(content);
 }
 
 /**

@@ -1,5 +1,44 @@
 import { BrevoService } from './brevo.service.js';
 import { prisma } from '../../db.js';
+import { deliverAdminNotification } from './admin-notification.js';
+
+function escapeEmailHtml(value: string) {
+  return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+}
+
+function notifyAdmins(event: string, subject: string, htmlContent: string) {
+  return deliverAdminNotification({
+    configuredRecipients: process.env.ADMIN_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || '',
+    listActiveAdmins: async () => {
+      const admins = await prisma.user.findMany({
+        where: { role: { in: ['ADMIN', 'SUPER_ADMIN'] }, isActive: true },
+        select: { email: true },
+      });
+      return admins.map(admin => admin.email).filter(Boolean);
+    },
+    send: recipient => BrevoService.sendTransactionalEmail(recipient, subject, htmlContent),
+    onAccepted: elapsedMs => console.info(`[EmailService] ${event} admin notification accepted by provider in ${elapsedMs}ms`),
+    onFailure: (reason, elapsedMs) => console.warn(`[EmailService] ${event} admin notification not accepted after ${elapsedMs}ms: ${reason}`),
+    onLookupFailure: () => console.warn(`[EmailService] ${event}: could not look up additional admin recipients`),
+  });
+}
+
+export function sendRegistrationAdminNotificationEmail(params: {
+  name: string;
+  email: string;
+  phone?: string | null;
+  appliedAsInstructor: boolean;
+}) {
+  const escape = escapeEmailHtml;
+  const kind = params.appliedAsInstructor ? 'Instructor application' : 'Student registration';
+  return notifyAdmins('Account registration', `JADMAA: New ${kind.toLowerCase()}`, `
+    <h2>New ${kind.toLowerCase()}</h2>
+    <p><strong>Name:</strong> ${escape(params.name)}</p>
+    <p><strong>Email:</strong> ${escape(params.email)}</p>
+    ${params.phone ? `<p><strong>Phone:</strong> ${escape(params.phone)}</p>` : ''}
+    <p>This account registration was completed on JADMAA Varmakalai.</p>
+  `);
+}
 
 export const sendPasswordResetEmail = async (email: string, resetUrl: string, name: string): Promise<{success: boolean, reason?: string}> => {
   try {
@@ -331,36 +370,6 @@ export const sendEnquiryAdminNotificationEmail = async (
   try {
     const { name, phone, email, category, typeLabel, courseTitle, location, message } = params;
 
-    // Collect recipient admin emails
-    const adminEmails: Set<string> = new Set();
-
-    const envAdmin = (process.env.ADMIN_NOTIFICATION_EMAIL || process.env.ADMIN_EMAIL || '').trim();
-    if (envAdmin) {
-      envAdmin.split(',').forEach((e) => {
-        const trimmed = e.trim();
-        if (trimmed) adminEmails.add(trimmed);
-      });
-    }
-
-    try {
-      const dbAdmins = await prisma.user.findMany({
-        where: {
-          role: { in: ['ADMIN', 'SUPER_ADMIN'] },
-          isActive: true,
-        },
-        select: { email: true },
-      });
-      dbAdmins.forEach((admin) => {
-        if (admin.email) adminEmails.add(admin.email.trim());
-      });
-    } catch (dbErr) {
-      console.warn('[EmailService] Could not fetch admin users from DB:', dbErr);
-    }
-
-    if (adminEmails.size === 0) {
-      adminEmails.add('info@jadmaa.com');
-    }
-
     const frontendUrl = process.env.FRONTEND_URL || 'https://jadmaa.com';
     const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
@@ -384,12 +393,12 @@ export const sendEnquiryAdminNotificationEmail = async (
             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
               <tr>
                 <td style="padding: 6px 0; color: #666; width: 140px;"><strong>Name:</strong></td>
-                <td style="padding: 6px 0; color: #111; font-weight: 600;">${name}</td>
+                <td style="padding: 6px 0; color: #111; font-weight: 600;">${escapeEmailHtml(name)}</td>
               </tr>
               <tr>
                 <td style="padding: 6px 0; color: #666;"><strong>Phone / WhatsApp:</strong></td>
                 <td style="padding: 6px 0; color: #111; font-weight: 600;">
-                  <a href="tel:${phone}" style="color: #2B2521; text-decoration: none;">${phone}</a>
+                  <a href="tel:${phone.replace(/[^0-9+]/g, '')}" style="color: #2B2521; text-decoration: none;">${escapeEmailHtml(phone)}</a>
                   &nbsp;
                   <a href="https://wa.me/${phone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #25D366; font-size: 12px; font-weight: bold; text-decoration: underline;">(Chat on WhatsApp)</a>
                 </td>
@@ -397,29 +406,29 @@ export const sendEnquiryAdminNotificationEmail = async (
               ${email ? `
               <tr>
                 <td style="padding: 6px 0; color: #666;"><strong>Email:</strong></td>
-                <td style="padding: 6px 0; color: #111;"><a href="mailto:${email}" style="color: #B12B2B;">${email}</a></td>
+                <td style="padding: 6px 0; color: #111;"><a href="mailto:${encodeURIComponent(email)}" style="color: #B12B2B;">${escapeEmailHtml(email)}</a></td>
               </tr>
               ` : ''}
               <tr>
                 <td style="padding: 6px 0; color: #666;"><strong>Enquiry Type:</strong></td>
-                <td style="padding: 6px 0; color: ${badgeColor}; font-weight: 600;">${typeLabel}</td>
+                <td style="padding: 6px 0; color: ${badgeColor}; font-weight: 600;">${escapeEmailHtml(typeLabel)}</td>
               </tr>
               ${courseTitle ? `
               <tr>
                 <td style="padding: 6px 0; color: #666;"><strong>Selected Course:</strong></td>
-                <td style="padding: 6px 0; color: #111; font-weight: 600;">${courseTitle}</td>
+                <td style="padding: 6px 0; color: #111; font-weight: 600;">${escapeEmailHtml(courseTitle)}</td>
               </tr>
               ` : ''}
               ${location ? `
               <tr>
                 <td style="padding: 6px 0; color: #666;"><strong>Preferred Location:</strong></td>
-                <td style="padding: 6px 0; color: #111; font-weight: 600;">📍 ${location}</td>
+                <td style="padding: 6px 0; color: #111; font-weight: 600;">📍 ${escapeEmailHtml(location)}</td>
               </tr>
               ` : ''}
               ${message ? `
               <tr>
                 <td style="padding: 6px 0; color: #666; vertical-align: top;"><strong>Message:</strong></td>
-                <td style="padding: 6px 0; color: #333; line-height: 1.5;">${message}</td>
+                <td style="padding: 6px 0; color: #333; line-height: 1.5;">${escapeEmailHtml(message)}</td>
               </tr>
               ` : ''}
               <tr>
@@ -443,17 +452,7 @@ export const sendEnquiryAdminNotificationEmail = async (
       </div>
     `;
 
-    console.log(`[EmailService] Sending enquiry alert to admins: ${Array.from(adminEmails).join(', ')}`);
-
-    await Promise.allSettled(
-      Array.from(adminEmails).map(adminEmail =>
-        BrevoService.sendTransactionalEmail(adminEmail, subject, htmlContent).catch((err) => {
-          console.error(`[EmailService] Error sending enquiry alert to admin ${adminEmail}:`, err);
-        })
-      )
-    );
-
-    return { success: true };
+    return await notifyAdmins('Website enquiry', subject, htmlContent);
   } catch (error: any) {
     console.error('[EmailService] Error sending enquiry admin notification:', error);
     return { success: false, reason: error.message };
@@ -479,7 +478,7 @@ export const sendEnquiryUserAcknowledgementEmail = async (
     }
 
     const frontendUrl = process.env.FRONTEND_URL || 'https://jadmaa.com';
-    const subject = `✨ Thank you for contacting JADMAA Varmakalai: ${typeLabel}`;
+    const subject = `✨ Thank you for contacting JADMAA Varmakalai: ${escapeEmailHtml(typeLabel)}`;
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eaeaea; border-radius: 8px; overflow: hidden; color: #2B2521;">
         <div style="background-color: #B12B2B; padding: 24px; text-align: center; color: white;">
@@ -489,10 +488,10 @@ export const sendEnquiryUserAcknowledgementEmail = async (
 
         <div style="padding: 24px;">
           <p style="font-size: 16px; margin-top: 0; line-height: 1.5;">
-            Dear <strong>${name}</strong>,
+            Dear <strong>${escapeEmailHtml(name)}</strong>,
           </p>
           <p style="font-size: 14px; line-height: 1.6; color: #4A4A4A;">
-            Thank you for reaching out to JADMAA Varmakalai. We have successfully received your enquiry regarding <strong>${typeLabel}</strong>.
+            Thank you for reaching out to JADMAA Varmakalai. We have successfully received your enquiry regarding <strong>${escapeEmailHtml(typeLabel)}</strong>.
           </p>
 
           <div style="background-color: #FBF8F5; border: 1px solid #EFE8E0; border-radius: 6px; padding: 16px; margin: 20px 0;">
@@ -500,24 +499,24 @@ export const sendEnquiryUserAcknowledgementEmail = async (
             <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
               <tr>
                 <td style="padding: 4px 0; color: #666; width: 130px;"><strong>Interest:</strong></td>
-                <td style="padding: 4px 0; color: #111; font-weight: 600;">${typeLabel}</td>
+                <td style="padding: 4px 0; color: #111; font-weight: 600;">${escapeEmailHtml(typeLabel)}</td>
               </tr>
               ${courseTitle ? `
               <tr>
                 <td style="padding: 4px 0; color: #666;"><strong>Course:</strong></td>
-                <td style="padding: 4px 0; color: #111;">${courseTitle}</td>
+                <td style="padding: 4px 0; color: #111;">${escapeEmailHtml(courseTitle)}</td>
               </tr>
               ` : ''}
               ${location ? `
               <tr>
                 <td style="padding: 4px 0; color: #666;"><strong>Branch / City:</strong></td>
-                <td style="padding: 4px 0; color: #111;">📍 ${location}</td>
+                <td style="padding: 4px 0; color: #111;">📍 ${escapeEmailHtml(location)}</td>
               </tr>
               ` : ''}
               ${phone ? `
               <tr>
                 <td style="padding: 4px 0; color: #666;"><strong>Contact Phone:</strong></td>
-                <td style="padding: 4px 0; color: #111;">${phone}</td>
+                <td style="padding: 4px 0; color: #111;">${escapeEmailHtml(phone)}</td>
               </tr>
               ` : ''}
             </table>
@@ -550,9 +549,7 @@ export const sendEnquiryUserAcknowledgementEmail = async (
       </div>
     `;
 
-    console.log(`[EmailService] Sending enquiry confirmation to customer: ${email}`);
-    await BrevoService.sendTransactionalEmail(email, subject, htmlContent);
-    return { success: true };
+    return await BrevoService.sendTransactionalEmail(email, subject, htmlContent);
   } catch (error: any) {
     console.error('[EmailService] Error sending enquiry acknowledgement to customer:', error);
     return { success: false, reason: error.message };

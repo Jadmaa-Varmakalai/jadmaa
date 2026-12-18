@@ -1,3 +1,4 @@
+import { COURSES_TITLE, COURSES_DESCRIPTION } from '../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
@@ -100,8 +101,8 @@ export const Courses: React.FC = () => {
   return (
     <>
       <SEO 
-        title="Varmakalai Courses & Certification Online | JADMAA Academy"
-        description="Enroll in authentic Varmakalai online courses, foundational vital points training, and in-person branch programs in Thanjavur, Kumbakonam & Ariyalur."
+        title={COURSES_TITLE}
+        description={COURSES_DESCRIPTION}
         keywords="varmakalai course online, learn varma points, varmakalai certification, tamil traditional martial arts course, adimurai training"
         url="/courses"
       />

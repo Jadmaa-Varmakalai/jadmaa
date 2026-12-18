@@ -1,3 +1,4 @@
+import { courseSearchDescription } from '../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { RichTextContent } from '../components/common/RichTextContent';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
@@ -318,7 +319,7 @@ export const CourseDetails: React.FC = () => {
     <>
       <SEO 
         title={(course as any).metaTitle || `${course.title} | JADMAA Varmakalai`}
-        description={(course as any).metaDesc || course.subtitle || course.description}
+        description={courseSearchDescription(course.slug, (course as any).metaDesc, course.subtitle || course.description)}
         keywords={(course as any).keywords || `varmakalai course, learn varmam, ${course.category?.toLowerCase() || 'martial arts'}, traditional tamil martial arts, self defence`}
         image={course.thumbnail}
         url={`/courses/${course.slug}`}
@@ -650,7 +651,7 @@ export const CourseDetails: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-5">
                   <ResponsiveImage 
                     src={course.instructor.avatar || '/images/logo-1.png'} 
-                    alt={instructorName}
+                    alt=""
                     width={80}
                     height={80}
                     aspectRatio="1/1"

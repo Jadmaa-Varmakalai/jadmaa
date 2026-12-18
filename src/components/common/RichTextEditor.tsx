@@ -13,6 +13,7 @@ import {
   Link2,
   RemoveFormatting,
   Undo2,
+  Redo2,
   Quote,
 } from 'lucide-react';
 import {
@@ -21,12 +22,15 @@ import {
   sanitizeInlineStyles,
   unescapeHtmlIfEncoded,
 } from '../../utils/richTextUtils';
+import { sanitizeBlogHtml } from '../../utils/blogHtml';
+import { BlogMediaControls } from './BlogMediaControls';
 
 interface RichTextEditorProps {
   value: string;
   onChange: (html: string) => void;
   placeholder?: string;
   minHeight?: string;
+  blogTools?: boolean;
 }
 
 const FONT_SIZES = [
@@ -60,6 +64,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   onChange,
   placeholder = 'Write your article content here...',
   minHeight = '240px',
+  blogTools = false,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const isInternalChange = useRef(false);
@@ -92,11 +97,18 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       isInternalChange.current = false;
       return;
     }
-    const normalized = normalizeInitialHtml(value);
+    const initial = normalizeInitialHtml(value);
+    const normalized = blogTools ? sanitizeBlogHtml(initial) : initial;
     if (el.innerHTML !== normalized) {
       el.innerHTML = normalized;
+      if (blogTools) {
+        el.querySelectorAll<HTMLElement>('figure[data-blog-media]').forEach(figure => {
+          figure.contentEditable = 'false';
+          figure.tabIndex = 0;
+        });
+      }
     }
-  }, [value]);
+  }, [blogTools, value]);
 
   const saveSelection = useCallback(() => {
     const sel = window.getSelection();
@@ -150,14 +162,16 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   const emitChange = useCallback(() => {
     if (!editorRef.current) return;
     const rawHtml = editorRef.current.innerHTML;
+    const hasMedia = blogTools && Boolean(editorRef.current.querySelector('img, iframe, hr'));
     const isEmpty =
       rawHtml === '<br>' ||
       rawHtml === '<p><br></p>' ||
       rawHtml.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u200B/g, '').trim() === '';
 
     isInternalChange.current = true;
-    onChange(isEmpty ? '' : convertFontTagsToSpans(rawHtml.replace(/\u200B/g, '')));
-  }, [onChange]);
+    const html = convertFontTagsToSpans(rawHtml.replace(/\u200B/g, ''));
+    onChange(isEmpty && !hasMedia ? '' : blogTools ? sanitizeBlogHtml(html) : html);
+  }, [blogTools, onChange]);
 
   const exec = (command: string, commandValue?: string) => {
     editorRef.current?.focus();
@@ -253,6 +267,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   };
 
   const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented) return;
     const htmlData = e.clipboardData.getData('text/html');
     if (htmlData) {
       e.preventDefault();
@@ -263,7 +278,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           .replace(/<!--[\s\S]*?-->/g, '')
           .replace(/\sclass\s*=\s*"[^"]*"/gi, '')
       );
-      document.execCommand('insertHTML', false, cleaned);
+      document.execCommand('insertHTML', false, blogTools ? sanitizeBlogHtml(cleaned) : cleaned);
       emitChange();
     }
   };
@@ -401,12 +416,27 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => exec('undo')} className={btnClass()} title="Undo">
           <Undo2 className="w-4 h-4" />
         </button>
+        {blogTools && (
+          <>
+            <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => exec('redo')} className={btnClass()} title="Redo">
+              <Redo2 className="w-4 h-4" />
+            </button>
+            <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => exec('insertHorizontalRule')} className={btnClass()} title="Insert divider">
+              <span className="px-1 text-xs font-bold">Divider</span>
+            </button>
+          </>
+        )}
       </div>
+
+      {blogTools && <BlogMediaControls editor={editorRef} selection={savedRangeRef} onChange={emitChange} />}
 
       {/* Editable Content Surface */}
       <div
         ref={editorRef}
         contentEditable
+        role="textbox"
+        aria-label={blogTools ? "Blog article body" : "Rich text content"}
+        aria-multiline="true"
         suppressContentEditableWarning
         onInput={emitChange}
         onBlur={emitChange}
@@ -415,7 +445,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         onPaste={handlePaste}
         data-placeholder={placeholder}
         style={{ minHeight }}
-        className="jadmaa-article-content max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline"
+        className="jadmaa-article-content jadmaa-editor-content max-h-[520px] overflow-y-auto p-4 text-sm text-gray-800 leading-relaxed focus:outline-none prose prose-sm max-w-none [&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_blockquote]:border-l-4 [&_blockquote]:border-jadmaa-red [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-gray-600 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-jadmaa-red [&_a]:underline"
       />
     </div>
   );

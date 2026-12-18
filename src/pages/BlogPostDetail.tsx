@@ -10,6 +10,7 @@ import { blogApi, cleanSlug } from "../lib/api/blogApi";
 import type { BlogPost } from '../lib/api/blogApi';
 import { useAuth } from '../context/AuthContext';
 import ReactMarkdown from 'react-markdown';
+import { sanitizeBlogHtml } from '../utils/blogHtml';
 import { RichTextContent } from '../components/common/RichTextContent';
 import { normalizeBlogContentForDisplay, stripHtmlTags } from '../utils/richTextUtils';
 
@@ -247,6 +248,7 @@ export const BlogPostDetail: React.FC = () => {
                 {blog.excerpt && blog.excerpt.trim() && (
                   <RichTextContent
                     content={blog.excerpt}
+                    sanitizeBlog
                     className="jadmaa-article-content"
                   />
                 )}
@@ -255,7 +257,7 @@ export const BlogPostDetail: React.FC = () => {
                   isHtmlContent ? (
                     <div 
                       className="jadmaa-article-content pt-4 border-t border-[#F0F0F0]"
-                      dangerouslySetInnerHTML={{ __html: cleanedContent }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(cleanedContent) }}
                     />
                   ) : (
                     <div className="prose max-w-none text-[#334155] leading-[1.8] pt-4 border-t border-[#F0F0F0]">

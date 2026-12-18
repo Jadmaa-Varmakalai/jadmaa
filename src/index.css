@@ -913,6 +913,17 @@ html.mobile-desktop-mode body {
   }
 }
 
+/* Inline article media is independent of the blog cover template. */
+.jadmaa-article-content figure[data-blog-media] { width: 100%; max-width: 100%; margin: 1.15em auto; }
+.jadmaa-article-content figure[data-blog-align="left"] { margin-left: 0; margin-right: auto; }
+.jadmaa-article-content figure[data-blog-align="right"] { margin-left: auto; margin-right: 0; }
+.jadmaa-article-content figure[data-blog-media] img { display: block; width: 100%; height: auto; margin: 0; border-radius: .55rem; }
+.jadmaa-article-content figure[data-blog-media] figcaption { margin-top: .4rem; color: #66574c; text-align: center; font-size: .84rem; line-height: 1.4; }
+.jadmaa-article-content figure[data-blog-media="video"] iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: .55rem; }
+.jadmaa-editor-content figure[data-blog-media] { cursor: pointer; }
+.jadmaa-editor-content figure[data-blog-media] iframe { pointer-events: none; }
+.jadmaa-editor-content figure[data-editor-selected="true"] { outline: 2px solid #b12b2b; outline-offset: 3px; }
+
 /* Keep the compact menu on portrait tablets; show the desktop menu when
    a landscape tablet has enough horizontal room for navigation. */
 .jadmaa-nav-desktop { display: none; }

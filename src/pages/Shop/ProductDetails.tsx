@@ -1,3 +1,4 @@
+import { productSearchDescription } from '../../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { RichTextContent } from '../../components/common/RichTextContent';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -213,7 +214,7 @@ export const ProductDetails: React.FC = () => {
     <>
       <SEO
         title={(product as any).metaTitle || `${product.name} | JADMAA Official Store`}
-        description={(product as any).metaDesc || product.description?.slice(0, 160)}
+        description={productSearchDescription(product.slug, (product as any).metaDesc, product.description)}
         keywords={(product as any).keywords || `${product.name}, varmakalai store, martial arts books`}
         image={currentImage}
         url={`/products/${product.slug}`}
@@ -222,7 +223,7 @@ export const ProductDetails: React.FC = () => {
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: product.name,
-          description: product.description?.slice(0, 160),
+          description: productSearchDescription(product.slug, (product as any).metaDesc, product.description),
           image: currentImage,
           sku: product.sku,
           offers: {
@@ -315,6 +316,8 @@ export const ProductDetails: React.FC = () => {
                       key={idx}
                       type="button"
                       onClick={() => setSelectedImageIndex(idx)}
+                      aria-label={`Show image ${idx + 1} of ${images.length} for ${product.name}`}
+                      aria-pressed={selectedImageIndex === idx}
                       className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border-2 transition cursor-pointer flex-shrink-0 bg-white p-1 ${
                         selectedImageIndex === idx
                           ? 'border-[#B12B2B] shadow-2xs'
@@ -323,7 +326,7 @@ export const ProductDetails: React.FC = () => {
                     >
                       <ResponsiveImage
                         src={img}
-                        alt={`thumb-${idx}`}
+                        alt=""
                         width={60}
                         height={60}
                         aspectRatio="1/1"

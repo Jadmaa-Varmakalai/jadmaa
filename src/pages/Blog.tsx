@@ -1,3 +1,4 @@
+import { BLOG_TITLE, BLOG_DESCRIPTION } from '../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
@@ -54,8 +55,8 @@ export const Blog: React.FC = () => {
   return (
     <>
       <SEO 
-        title="Blog & Educational Guides | JADMAA"
-        description="Comprehensive guides on traditional vital points therapy, martial arts history, and wellness techniques from JADMAA masters."
+        title={BLOG_TITLE}
+        description={BLOG_DESCRIPTION}
         keywords="wellness articles, traditional martial arts, vital points therapy, self defence techniques, jadmaa blog"
         url="/blog"
       />

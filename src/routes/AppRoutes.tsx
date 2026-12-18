@@ -1,6 +1,8 @@
 import React, { useEffect, Suspense, lazy } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
 import { ProtectedRoute } from '../components/app/ProtectedRoute';
+import { canonicalCoursePath, classifyLegacyRoute } from '../lib/legacyRoutes';
+import { fetchApi } from '../lib/api/apiClient';
 import { AppLayout } from '../layouts/AppLayout';
 
 // Eagerly loaded for instantaneous first paint & LCP
@@ -57,6 +59,36 @@ const PageLoader: React.FC = () => (
     <div className="w-9 h-9 rounded-full border-3 border-[#B12B2B]/20 border-t-[#B12B2B] animate-spin" />
   </div>
 );
+
+const UnavailablePage: React.FC = () => {
+  const { pathname } = useLocation();
+  const route = classifyLegacyRoute(pathname);
+  const exactSlug = route?.kind === 'lookup-course' ? route.slug : null;
+  const [lookup, setLookup] = React.useState<{ slug: string; found: boolean } | null>(null);
+  useEffect(() => {
+    if (!exactSlug) return;
+    let active = true;
+    fetchApi<{ data?: { slug: string }[] }>('/courses')
+      .then(result => {
+        if (active) setLookup({ slug: exactSlug, found: Boolean(result.data?.some(course => course.slug === exactSlug)) });
+      })
+      .catch(() => {
+        if (active) setLookup({ slug: exactSlug, found: false });
+      });
+    return () => { active = false; };
+  }, [exactSlug]);
+
+  if (exactSlug && lookup?.slug !== exactSlug) return <PageLoader />;
+  if (exactSlug && lookup?.found) return <Navigate to={canonicalCoursePath(exactSlug)} replace />;
+  const removed = route?.kind === 'gone';
+  return (
+    <main className="min-h-[55vh] bg-[#FAF6F0] flex flex-col justify-center items-center gap-4 p-6 text-center">
+      <h1 className="text-3xl font-bold">{removed ? 'Page removed' : 'Page not found'}</h1>
+      <p>{removed ? 'This page is no longer available.' : 'The link may be outdated or the page may have moved.'}</p>
+      <Link className="text-[#B12B2B] font-semibold underline" to="/courses">Browse current courses</Link>
+    </main>
+  );
+};
 
 // Intelligent admin root redirect preserving tab hash and search query params
 const AdminRootRedirect: React.FC = () => {
@@ -122,7 +154,6 @@ export const AppRoutes: React.FC = () => {
           <Route path="/my-orders" element={<Navigate to="/student/orders" replace />} />
 
           <Route path="/contact" element={<Contact />} />
-          <Route path="/careers" element={<Navigate to="/about" replace />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blogs" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPostDetail />} />
@@ -312,7 +343,7 @@ export const AppRoutes: React.FC = () => {
           } />
 
           {/* Catch-all Fallback */}
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<UnavailablePage />} />
         </Routes>
       </Suspense>
     </>

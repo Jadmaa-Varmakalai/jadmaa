@@ -24,6 +24,7 @@ import orderRoutes from './modules/orders/order.routes.js';
 import offerRoutes, { adminRouter as offerAdminRoutes } from './modules/offers/offer.routes.js';
 import certificateRoutes from './modules/certificates/certificate.routes.js';
 import { getSitemapXml, getRobotsTxt, botPrerenderMiddleware } from './modules/seo/seo.controller.js';
+import { createLegacyRouteMiddleware } from './modules/seo/legacyRoutes.middleware.js';
 import { getOptimizedImage, getBlogOgImage } from './modules/blog/blog.controller.js';
 import { initCourseAvailability } from './services/courseAvailability.service.js';
 import path from 'path';
@@ -216,6 +217,12 @@ app.use('/images', express.static(path.join(process.cwd(), 'public', 'images'), 
 // SEO: Dynamic sitemap.xml & robots.txt
 app.get('/sitemap.xml', getSitemapXml);
 app.get('/robots.txt', getRobotsTxt);
+
+// Retired and legacy URLs must resolve before bot rendering or the SPA shell.
+app.use(createLegacyRouteMiddleware(async slug => Boolean(await prisma.course.findFirst({
+  where: { slug, status: 'PUBLISHED' },
+  select: { slug: true },
+}))));
 
 // Bot Pre-render Middleware for Social & Search Crawlers
 app.use(botPrerenderMiddleware);

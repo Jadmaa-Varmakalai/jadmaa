@@ -155,6 +155,13 @@ interface SiteContentContextValue {
 
 const SiteContentContext = createContext<SiteContentContextValue | undefined>(undefined);
 
+// Normalize known legacy spellings in public CMS copy without rewriting stored content.
+function normalizeInstructorTitles(text: string): string {
+  return text
+    .replace(/\b(?:(?:Varma\s+)?Aasan\s+(?:Mr\.?\s+)?|Master\s+(?:Mr\.?\s+)?|Mr\.?\s+)?Bojagarajan\b/gi, 'Varma Aasan Bojagarajan')
+    .replace(/\b(?:(?:Thalaimai\s+)?Aasan\s*,?\s*|Master\s+)?R\.\s*(?:Aasan\s+)?Rajendran\b/gi, 'தலைமை ஆசான் ஆர். ராஜேந்திரன்');
+}
+
 export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useSettings();
 
@@ -163,7 +170,8 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const raw = settings[key];
       if (!raw || !raw.trim()) return fallback;
       const sanitized = sanitizePlainCmsText(raw, multiline);
-      return sanitized || fallback;
+      const value = sanitized || fallback;
+      return key.startsWith('home.') || key.startsWith('about.') ? normalizeInstructorTitles(value) : value;
     };
 
     return {
@@ -402,10 +410,10 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ],
       founder: {
         heading: clean('about.founder.heading', 'Meet Our Founder'),
-        photoCaption: 'Varma Aasan Bojagarajan with his master, Thalaimai Aasan R. Rajendran of Madurai',
+        photoCaption: 'Varma Aasan Bojagarajan with his master, தலைமை ஆசான் ஆர். ராஜேந்திரன் of Madurai',
         roleLabel: 'Founder & Chief Instructor',
         name: 'Varma Aasan Bojagarajan',
-        bio: 'JADMAA Varmakalai was founded by Varma Aasan Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, Thalaimai Aasan R. Rajendran of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
+        bio: 'JADMAA Varmakalai was founded by Varma Aasan Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, தலைமை ஆசான் ஆர். ராஜேந்திரன் of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
       },
       whyChooseHeading: 'Why Choose JADMAA Varmakalai?',
       whyChooseItems: [

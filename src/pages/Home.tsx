@@ -1,3 +1,4 @@
+import { HOME_SEO_TITLE, HOME_SEO_DESCRIPTION } from '../lib/seo/homeMetadata';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO, buildMedicalBusinessSchema } from '../components/common/SEO';
@@ -236,8 +237,8 @@ export const Home: React.FC = () => {
   return (
     <>
       <SEO 
-        title="JADMAA Varmakalai | Authentic Varmam Courses, Martial Arts & Siddha Therapy"
-        description="Learn authentic Varmakalai, traditional Tamil martial arts, and Siddha vital points therapy. Certified lineage courses & clinical healing in Thanjavur, Kumbakonam & Ariyalur."
+        title={HOME_SEO_TITLE}
+        description={HOME_SEO_DESCRIPTION}
         keywords="varmakalai course online, learn varma points, varmakalai training thanjavur, varmakalai treatment for back pain, tamil traditional martial arts, varmam self defence"
         url="/"
         schema={buildMedicalBusinessSchema()}
@@ -328,11 +329,11 @@ export const Home: React.FC = () => {
             <ScrollReveal immediate desktopDelayMs={100} className="lg:col-span-5 flex justify-center lg:justify-end items-end relative z-10 min-h-0 sm:min-h-[300px] lg:min-h-[420px] mt-4 sm:mt-6 lg:mt-0 pt-2 pb-1 lg:pt-2 lg:pb-0 lg:pl-8 xl:pl-12 lg:mr-0 xl:mr-0 overflow-visible">
               <div className="relative group cursor-pointer animate-float inline-flex justify-center w-full max-w-full text-center will-change-transform">
                 <picture className="block max-w-full">
-                  <source type="image/avif" srcSet="/images/optimized/hero-kick-action-transparent-386w.avif 386w, /images/optimized/hero-kick-action-transparent.avif 386w" />
-                  <source type="image/webp" srcSet="/images/optimized/hero-kick-action-transparent-386w.webp 386w, /images/optimized/hero-kick-action-transparent.webp 386w" />
+                  <source type="image/avif" srcSet="/images/optimized/varmakalai-raised-knee-stance-386w.avif 386w, /images/optimized/varmakalai-raised-knee-stance.avif 386w" />
+                  <source type="image/webp" srcSet="/images/optimized/varmakalai-raised-knee-stance-386w.webp 386w, /images/optimized/varmakalai-raised-knee-stance.webp 386w" />
                   <img 
-                    src="/images/optimized/hero-kick-action-transparent.webp" 
-                    alt="Varmakalai Practitioner Stance" 
+                    src="/images/optimized/varmakalai-raised-knee-stance.webp"
+                    alt="Varmakalai practitioner balancing in a raised-knee stance"
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
@@ -416,10 +417,10 @@ export const Home: React.FC = () => {
               <div className="absolute w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#B12B2B]/5 blur-3xl pointer-events-none -z-0" />
               <div className="relative z-10 w-full flex justify-center">
                 <picture>
-                  <source type="image/webp" srcSet="/images/pose-dab-red-transparent.webp" />
+                  <source type="image/webp" srcSet="/images/varmakalai-guard-stance-illustration.webp" />
                   <img 
-                    src="/images/pose-dab-red-transparent.png" 
-                    alt="Varmakalai practitioner demonstrating a traditional stance" 
+                    src="/images/varmakalai-guard-stance-illustration.png"
+                    alt="Illustration of a Varmakalai practitioner in an open-hand guard stance"
                     loading="lazy"
                     decoding="async"
                     className="h-[250px] sm:h-[320px] lg:h-[360px] max-w-full w-auto mx-auto object-contain object-top drop-shadow-[0_16px_36px_rgba(43,37,33,0.12)] hover:scale-[1.03] transition-transform duration-500 ease-out"
@@ -443,11 +444,11 @@ export const Home: React.FC = () => {
             <ScrollReveal className="lg:col-span-5 order-2 lg:order-2 flex justify-center items-center">
               <div className="relative group text-center">
                 <picture>
-                  <source type="image/avif" srcSet="/images/optimized/training-stance-576w.avif 576w, /images/optimized/training-stance.avif 576w" />
-                  <source type="image/webp" srcSet="/images/optimized/training-stance-576w.webp 576w, /images/optimized/training-stance.webp 576w" />
+                  <source type="image/avif" srcSet="/images/optimized/varmakalai-seated-training-stance-576w.avif 576w, /images/optimized/varmakalai-seated-training-stance.avif 576w" />
+                  <source type="image/webp" srcSet="/images/optimized/varmakalai-seated-training-stance-576w.webp 576w, /images/optimized/varmakalai-seated-training-stance.webp 576w" />
                   <img 
-                    src="/images/optimized/training-stance.webp" 
-                    alt="Traditional Varmakalai Training Stance at JADMAA" 
+                    src="/images/optimized/varmakalai-seated-training-stance.webp"
+                    alt="Varmakalai practitioner demonstrating a seated training stance"
                     loading="lazy"
                     decoding="async"
                     className="h-[250px] sm:h-[320px] lg:h-[360px] max-w-full w-auto mx-auto object-contain object-top drop-shadow-[0_16px_32px_rgba(43,37,33,0.18)] hover:scale-105 transition-transform duration-500 ease-out"
@@ -650,17 +651,17 @@ export const Home: React.FC = () => {
                 <picture>
                   <source
                     type="image/avif"
-                    srcSet="/images/optimized/wellness-transparent-360w.avif 360w, /images/optimized/wellness-transparent-480w.avif 480w, /images/optimized/wellness-transparent-682w.avif 682w, /images/optimized/wellness-transparent.avif 1024w"
+                    srcSet="/images/optimized/jadmaa-varmakalai-instructor-portrait-360w.avif 360w, /images/optimized/jadmaa-varmakalai-instructor-portrait-480w.avif 480w, /images/optimized/jadmaa-varmakalai-instructor-portrait-682w.avif 682w, /images/optimized/jadmaa-varmakalai-instructor-portrait.avif 1024w"
                     sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 420px"
                   />
                   <source
                     type="image/webp"
-                    srcSet="/images/optimized/wellness-transparent-360w.webp 360w, /images/optimized/wellness-transparent-480w.webp 480w, /images/optimized/wellness-transparent-682w.webp 682w, /images/optimized/wellness-transparent.webp 1024w"
+                    srcSet="/images/optimized/jadmaa-varmakalai-instructor-portrait-360w.webp 360w, /images/optimized/jadmaa-varmakalai-instructor-portrait-480w.webp 480w, /images/optimized/jadmaa-varmakalai-instructor-portrait-682w.webp 682w, /images/optimized/jadmaa-varmakalai-instructor-portrait.webp 1024w"
                     sizes="(max-width: 640px) 240px, (max-width: 1024px) 300px, 420px"
                   />
                   <img 
-                    src="/images/wellness-transparent.png" 
-                    alt="Traditional Varma therapy session at JADMAA Varmakalai" 
+                    src="/images/jadmaa-varmakalai-instructor-portrait.png"
+                    alt="JADMAA Varmakalai instructor in a traditional guard stance"
                     loading="lazy"
                     decoding="async"
                     className="h-[250px] sm:h-[320px] lg:h-[440px] xl:h-[480px] max-w-full w-auto mx-auto object-contain object-top rounded-xl drop-shadow-[0_16px_32px_rgba(43,37,33,0.14)] hover:scale-[1.03] transition-transform duration-500 ease-out"
@@ -853,7 +854,7 @@ export const Home: React.FC = () => {
                   </div>
                   <div className="pt-2 border-t border-[#E8DDD0] flex items-center space-x-3">
                     {t.avatar ? (
-                      <img src={t.avatar || '/images/logo-1.png'} alt={t.name} className="w-8 h-8 rounded-full object-cover" />
+                      <img src={t.avatar || '/images/logo-1.png'} alt="" className="w-8 h-8 rounded-full object-cover" />
                     ) : (
                       <div className="w-8 h-8 rounded-full bg-[#E8DDD0] flex items-center justify-center text-[#2B2521] font-bold text-sm">
                         {t.name.charAt(0)}

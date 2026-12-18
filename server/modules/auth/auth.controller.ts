@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { prisma } from '../../db.js';
 import { registerSchema, loginSchema } from './auth.validation.js';
 import { BrevoService } from '../../services/email/brevo.service.js';
-import { sendSessionReverifyOtpEmail } from '../../services/email/email.service.js';
+import { sendRegistrationAdminNotificationEmail, sendSessionReverifyOtpEmail } from '../../services/email/email.service.js';
 import { invalidateUserCache } from '../../middleware/auth.middleware.js';
 import { getJwtSecret, getJwtRefreshSecret, hashToken } from '../../config/security.js';
 
@@ -127,9 +127,19 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    await BrevoService.addContactToMarketingList(user.email, user.name).catch((err) => {
-      console.error('[AuthController] Failed to add contact to Brevo marketing list:', err);
-    });
+    // Notify immediately through the transactional transport, not through
+    // marketing automation. Keep failures separate from the persisted signup.
+    await Promise.allSettled([
+      sendRegistrationAdminNotificationEmail({
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        appliedAsInstructor: !!applyAsInstructor,
+      }),
+      BrevoService.addContactToMarketingList(user.email, user.name).catch((err) => {
+        console.error('[AuthController] Failed to add contact to Brevo marketing list:', err);
+      }),
+    ]);
 
     res.json({
       success: true,

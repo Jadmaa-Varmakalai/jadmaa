@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import os from 'os';
 import sharp from 'sharp';
+import { cleanIncomingBlogHtml } from './blogHtml.js';
 import { prisma } from '../../db.js';
 import defaultBlogsData from '../../../src/data/jadmaa_blogs.js';
 import { generateSeoSlug, getUniqueSlug, transliterateTamilToEnglish } from '../../utils/slugify.js';
@@ -686,9 +687,16 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
   }
 };
 
+const canReadBlogDrafts = (req: Request) => {
+  const role = (req as Request & { user?: { role?: string } }).user?.role;
+  return role === 'ADMIN' || role === 'SUPER_ADMIN';
+};
+
 export const getBlogs = async (req: Request, res: Response) => {
   try {
-    const isAdmin = req.query.all === 'true';
+    const isAdmin = req.query.all === 'true' && canReadBlogDrafts(req);
+    res.vary('Authorization');
+    if (isAdmin) res.setHeader('Cache-Control', 'private, no-store');
 
     if (!isAdmin) {
       res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
@@ -752,7 +760,9 @@ export const getBlogBySlug = async (req: Request, res: Response) => {
   const unicodeSlug = cleanSlug(rawParam);
 
   try {
-    res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    const admin = canReadBlogDrafts(req);
+    res.vary('Authorization');
+    res.setHeader('Cache-Control', admin ? 'private, no-store' : 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
     let blog: any = null;
 
     const conditions: any[] = [];
@@ -781,7 +791,7 @@ export const getBlogBySlug = async (req: Request, res: Response) => {
     try {
       if (conditions.length > 0) {
         blog = await prisma.blogPost.findFirst({
-          where: { OR: conditions },
+          where: { OR: conditions, ...(admin ? {} : { published: true }) },
           include: { author: { select: { name: true, avatarUrl: true } } }
         });
       }
@@ -832,8 +842,8 @@ export const createBlog = async (req: Request, res: Response) => {
     const generatedSlug = generateSeoSlug(trimmedTitle, slug);
     const cleanSlugVal = await getUniqueSlug(prisma.blogPost, generatedSlug);
 
-    let finalContent = normalizeEncodedHtmlTags(content || '');
-    const finalExcerpt = excerpt ? normalizeEncodedHtmlTags(excerpt) : null;
+    let finalContent = cleanIncomingBlogHtml(content || '');
+    const finalExcerpt = excerpt ? cleanIncomingBlogHtml(excerpt) : null;
     if (topic && topic.trim()) {
       finalContent = finalContent.replace(/^<!--topic:.*?-->\s*/, '');
       finalContent = `<!--topic:${topic.trim()}-->\n` + finalContent;
@@ -881,8 +891,8 @@ export const updateBlog = async (req: Request, res: Response) => {
       where: { OR: conditions }
     });
 
-    let finalContent = normalizeEncodedHtmlTags(content !== undefined ? content : (existing?.content || ''));
-    const normalizedExcerpt = excerpt !== undefined ? (excerpt ? normalizeEncodedHtmlTags(excerpt) : null) : existing?.excerpt;
+    let finalContent = content !== undefined ? cleanIncomingBlogHtml(content) : (existing?.content || '');
+    const normalizedExcerpt = excerpt !== undefined ? (excerpt ? cleanIncomingBlogHtml(excerpt) : null) : existing?.excerpt;
     if (topic !== undefined) {
       finalContent = finalContent.replace(/^<!--topic:.*?-->\s*/, '');
       if (topic && topic.trim()) {

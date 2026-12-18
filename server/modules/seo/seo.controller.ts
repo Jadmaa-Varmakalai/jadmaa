@@ -1,3 +1,9 @@
+import {
+  BLOG_DESCRIPTION, BLOG_TITLE, CONTACT_DESCRIPTION, CONTACT_TITLE, COURSES_DESCRIPTION, COURSES_TITLE,
+  SHOP_DESCRIPTION, SHOP_TITLE, courseSearchDescription, productSearchDescription, uniqueBrandTitle,
+} from '../../../src/lib/seo/catalogMetadata.js';
+import { HOME_SEO_TITLE, HOME_SEO_DESCRIPTION } from '../../../src/lib/seo/homeMetadata.js';
+import { ABOUT_TITLE, ABOUT_DESCRIPTION, ABOUT_FOUNDER_IMAGE, ABOUT_FOUNDER_IMAGE_WIDTH, ABOUT_FOUNDER_IMAGE_HEIGHT, FOUNDER_EN, FOUNDER_TA, MENTOR_TA } from '../../../src/lib/seo/aboutProfile.js';
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../../db.js';
 import { transliterateTamilToEnglish, generateSeoSlug } from '../../utils/slugify.js';
@@ -7,7 +13,7 @@ import path from 'path';
 
 const defaultBlogs: any[] = defaultBlogsData as unknown as any[];
 
-const BASE_URL = process.env.FRONTEND_URL || 'https://jadmaa.com';
+const BASE_URL = (process.env.FRONTEND_URL || 'https://jadmaa.com').replace(/\/+$/, '');
 
 const BOT_USER_AGENTS = /googlebot|bingbot|yandex|baiduspider|twitterbot|facebookexternalhit|facebot|rogerbot|linkedinbot|embedly|quora link preview|quora|showyoubot|outbrain|pinterest|slackbot|vkshare|w3c_validator|whatsapp|telegrambot|duckduckbot|discordbot|applebot|meta-externalagent|meta-externalfetcher|instagram|snapchat/i;
 
@@ -50,6 +56,29 @@ function getAbsoluteImageUrl(imgUrl?: string | null): string {
   return `${BASE_URL}${clean}`;
 }
 
+/** Public image URLs for Search. Never include data URLs or private file endpoints. */
+function publicImageUrls(values: Array<string | null | undefined>): string[] {
+  const urls = new Set<string>();
+  for (const value of values) {
+    if (!value?.trim()) continue;
+    try {
+      const url = new URL(value.trim(), BASE_URL);
+      if (url.protocol !== 'https:' || url.username || url.password ||
+          !/\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(url.pathname) ||
+          (url.origin === new URL(BASE_URL).origin && !/^\/(?:images|uploads)\//.test(url.pathname))) continue;
+      url.hash = '';
+      urls.add(url.href);
+    } catch (_) {}
+  }
+  return [...urls].slice(0, 1000);
+}
+
+function sitemapImages(values: Array<string | null | undefined>): string {
+  return publicImageUrls(values).map((url) =>
+    `    <image:image><image:loc>${escapeXml(url)}</image:loc></image:image>\n`
+  ).join('');
+}
+
 /**
  * Determines OpenGraph image mime type
  */
@@ -68,22 +97,22 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
     const [courses, blogs, products, offers] = await Promise.all([
       prisma.course.findMany({
         where: { status: 'PUBLISHED' },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, thumbnailUrl: true },
         orderBy: { updatedAt: 'desc' }
       }),
       prisma.blogPost.findMany({
         where: { published: true },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, thumbnailUrl: true },
         orderBy: { updatedAt: 'desc' }
       }),
       prisma.product.findMany({
         where: { isActive: true },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, images: true },
         orderBy: { updatedAt: 'desc' }
       }),
       prisma.courseOffer.findMany({
         where: { status: 'PUBLISHED', isEnabled: true },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, bannerImageUrl: true, mobileImageUrl: true, galleryImages: true },
         orderBy: { updatedAt: 'desc' }
       })
     ]);
@@ -92,11 +121,11 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
       { url: '/', changefreq: 'daily', priority: '1.0' },
       { url: '/courses', changefreq: 'daily', priority: '0.9' },
       { url: '/blog', changefreq: 'daily', priority: '0.8' },
-      { url: '/shop', changefreq: 'daily', priority: '0.8' },
+      { url: '/products', changefreq: 'daily', priority: '0.8' },
       { url: '/about', changefreq: 'weekly', priority: '0.7' },
       { url: '/contact', changefreq: 'weekly', priority: '0.7' },
       { url: '/privacy-policy', changefreq: 'monthly', priority: '0.3' },
-      { url: '/terms-and-conditions', changefreq: 'monthly', priority: '0.3' },
+      { url: '/terms', changefreq: 'monthly', priority: '0.3' },
       { url: '/refund-policy', changefreq: 'monthly', priority: '0.3' }
     ];
 
@@ -105,11 +134,10 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
     xml += `        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n`;
 
     // Static pages
-    const today = new Date().toISOString().split('T')[0];
     for (const route of staticRoutes) {
       xml += `  <url>\n`;
       xml += `    <loc>${escapeXml(`${BASE_URL}${route.url}`)}</loc>\n`;
-      xml += `    <lastmod>${today}</lastmod>\n`;
+      if (route.url === '/about') xml += sitemapImages([ABOUT_FOUNDER_IMAGE]);
       xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
       xml += `    <priority>${route.priority}</priority>\n`;
       xml += `  </url>\n`;
@@ -119,7 +147,8 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
     for (const course of courses) {
       const lastmod = (course.updatedAt || new Date()).toISOString().split('T')[0];
       xml += `  <url>\n`;
-      xml += `    <loc>${escapeXml(`${BASE_URL}/courses/${course.slug}`)}</loc>\n`;
+      xml += `    <loc>${escapeXml(`${BASE_URL}/courses/${encodeURIComponent(course.slug)}`)}</loc>\n`;
+      xml += sitemapImages([course.thumbnailUrl]);
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.9</priority>\n`;
@@ -131,6 +160,7 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
       const lastmod = (blog.updatedAt || new Date()).toISOString().split('T')[0];
       xml += `  <url>\n`;
       xml += `    <loc>${escapeXml(`${BASE_URL}/blog/${encodeURIComponent(blog.slug)}`)}</loc>\n`;
+      xml += sitemapImages([blog.thumbnailUrl]);
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;
@@ -141,7 +171,8 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
     for (const prod of products) {
       const lastmod = (prod.updatedAt || new Date()).toISOString().split('T')[0];
       xml += `  <url>\n`;
-      xml += `    <loc>${escapeXml(`${BASE_URL}/shop/product/${prod.slug}`)}</loc>\n`;
+      xml += `    <loc>${escapeXml(`${BASE_URL}/products/${encodeURIComponent(prod.slug)}`)}</loc>\n`;
+      xml += sitemapImages(prod.images);
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;
@@ -152,7 +183,8 @@ export const getSitemapXml = async (_req: Request, res: Response) => {
     for (const offer of offers) {
       const lastmod = (offer.updatedAt || new Date()).toISOString().split('T')[0];
       xml += `  <url>\n`;
-      xml += `    <loc>${escapeXml(`${BASE_URL}/offers/${offer.slug}`)}</loc>\n`;
+      xml += `    <loc>${escapeXml(`${BASE_URL}/offers/${encodeURIComponent(offer.slug)}`)}</loc>\n`;
+      xml += sitemapImages([offer.bannerImageUrl, offer.mobileImageUrl, ...offer.galleryImages]);
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>daily</changefreq>\n`;
       xml += `    <priority>0.85</priority>\n`;
@@ -266,13 +298,13 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
   }
 
   try {
-    let pageTitle = 'JADMAA | Traditional Martial Arts & Wellness';
-    let pageDesc = 'Learn authentic traditional martial arts and vital points wellness at JADMAA. Certified lineage courses & clinical healing in Thanjavur, Kumbakonam & Ariyalur.';
+    let pageTitle = urlPath === '/' ? HOME_SEO_TITLE : 'JADMAA | Traditional Martial Arts & Wellness';
+    let pageDesc = urlPath === '/' ? HOME_SEO_DESCRIPTION : 'Learn authentic traditional martial arts and vital points wellness at JADMAA. Certified lineage courses & clinical healing in Thanjavur, Kumbakonam & Ariyalur.';
     let pageImage = `${BASE_URL}/images/jadmaa-hero-preview.jpg`;
     let pageImageMime = 'image/jpeg';
     let imageWidth = 1200;
     let imageHeight = 630;
-    let pageCanonical = `${BASE_URL}${urlPath === '/' ? '' : urlPath}`;
+    let pageCanonical = `${BASE_URL}${urlPath}`;
     let pageType = 'website';
     let pageAuthor = 'JADMAA';
     let schemaJson: any = null;
@@ -287,12 +319,12 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
 
       if (course) {
         pageTitle = course.metaTitle || `${course.title} | JADMAA`;
-        pageDesc = course.metaDesc || course.subtitle || course.description.slice(0, 160).trim();
+        pageDesc = courseSearchDescription(course.slug, course.metaDesc, course.subtitle || course.description);
         pageImage = getAbsoluteImageUrl(course.thumbnailUrl);
         pageImageMime = getImageMimeType(pageImage);
         imageWidth = 1200;
         imageHeight = 630;
-        pageCanonical = `${BASE_URL}/courses/${course.slug}`;
+        pageCanonical = `${BASE_URL}/courses/${encodeURIComponent(course.slug)}`;
         pageType = 'article';
         schemaJson = {
           '@context': 'https://schema.org',
@@ -414,16 +446,19 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     // 2b. Blog Listing: /blog or /blogs
     else if (urlPath === '/blog' || urlPath === '/blogs') {
       pageTitle = 'Blog & Educational Guides | JADMAA';
-      pageDesc = 'Comprehensive articles, research, and traditional insights on martial arts, health, and wellness from JADMAA masters.';
+      pageTitle = BLOG_TITLE;
+      pageDesc = BLOG_DESCRIPTION;
       pageCanonical = `${BASE_URL}/blog`;
       pageType = 'website';
     }
     // 2c. About Page: /about
     else if (urlPath === '/about') {
-      pageTitle = 'About JADMAA | Varma Aasan Bojagarajan & Thalaimai Aasan R. Rajendran';
-      pageDesc = 'Learn about JADMAA Varmakalai Academy, led by Varma Aasan Bojagarajan under the lineage of Thalaimai Aasan R. Rajendran. Authentic Varmakalai martial arts and Siddha therapy in Thanjavur, Kumbakonam & Ariyalur.';
-      pageImage = `${BASE_URL}/images/hero-master.png`;
-      pageImageMime = 'image/png';
+      pageTitle = ABOUT_TITLE;
+      pageDesc = ABOUT_DESCRIPTION;
+      pageImage = getAbsoluteImageUrl(ABOUT_FOUNDER_IMAGE);
+      pageImageMime = getImageMimeType(pageImage);
+      imageWidth = ABOUT_FOUNDER_IMAGE_WIDTH;
+      imageHeight = ABOUT_FOUNDER_IMAGE_HEIGHT;
       pageCanonical = `${BASE_URL}/about`;
       pageType = 'profile';
       schemaJson = {
@@ -432,16 +467,18 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
         name: pageTitle,
         description: pageDesc,
         url: pageCanonical,
+        primaryImageOfPage: { '@type': 'ImageObject', contentUrl: pageImage },
         mainEntity: [
           {
             '@type': 'Person',
-            name: 'Varma Aasan Bojagarajan',
+            name: FOUNDER_EN,
+            alternateName: FOUNDER_TA,
             jobTitle: 'Founder & Chief Instructor, JADMAA Varmakalai',
             image: pageImage,
           },
           {
             '@type': 'Person',
-            name: 'Thalaimai Aasan R. Rajendran',
+            name: MENTOR_TA,
             jobTitle: 'Grandmaster & Lineage Mentor, Varmakalai',
           },
         ],
@@ -449,17 +486,21 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     }
     // 2d. Courses Catalog: /courses
     else if (urlPath === '/courses') {
-      pageTitle = 'Varmakalai Courses & Certifications | JADMAA Academy';
-      pageDesc = 'Explore structured online and offline Varmakalai courses including the Free Varmakalai Foundation Starter Course, Basic Varmakalai Training, and Varma Therapy.';
+      pageTitle = COURSES_TITLE;
+      pageDesc = COURSES_DESCRIPTION;
       pageCanonical = `${BASE_URL}/courses`;
       pageType = 'website';
     }
     // 2e. Products / Store Catalog: /products or /shop
     else if (urlPath === '/products' || urlPath === '/shop') {
-      pageTitle = 'Official JADMAA Store | Varmakalai eBooks, Literature & Training Gear';
-      pageDesc = 'Shop authentic Siddhar Varma eBooks, traditional literature, herbal oils, and Varmakalai training equipment from JADMAA.';
+      pageTitle = SHOP_TITLE;
+      pageDesc = SHOP_DESCRIPTION;
       pageCanonical = `${BASE_URL}/products`;
       pageType = 'website';
+    }
+    else if (urlPath === '/contact') {
+      pageTitle = CONTACT_TITLE;
+      pageDesc = CONTACT_DESCRIPTION;
     }
     // 3. Campaign Offer: /offers/:slug
     else if (urlPath.startsWith('/offers/')) {
@@ -475,7 +516,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
         pageImageMime = getImageMimeType(pageImage);
         imageWidth = 1200;
         imageHeight = 630;
-        pageCanonical = `${BASE_URL}/offers/${offer.slug}`;
+        pageCanonical = `${BASE_URL}/offers/${encodeURIComponent(offer.slug)}`;
         pageType = 'website';
       }
     }
@@ -483,21 +524,46 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     else if (urlPath.startsWith('/shop/product/') || urlPath.startsWith('/products/')) {
       const slug = urlPath.replace('/shop/product/', '').replace('/products/', '').split('?')[0].trim();
       const product = await prisma.product.findFirst({
-        where: { OR: [{ slug }, { id: slug }] }
+        where: { isActive: true, OR: [{ slug }, { id: slug }] }
       });
 
       if (product) {
         pageTitle = product.metaTitle || `${product.name} | JADMAA Store`;
-        pageDesc = product.metaDesc || product.description?.slice(0, 160).trim() || 'Official JADMAA equipment, uniforms and Siddhar literature.';
+        pageDesc = productSearchDescription(product.slug, product.metaDesc, product.description) || SHOP_DESCRIPTION;
         const firstImg = product.images && product.images.length > 0 ? product.images[0] : null;
         pageImage = getAbsoluteImageUrl(firstImg);
         pageImageMime = getImageMimeType(pageImage);
         imageWidth = 1200;
         imageHeight = 630;
-        pageCanonical = `${BASE_URL}/shop/product/${product.slug}`;
+        pageCanonical = `${BASE_URL}/products/${encodeURIComponent(product.slug)}`;
         pageType = 'product';
+        const images = publicImageUrls(product.images);
+        if (images.length) {
+          schemaJson = {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.name,
+            description: pageDesc,
+            image: images,
+            sku: product.sku,
+            url: pageCanonical,
+            ...(product.productType === 'DIGITAL_EXTERNAL' ? {} : {
+              offers: {
+                '@type': 'Offer',
+                url: pageCanonical,
+                price: product.price,
+                priceCurrency: 'INR',
+                availability: product.isDigital || product.stockQuantity > 0
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/OutOfStock',
+              }
+            })
+          };
+        }
       }
     }
+
+    pageTitle = uniqueBrandTitle(pageTitle);
 
     // Build OpenGraph & Twitter Card tags according to exact social platform specs
     // Ordered specifically for WhatsApp / Meta crawlers to parse large preview banners instantly
@@ -521,8 +587,8 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     <meta name="twitter:description" content="${escapeXml(pageDesc)}" />
     <meta name="twitter:image" content="${escapeXml(pageImage)}" />
     <link rel="canonical" href="${escapeXml(pageCanonical)}" />
-    ${schemaJson ? `<script type="application/ld+json">${JSON.stringify(schemaJson)}</script>` : ''}
-    `;
+    ${schemaJson ? `<script type="application/ld+json">${JSON.stringify(schemaJson).replace(/</g, '\\u003c')}</script>` : ''}
+    `.replace(/<meta |<link /g, tag => `${tag}data-jadmaa-seo-fallback `);
 
     // Try reading built index.html or fallback to root index.html
     const distHtml = path.resolve(process.cwd(), 'dist', 'index.html');
@@ -536,7 +602,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       // Strip default generic tags from index.html template so social scrapers don't see conflicts
       html = html
         .replace(/<title>[\s\S]*?<\/title>/gi, '')
-        .replace(/<meta\s+[^>]*?(?:name|property)=["'](?:og:[^"']+|twitter:[^"']+|description|author)["'][^>]*\/?>/gi, '')
+        .replace(/<meta\s+[^>]*?(?:name|property)=["'](?:og:[^"']+|twitter:[^"']+|description|author|keywords)["'][^>]*\/?>/gi, '')
         .replace(/<link\s+[^>]*?rel=["']canonical["'][^>]*\/?>/gi, '');
       html = html.replace(/<head>/i, `<head>\n${metaTags}\n`);
     } else {

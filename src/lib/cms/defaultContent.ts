@@ -123,7 +123,7 @@ export const defaultCmsContent: Record<string, string> = {
   'about.founder.eyebrow': 'Meet Our Founder',
   'about.founder.name': 'Varma Aasan Bojagarajan',
   'about.founder.role': 'Founder & Chief Instructor',
-  'about.founder.bio': 'JADMAA Varmakalai was founded by Varma Aasan Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, Thalaimai Aasan R. Rajendran of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
+  'about.founder.bio': 'JADMAA Varmakalai was founded by Varma Aasan Bojagarajan, a Varmakalai practitioner with over 15 years of experience in the art. He was trained in traditional Varmakalai under his master, தலைமை ஆசான் ஆர். ராஜேந்திரன் of Madurai, and carries that lineage forward today — personally training students and instructors across our Thanjavur, Kumbakonam, and Ariyalur branches.',
 
   'about.curriculum.eyebrow': 'Your best choice for martial arts training',
   'about.curriculum.intro': 'Based on this strong traditional foundation, JADMAA Varmakalai Academy was established. Our training system goes beyond self-defense. It is designed as a holistic program that develops:',

@@ -1,3 +1,4 @@
+import { SHOP_TITLE, SHOP_DESCRIPTION } from '../../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
@@ -121,8 +122,8 @@ export const Products: React.FC = () => {
   return (
     <>
       <SEO
-        title="Store & Gear | JADMAA Varmakalai"
-        description="Shop authentic martial arts uniforms, sparring protection, traditional weapons, and JADMAA training gear."
+        title={SHOP_TITLE}
+        description={SHOP_DESCRIPTION}
       />
 
       {/* Hero Banner */}

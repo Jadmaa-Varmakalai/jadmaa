@@ -1,3 +1,4 @@
+import { uniqueBrandTitle } from '../../lib/seo/catalogMetadata';
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
@@ -36,12 +37,19 @@ export const SEO: React.FC<SEOProps> = ({
   noindex = false,
 }) => {
   const location = useLocation();
+  // React 19 hoists client metadata but does not replace static HTML tags.
+  React.useLayoutEffect(() => {
+    document.head.querySelectorAll('[data-jadmaa-seo-fallback]').forEach(tag => tag.remove());
+  }, []);
   const currentPath = url || location.pathname;
   const canonicalUrl = currentPath.startsWith('http') ? currentPath : `${SITE_URL}${currentPath}`;
   const resolvedImage = image.startsWith('http') ? image : `${SITE_URL}${image.startsWith('/') ? '' : '/'}${image}`;
 
+  const imageFormat = resolvedImage.match(/\.(avif|gif|png|svg|webp)(?:[?#]|$)/i)?.[1].toLowerCase();
+  const imageMime = imageFormat === 'svg' ? 'image/svg+xml' : imageFormat ? `image/${imageFormat}` : 'image/jpeg';
+
   const fullTitle = title
-    ? (title.includes('JADMAA') ? title : `${title} | JADMAA`)
+    ? uniqueBrandTitle(/JADMAA/i.test(title) ? title : `${title} | JADMAA`)
     : DEFAULT_TITLE;
 
   return (
@@ -54,7 +62,7 @@ export const SEO: React.FC<SEOProps> = ({
       {keywords && <meta name="keywords" content={keywords} />}
       <link rel="canonical" href={canonicalUrl} />
 
-      {noindex && <meta name="robots" content="noindex, nofollow" />}
+      <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
 
       {/* Open Graph / Facebook / WhatsApp / Instagram / LinkedIn */}
       <meta property="og:type" content={type} />
@@ -64,7 +72,7 @@ export const SEO: React.FC<SEOProps> = ({
       <meta property="og:description" content={description} />
       <meta property="og:image" content={resolvedImage} />
       <meta property="og:image:secure_url" content={resolvedImage} />
-      <meta property="og:image:type" content={/\.png($|\?)/i.test(resolvedImage) ? 'image/png' : 'image/jpeg'} />
+      <meta property="og:image:type" content={imageMime} />
       <meta property="og:image:width" content={String(imageWidth)} />
       <meta property="og:image:height" content={String(imageHeight)} />
 

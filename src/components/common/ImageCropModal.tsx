@@ -18,6 +18,7 @@ interface ImageCropModalProps {
   onSave: (croppedUrl: string) => Promise<void> | void;
   title?: string;
   aspectRatioPreset?: '16:9' | '3:2' | '4:3' | '1:1' | 'contain';
+  useSameOriginProxy?: boolean;
 }
 
 export const ImageCropModal: React.FC<ImageCropModalProps> = ({
@@ -26,7 +27,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   imageUrl,
   onSave,
   title = 'Adjust & Crop Image',
-  aspectRatioPreset = '16:9'
+  aspectRatioPreset = '16:9',
+  useSameOriginProxy = true
 }) => {
   const [aspectPreset, setAspectPreset] = useState<'16:9' | '3:2' | '4:3' | '1:1' | 'contain'>(aspectRatioPreset);
   const [zoom, setZoom] = useState(1);
@@ -55,7 +57,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
     // If remote URL, route through same-origin optimizer endpoint to eliminate canvas CORS taint
     let loadUrl = imageUrl;
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    if (useSameOriginProxy && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'))) {
       loadUrl = `/api/v1/blogs/optimized-image?url=${encodeURIComponent(imageUrl)}&w=1600&format=webp&q=95`;
     }
 
@@ -93,7 +95,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         setImgLoaded(true);
       };
     };
-  }, [imageUrl]);
+  }, [imageUrl, useSameOriginProxy]);
 
   // Quick preset alignments
   const alignTo = (pos: 'top' | 'center' | 'bottom') => {
@@ -458,7 +460,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
           <button
             type="button"
-            disabled={isSaving}
+            disabled={isSaving || !imgLoaded}
             onClick={handleApplyCrop}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B12B2B] hover:bg-[#8F2020] text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow transition-all cursor-pointer disabled:opacity-50"
           >

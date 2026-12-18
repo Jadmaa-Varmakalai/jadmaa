@@ -1,3 +1,4 @@
+import { ABOUT_TITLE, ABOUT_DESCRIPTION, ABOUT_FOUNDER_IMAGE, ABOUT_FOUNDER_IMAGE_WIDTH, ABOUT_FOUNDER_IMAGE_HEIGHT, ABOUT_FOUNDER_IMAGE_ALT } from '../lib/seo/aboutProfile';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
@@ -14,8 +15,12 @@ export const About: React.FC = () => {
   return (
     <>
       <SEO 
-        title="About JADMAA Varmakalai | Preserving Tradition. Empowering Generations."
-        description="Learn about JADMAA Varmakalai, Founder Aasan Varma Aasan Bojagarajan, Thalaimai Aasan R. Rajendran lineage, and authentic Varmakalai training in Thanjavur, Kumbakonam, and Ariyalur."
+        title={ABOUT_TITLE}
+        description={ABOUT_DESCRIPTION}
+        url="/about"
+        image={ABOUT_FOUNDER_IMAGE}
+        imageWidth={String(ABOUT_FOUNDER_IMAGE_WIDTH)}
+        imageHeight={String(ABOUT_FOUNDER_IMAGE_HEIGHT)}
       />
 
       <div className="bg-[#FAF6F0] min-h-screen font-body text-[#2B2521] text-left">
@@ -75,8 +80,8 @@ export const About: React.FC = () => {
               <ScrollReveal desktopDelayMs={100} className="lg:col-span-5 space-y-2.5">
                 <div className="w-full overflow-hidden rounded-[14px]">
                   <ResponsiveImage 
-                    src="/images/founder.webp" 
-                    alt={about.founder.photoCaption} 
+                    src={ABOUT_FOUNDER_IMAGE}
+                    alt={ABOUT_FOUNDER_IMAGE_ALT}
                     priority={true}
                     width={480}
                     height={360}

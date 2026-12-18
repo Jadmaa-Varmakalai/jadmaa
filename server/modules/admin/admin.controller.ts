@@ -1656,6 +1656,10 @@ export const submitPublicEnquiry = async (req: Request, res: Response) => {
           typeLabel,
           courseTitle: courseTitle ? courseTitle.trim() : undefined,
           location: location ? location.trim() : undefined,
+        }).then((delivery) => {
+          if (!delivery.success) {
+            console.warn('[EnquiryController] Enquiry confirmation not accepted by email provider:', delivery.reason);
+          }
         }).catch((err) => {
           console.warn('[EnquiryController] Warning sending customer confirmation email:', err);
         })

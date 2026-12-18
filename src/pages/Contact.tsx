@@ -1,3 +1,4 @@
+import { CONTACT_TITLE, CONTACT_DESCRIPTION } from '../lib/seo/catalogMetadata';
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
@@ -144,8 +145,8 @@ export const Contact: React.FC = () => {
   return (
     <>
       <SEO 
-        title="Contact JADMAA Varmakalai | We'd Love to Hear From You"
-        description="Contact JADMAA Varmakalai for admissions, trial classes, or Varma treatment across our Thanjavur, Kumbakonam, and Ariyalur branches."
+        title={CONTACT_TITLE}
+        description={CONTACT_DESCRIPTION}
       />
 
       <div className="bg-[#FAF6F0] min-h-screen font-body text-[#2B2521] text-left">

@@ -13,7 +13,6 @@ import { WhatsAppButton } from './components/common/WhatsAppButton';
 import { OfferPopup } from './components/offers/OfferPopup';
 import { NoCodeSectionManager } from './components/cms/NoCodeSectionManager';
 import { ScrollObserver } from './components/common/ScrollObserver';
-import { SEOManager } from './components/common/SEOManager';
 
 import { useAuth } from './context/AuthContext';
 
@@ -36,7 +35,6 @@ const AppContent: React.FC = () => {
   if (!showPublicChrome) {
     return (
       <div className="h-screen w-screen overflow-hidden bg-[#FAF6F0] text-[#2B2521]">
-        <SEOManager />
         <AppRoutes />
       </div>
     );
@@ -44,7 +42,6 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF6F0] text-[#2B2521]">
-      <SEOManager />
       <ScrollObserver />
       
       {/* Public Marketing Header */}

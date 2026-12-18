@@ -1,0 +1,9 @@
+export const FOUNDER_EN = 'Varma Aasan Bojagarajan';
+export const FOUNDER_TA = 'வர்மா ஆசான் போஜகராஜன்';
+export const MENTOR_TA = 'தலைமை ஆசான் ஆர். ராஜேந்திரன்';
+export const ABOUT_TITLE = `${FOUNDER_EN} | JADMAA Varmakalai Founder`;
+export const ABOUT_DESCRIPTION = `Meet ${FOUNDER_EN} (${FOUNDER_TA}), founder of JADMAA Varmakalai, and his mentor ${MENTOR_TA}.`;
+export const ABOUT_FOUNDER_IMAGE = '/images/varma-aasan-bojagarajan-thalaimai-aasan-r-rajendran.webp';
+export const ABOUT_FOUNDER_IMAGE_WIDTH = 720;
+export const ABOUT_FOUNDER_IMAGE_HEIGHT = 540;
+export const ABOUT_FOUNDER_IMAGE_ALT = `${FOUNDER_EN} (${FOUNDER_TA}) with his mentor ${MENTOR_TA}`;
