@@ -85,10 +85,8 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
-    const stage = hero.querySelector('.ws-stage-inner');
+    const poster = hero.querySelector('.ws-poster');
     const titleWord = hero.querySelector('.ws-hero-word');
-    const portrait = hero.querySelector('.ws-portrait');
-    const description = hero.querySelector('.ws-stage-description');
     const phone = window.matchMedia('(max-width: 820px)');
     let active = true;
     const measure = () => {
@@ -98,16 +96,12 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
       hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
       const word = titleWord?.firstChild;
       const a = word?.textContent?.indexOf('MA') ?? -1;
-      if (phone.matches && stage && word?.nodeType === Node.TEXT_NODE && a >= 0) {
+      if (phone.matches && poster && word?.nodeType === Node.TEXT_NODE && a >= 0) {
         const letter = document.createRange();
         letter.setStart(word, a + 1);
         letter.setEnd(word, a + 2);
         const box = letter.getBoundingClientRect();
-        hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - stage.getBoundingClientRect().left}px`);
-        if (portrait && description) {
-          const room = description.getBoundingClientRect().top - portrait.getBoundingClientRect().top - 8;
-          hero.style.setProperty('--ws-portrait-room', `${Math.max(90, room)}px`);
-        }
+        hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - poster.getBoundingClientRect().left}px`);
       }
     };
     measure();
@@ -128,7 +122,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
   const priceLabel = `₹${promotionalPrice.toLocaleString('en-IN')}`;
 
   return (
-    <section ref={heroRef} className="ws-hero" aria-labelledby="ws-hero-heading">
+    <section ref={heroRef} className={`ws-hero${standard ? ' ws-hero-standard' : ''}`} aria-labelledby="ws-hero-heading">
       <div className="ws-stage">
         <div className="ws-stage-glow" aria-hidden="true" />
         <div className="ws-stage-beams" aria-hidden="true" />
@@ -138,29 +132,35 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
             <span className="ws-eyebrow"><span className="ws-live-dot" />{offer.eyebrow || 'LIMITED TIME OFFER'}</span>
             {offer.countdownEnabled && offer.expiresAt && <Countdown expiresAt={offer.expiresAt} />}
           </div>
-          <h1 id="ws-hero-heading" className={`ws-hero-heading${standard ? '' : ' ws-hero-heading-custom'}`}>
-            {standard ? <>
-              <span className="ws-hero-kicker">{copy.posterBrand} <span>{copy.posterKicker}</span></span>
-              <span className="ws-hero-word">{copy.posterTitle}</span>
-              <span className="ws-hero-workshop">{copy.posterSubtitle}</span>
-            </> : headline}
-          </h1>
+          <div className="ws-poster">
+            <h1 id="ws-hero-heading" className={`ws-hero-heading${standard ? '' : ' ws-hero-heading-custom'}`}>
+              {standard ? <>
+                <span className="ws-hero-kicker">{copy.posterBrand} <span>{copy.posterKicker}</span></span>
+                <span className="ws-hero-word">{copy.posterTitle}</span>
+                <span className="ws-hero-workshop">{copy.posterSubtitle}</span>
+              </> : headline}
+            </h1>
 
-          <div className="ws-portrait">
-            <picture>
-              <source media="(max-width: 820px)" srcSet={resolveCampaignImage(offer, 'mobile')} />
-              <img src={resolveCampaignImage(offer, 'desktop')} alt={copy.trainerName} width={1364} height={2048} fetchPriority="high" />
-            </picture>
+            <div className="ws-portrait">
+              <picture>
+                <source media="(max-width: 820px)" srcSet={resolveCampaignImage(offer, 'mobile')} />
+                <img src={resolveCampaignImage(offer, 'desktop')} alt={copy.trainerName} width={1364} height={2048} fetchPriority="high" />
+              </picture>
+            </div>
           </div>
           <div className="ws-stage-vignette" aria-hidden="true" />
 
           <div className="ws-stage-info">
             <div className="ws-stage-description">
-              <p className="ws-seat-callout" aria-live="polite">{seatsText}</p>
-              <span className="ws-eyebrow">{copy.descriptionLabel}</span>
-              <p>{offer.shortDescription || offer.description}</p>
+              <p className="ws-seat-callout ws-desktop-copy" aria-live="polite">{seatsText}</p>
+              <span className="ws-eyebrow ws-desktop-copy">{copy.descriptionLabel}</span>
+              <p className="ws-desktop-copy">{offer.shortDescription || offer.description}</p>
+              <p className="ws-hero-description ws-mobile-copy text-[11px]">{copy.mobileDescription}</p>
             </div>
             <div className="ws-stage-offer">
+              <p className="ws-seat-callout ws-mobile-copy text-xs" aria-live="polite">
+                {remaining > 0 ? <>Only <strong>{remaining}</strong> {remaining === 1 ? 'seat' : 'seats'} available</> : seatsText}
+              </p>
               {discount > 0 && <span className="ws-offer-tag">{discount}% OFF{savings > 0 && ` · SAVE ₹${savings.toLocaleString('en-IN')}`}</span>}
               <div className="ws-price">
                 <strong>{priceLabel}</strong>

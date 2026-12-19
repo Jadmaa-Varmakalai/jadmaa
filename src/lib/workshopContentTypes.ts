@@ -21,6 +21,7 @@ export const WORKSHOP_COPY_FIELDS = [
   { key: 'posterTitle', label: 'Poster main word', maxLength: 18, fallback: 'VARMAKALAI' },
   { key: 'posterSubtitle', label: 'Poster second line', maxLength: 18, fallback: 'WORKSHOP' },
   { key: 'descriptionLabel', label: 'Label above the hero description', maxLength: 64, fallback: 'Traditional Tamil martial arts' },
+  { key: 'mobileDescription', label: 'Mobile hero description', maxLength: 160, fallback: 'Learn Varmakalai basics through guided in-person training.' },
   { key: 'registerButton', label: 'Registration button label', maxLength: 36, fallback: 'Register Now' },
   { key: 'detailsButton', label: 'Details button label', maxLength: 36, fallback: 'View Details' },
   { key: 'trainerLabel', label: 'Trainer heading label', maxLength: 32, fallback: 'Lead Trainer' },
