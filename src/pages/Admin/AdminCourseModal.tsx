@@ -98,7 +98,7 @@ export const AdminCourseModal: React.FC<AdminCourseModalProps> = ({ isOpen, onCl
 
   const fetchInstructors = async () => {
     try {
-      const res = await adminApi.getInstructors({ limit: 100 });
+      const res = await adminApi.getInstructors({ limit: 100, status: 'active' });
       setInstructors(res.data.items);
       if (!course && res.data.items.length > 0) {
         setFormData(prev => ({ ...prev, instructorId: res.data.items[0].id }));
@@ -123,7 +123,7 @@ export const AdminCourseModal: React.FC<AdminCourseModalProps> = ({ isOpen, onCl
         await adminApi.createCourse(payload);
       }
       onSuccess();
-      onClose();
+      closeWithHistory();
     } catch (error: any) {
       alert(error.response?.data?.error?.message || "Failed to save course");
     } finally {

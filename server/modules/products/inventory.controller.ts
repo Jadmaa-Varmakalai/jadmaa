@@ -1,3 +1,4 @@
+import { isExternalProduct } from '../../../src/lib/externalProduct.js';
 import { Request, Response } from 'express';
 import { prisma } from '../../db.js';
 
@@ -87,6 +88,10 @@ export const adjustStock = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: { message: 'Product not found' } });
     }
 
+    if (isExternalProduct(product)) {
+      return res.status(400).json({ success: false, error: { message: 'The external seller manages stock for this book.' } });
+    }
+
     let diff = 0;
     let targetStock = product.stockQuantity;
 
@@ -162,7 +167,7 @@ export const getLowStockAlerts = async (req: Request, res: Response) => {
     });
 
     const lowStockItems = products
-      .filter((p) => p.stockQuantity <= p.lowStockThreshold)
+      .filter((p) => !isExternalProduct(p) && p.stockQuantity <= p.lowStockThreshold)
       .map((p) => ({
         ...p,
         isOutOfStock: p.stockQuantity <= 0,

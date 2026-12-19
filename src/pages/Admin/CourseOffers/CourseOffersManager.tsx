@@ -1,3 +1,4 @@
+import { useModalHistory } from '../../../hooks/useModalHistory';
 import React, { useState, useEffect } from 'react';
 import { offerApi } from '../../../lib/api/offerApi';
 import type { CourseOfferItem } from '../../../lib/api/offerApi';
@@ -61,6 +62,8 @@ export const CourseOffersManager: React.FC = () => {
   const [editingOffer, setEditingOffer] = useState<CourseOfferItem | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [isPopupSettingsOpen, setIsPopupSettingsOpen] = useState(false);
+  const { closeWithHistory: closeEditor } = useModalHistory(isEditorOpen, () => setIsEditorOpen(false), 'campaign-editor');
+  const { closeWithHistory: closePopupSettings } = useModalHistory(isPopupSettingsOpen, () => setIsPopupSettingsOpen(false), 'campaign-popup-settings');
 
   const fetchOffers = async () => {
     setLoading(true);
@@ -586,13 +589,13 @@ export const CourseOffersManager: React.FC = () => {
       <OfferEditorModal
         offer={editingOffer}
         isOpen={isEditorOpen}
-        onClose={() => setIsEditorOpen(false)}
+        onClose={closeEditor}
         onSaved={fetchOffers}
       />
 
       <PopupSettingsModal
         isOpen={isPopupSettingsOpen}
-        onClose={() => setIsPopupSettingsOpen(false)}
+        onClose={closePopupSettings}
         onSaved={fetchOffers}
       />
 

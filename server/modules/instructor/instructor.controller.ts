@@ -160,7 +160,7 @@ export const getInstructorDashboard = async (req: Request, res: Response) => {
 export const withdrawInstructorRole = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+    if (user.isAdmin || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
       return res.status(403).json({ success: false, error: { message: 'Admin accounts cannot withdraw from instructor role' } });
     }
 
@@ -172,17 +172,18 @@ export const withdrawInstructorRole = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: { message: 'Instructor profile not found' } });
     }
 
-    // Demote role to STUDENT
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { role: 'STUDENT' }
+    const changed = await prisma.$transaction(async (tx) => {
+      const result = await tx.instructor.updateMany({
+        where: { id: instructor.id, removedAt: null },
+        data: { isActive: false },
+      });
+      if (!result.count) return false;
+      await tx.user.update({ where: { id: user.id }, data: { role: 'STUDENT' } });
+      return true;
     });
-
-    // Mark instructor profile inactive
-    await prisma.instructor.update({
-      where: { id: instructor.id },
-      data: { isActive: false }
-    });
+    if (!changed) {
+      return res.status(409).json({ success: false, error: { message: 'This instructor role was already removed' } });
+    }
 
     invalidateUserCache(user.id);
 

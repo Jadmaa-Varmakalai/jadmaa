@@ -51,6 +51,7 @@ model Instructor {
   experience     String?
   commissionRate Float    @default(20.0) // Admin commission deal % (e.g. 20.0 means 20% platform cut)
   isActive       Boolean  @default(true)
+  removedAt      DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   courses        Course[]

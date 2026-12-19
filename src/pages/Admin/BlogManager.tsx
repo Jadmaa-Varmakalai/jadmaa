@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { blogApi, cleanSlug } from "../../lib/api/blogApi";
 import type { BlogPost } from '../../lib/api/blogApi';
@@ -18,6 +18,7 @@ export const DEFAULT_BLOG_CONTACT_TEMPLATE = `<p>📍 <strong>JADMAA வர்�
 export const BlogManager: React.FC = () => {
   const [searchParams] = useSearchParams();
   const editId = searchParams.get('edit');
+  const openedLink = useRef<string | null>(null);
 
   const [blogs, setBlogs] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,16 +50,22 @@ export const BlogManager: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (editId) {
+    if (!editId) {
+      openedLink.current = null;
+      return;
+    }
+    if (openedLink.current !== editId) {
       if (blogs.length > 0) {
         const target = blogs.find(b => b.id === editId || b.slug === editId);
         if (target) {
+          openedLink.current = editId;
           setCurrentBlog(target);
           setIsEditing(true);
         }
       } else if (!loading) {
         blogApi.getBlogBySlug(editId).then(b => {
-          if (b) {
+          if (b && openedLink.current !== editId) {
+            openedLink.current = editId;
             setCurrentBlog(b);
             setIsEditing(true);
           }
@@ -75,7 +82,7 @@ export const BlogManager: React.FC = () => {
       } else {
         await blogApi.createBlog(currentBlog);
       }
-      setIsEditing(false);
+      closeWithHistory();
       setCurrentBlog({});
       fetchBlogs();
     } catch (err: any) {

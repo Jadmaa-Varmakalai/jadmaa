@@ -342,8 +342,8 @@ export const OfferLandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Admin Preview Mode Banner (Ultra-slim) */}
-        {isPreview && (
+        {/* Workshop previews match the public layout without changing preview access. */}
+        {isPreview && !isCinematicWorkshop && (
           <div className="ws-preview bg-[#140907] border-b border-[#B12B2B]/30 px-3 py-1 text-center text-[#F59E0B] text-xs font-semibold flex items-center justify-center gap-1.5">
             <Eye className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
             <span>Admin Preview Mode — "{offer.title}"</span>

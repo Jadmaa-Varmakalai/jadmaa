@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
 import { logAdminAction } from '../../utils/audit.js';
 import bcrypt from 'bcryptjs';
@@ -271,7 +272,18 @@ export const getInstructors = async (req: Request, res: Response) => {
     const { page, limit, skip } = getPagination(req);
     const search = req.query.search as string;
     
-    const where: any = {};
+    const status = req.query.status;
+    if (status !== undefined && status !== 'active' && status !== 'inactive') {
+      return res.status(400).json({ success: false, error: { message: 'Invalid instructor status filter' } });
+    }
+
+    const where: Prisma.InstructorWhereInput = { removedAt: null };
+    if (status) where.isActive = status === 'active';
+    if (status === 'active') {
+      where.user = {
+        is: { OR: [{ role: { in: ['INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN'] } }, { isAdmin: true }] }
+      };
+    }
     if (search) {
       where.OR = [
         { displayName: { contains: search as string, mode: 'insensitive' } },
@@ -362,7 +374,17 @@ export const createInstructor = async (req: Request, res: Response) => {
     const { email, password, name, phone, displayName, title, bio, specialization, experience, avatarUrl } = req.body;
     
     // Check if user exists
-    let user = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await prisma.user.findUnique({ where: { email }, include: { instructorProfile: { select: { id: true } } } });
+    let user: Omit<NonNullable<typeof existingUser>, 'instructorProfile'> | null = existingUser;
+    if (existingUser?.instructorProfile) {
+      return res.status(409).json({
+        success: false,
+        error: { message: 'This account already has instructor history. Manage an inactive instructor or approve a new request instead.' }
+      });
+    }
+    if (user?.isAdmin || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') {
+      return res.status(403).json({ success: false, error: { message: 'Cannot change an admin account to an instructor' } });
+    }
     if (!user) {
       if (!password || typeof password !== 'string' || password.length < 8) {
         return res.status(400).json({ success: false, error: { message: 'Password is required and must be at least 8 characters' } });
@@ -406,30 +428,38 @@ export const updateInstructor = async (req: Request, res: Response) => {
 export const updateInstructorStatus = async (req: Request, res: Response) => {
   try {
     const { isActive } = req.body;
-    
-    // Check if it's the founder/admin
+    if (typeof isActive !== 'boolean') {
+      return res.status(400).json({ success: false, error: { message: 'isActive must be a boolean' } });
+    }
+    const id = req.params.id as string;
     const existing = await prisma.instructor.findUnique({
-      where: { id: (req.params.id as string) },
-      include: { user: true }
+      where: { id },
+      include: { user: { select: { role: true, isAdmin: true, isActive: true } } },
     });
-    
-    if (existing?.user?.isAdmin || existing?.user?.role === 'SUPER_ADMIN') {
-      return res.status(403).json({ success: false, error: { message: 'Cannot deactivate an admin instructor' } });
+    if (!existing) return res.status(404).json({ success: false, error: { message: 'Instructor not found' } });
+    if (existing.user.isAdmin || ['ADMIN', 'SUPER_ADMIN'].includes(existing.user.role)) {
+      return res.status(403).json({ success: false, error: { message: 'Cannot change the status of an admin instructor' } });
+    }
+    if (existing.removedAt || (isActive && existing.user.role === 'STUDENT' && !existing.user.isActive)) {
+      return res.status(409).json({ success: false, error: { message: 'This instructor was removed or the Student account is disabled' } });
     }
 
-    const instructor = await prisma.instructor.update({
-      where: { id: (req.params.id as string) },
-      data: { isActive },
-      include: { user: true }
+    const changed = await prisma.$transaction(async (tx) => {
+      const result = await tx.instructor.updateMany({ where: { id, removedAt: null }, data: { isActive } });
+      if (!result.count) return false;
+      await tx.user.update({
+        where: { id: existing.userId },
+        data: isActive ? { role: 'INSTRUCTOR', isActive: true } : { isActive: false },
+      });
+      return true;
     });
-    
-    await prisma.user.update({
-      where: { id: instructor.userId },
-      data: { isActive }
-    });
-    
-    await logAdminAction((req as any).user.id, 'UPDATE_INSTRUCTOR_STATUS', 'Instructor', instructor.id, { isActive }, req);
-    res.json({ success: true, data: instructor });
+    if (!changed) {
+      return res.status(409).json({ success: false, error: { message: 'This instructor was removed' } });
+    }
+
+    invalidateUserCache(existing.userId);
+    await logAdminAction((req as any).user.id, 'UPDATE_INSTRUCTOR_STATUS', 'Instructor', id, { isActive }, req);
+    res.json({ success: true, data: { id, isActive } });
   } catch (err: any) {
     res.status(500).json({ success: false, error: { message: err.message || 'Server error' } });
   }
@@ -583,33 +613,31 @@ export const removeInstructor = async (req: Request, res: Response) => {
     const instructorId = req.params.id as string;
     const instructor = await prisma.instructor.findUnique({
       where: { id: instructorId },
-      include: { user: true }
+      include: { user: { select: { role: true, isAdmin: true, email: true } } },
     });
 
     if (!instructor) {
       return res.status(404).json({ success: false, error: { message: 'Instructor not found' } });
     }
-
-    if (instructor.user?.isAdmin || instructor.user?.role === 'SUPER_ADMIN') {
+    if (instructor.user.isAdmin || ['ADMIN', 'SUPER_ADMIN'].includes(instructor.user.role)) {
       return res.status(403).json({ success: false, error: { message: 'Cannot demote an Admin or Super Admin account' } });
     }
 
-    // Demote user role back to STUDENT
-    await prisma.user.update({
-      where: { id: instructor.userId },
-      data: { role: 'STUDENT' }
-    });
-
-    // Mark instructor record inactive
-    await prisma.instructor.update({
-      where: { id: instructorId },
-      data: { isActive: false }
+    await prisma.$transaction(async (tx) => {
+      // Keep the instructor ID for existing course, payout and audit records.
+      await tx.instructor.update({
+        where: { id: instructorId },
+        data: { isActive: false, removedAt: instructor.removedAt ?? new Date() },
+      });
+      await tx.user.update({
+        where: { id: instructor.userId },
+        data: { role: 'STUDENT' },
+      });
     });
 
     invalidateUserCache(instructor.userId);
     await logAdminAction((req as any).user.id, 'REMOVE_INSTRUCTOR', 'Instructor', instructor.id, { email: instructor.user.email }, req);
-
-    res.json({ success: true, message: `Successfully removed ${instructor.displayName} as instructor. User has returned to Student access.` });
+    res.json({ success: true, message: `Successfully removed ${instructor.displayName} as instructor. Their account now has the Student role.` });
   } catch (err: any) {
     res.status(500).json({ success: false, error: { message: err.message || 'Server error' } });
   }
@@ -680,6 +708,12 @@ export const approveInstructorApplication = async (req: Request, res: Response) 
     if (appSetting) {
       try { appData = JSON.parse(appSetting.value); } catch (_) {}
     }
+    if (user.isAdmin || user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
+      return res.status(403).json({ success: false, error: { message: 'Cannot change an admin account to an instructor' } });
+    }
+    if (appData?.status !== 'PENDING') {
+      return res.status(409).json({ success: false, error: { message: 'No pending instructor application to approve' } });
+    }
 
     // 1. Upgrade user role
     await prisma.user.update({
@@ -703,7 +737,7 @@ export const approveInstructorApplication = async (req: Request, res: Response) 
     } else {
       await prisma.instructor.update({
         where: { id: user.instructorProfile.id },
-        data: { isActive: true }
+        data: { isActive: true, removedAt: null }
       });
     }
 

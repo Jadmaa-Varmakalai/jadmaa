@@ -1,3 +1,4 @@
+import { useModalHistory } from '../../hooks/useModalHistory';
 import React, { useState, useEffect } from 'react';
 import { orderApi } from '../../lib/api/orderApi';
 import type { Order, OrderStatus, PaymentStatus } from '../../lib/api/orderApi';
@@ -28,6 +29,7 @@ export const OrderManager: React.FC = () => {
 
   // Selected Order Modal
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const { closeWithHistory: closeOrder } = useModalHistory(Boolean(selectedOrder), () => setSelectedOrder(null), 'order-editor');
   const [modalLoading, setModalLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [newStatus, setNewStatus] = useState<OrderStatus>('PENDING');
@@ -101,7 +103,8 @@ export const OrderManager: React.FC = () => {
       });
 
       if (res.success && res.data) {
-        setSelectedOrder(res.data);
+        const updatedOrder = res.data;
+        setSelectedOrder(current => current?.id === updatedOrder.id ? updatedOrder : current);
         setModalMsg(res.message || 'Order status updated successfully');
         await loadOrders();
       } else {
@@ -384,7 +387,7 @@ export const OrderManager: React.FC = () => {
                 </h3>
               </div>
               <button
-                onClick={() => setSelectedOrder(null)}
+                onClick={closeOrder}
                 className="p-1 text-gray-400 hover:text-gray-700 rounded-full cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -632,7 +635,8 @@ export const OrderManager: React.FC = () => {
                           otp: deliveryStatus === 'DELIVERED' ? deliveryOtpInput : undefined,
                         });
                         if (res.success && res.data) {
-                          setSelectedOrder(res.data);
+                          const updatedOrder = res.data;
+                          setSelectedOrder(current => current?.id === updatedOrder.id ? updatedOrder : current);
                           setModalMsg(res.message || 'Delivery schedule updated & customer notified.');
                           await loadOrders();
                         } else {
@@ -664,7 +668,7 @@ export const OrderManager: React.FC = () => {
                 <div className="flex justify-end gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setSelectedOrder(null)}
+                    onClick={closeOrder}
                     className="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-xl cursor-pointer"
                   >
                     Close

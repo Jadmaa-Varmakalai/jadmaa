@@ -1,3 +1,4 @@
+import { useModalHistory } from '../../hooks/useModalHistory';
 import React, { useState, useEffect } from 'react';
 import { productApi } from '../../lib/api/productApi';
 import type { ProductCategory } from '../../lib/api/productApi';
@@ -21,6 +22,7 @@ export const CategoryManager: React.FC = () => {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { closeWithHistory } = useModalHistory(isModalOpen, () => setIsModalOpen(false), 'category-editor');
   const [editingCategory, setEditingCategory] = useState<ProductCategory | null>(null);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
@@ -128,7 +130,7 @@ export const CategoryManager: React.FC = () => {
         if (!res.success) throw new Error((res as any)?.error?.message || 'Failed to create category');
       }
 
-      setIsModalOpen(false);
+      closeWithHistory();
       loadCategories();
     } catch (err: any) {
       console.error('Error saving category', err);
@@ -339,7 +341,7 @@ export const CategoryManager: React.FC = () => {
                 {editingCategory ? 'Edit Category' : 'Add New Category'}
               </h3>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeWithHistory}
                 className="p-1 text-gray-400 hover:text-gray-700 rounded-full"
               >
                 <X className="w-5 h-5" />
@@ -423,7 +425,7 @@ export const CategoryManager: React.FC = () => {
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeWithHistory}
                   className="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-xl cursor-pointer"
                 >
                   Cancel

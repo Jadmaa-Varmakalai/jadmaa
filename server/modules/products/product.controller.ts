@@ -1,3 +1,5 @@
+import { isExternalProduct } from '../../../src/lib/externalProduct.js';
+import { productSearchDescription } from '../../../src/lib/seo/catalogMetadata.js';
 import { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -379,9 +381,8 @@ export const createProduct = async (req: Request, res: Response) => {
     // Auto-resolve SEO metadata
     const finalMetaTitle = metaTitle?.trim() || `${name.trim()} | JADMAA`;
     const finalMetaDesc =
-      metaDesc?.trim() ||
-      description?.trim().slice(0, 160) ||
-      `Buy ${name.trim()} at JADMAA. Authentic traditional products and wellness materials.`;
+      productSearchDescription(finalSlug, typeof metaDesc === 'string' ? metaDesc : null, typeof description === 'string' ? description : null) ||
+      name.trim().slice(0, 160);
     const finalKeywords =
       keywords?.trim() ||
       `${name.trim().toLowerCase()}, buy ${name.trim().toLowerCase()}, jadmaa products, traditional store`;
@@ -540,7 +541,11 @@ export const updateProduct = async (req: Request, res: Response) => {
           name: name !== undefined ? name.trim() : undefined,
           slug: finalSlug,
           metaTitle: metaTitle !== undefined ? (metaTitle ? metaTitle.trim() : null) : undefined,
-          metaDesc: metaDesc !== undefined ? (metaDesc ? metaDesc.trim() : null) : undefined,
+          metaDesc: metaDesc !== undefined
+            ? (typeof metaDesc === 'string' && metaDesc.trim()
+              ? productSearchDescription(finalSlug, metaDesc, typeof description === 'string' ? description : existing.description) || null
+              : null)
+            : undefined,
           keywords: keywords !== undefined ? (keywords ? keywords.trim() : null) : undefined,
           description: description !== undefined ? description.trim() : undefined,
           categoryId: categoryId !== undefined ? categoryId : undefined,
@@ -629,6 +634,8 @@ export const checkProductAccess = async (req: Request, res: Response) => {
         id: true,
         name: true,
         isDigital: true,
+        productType: true,
+        externalUrl: true,
         fileType: true,
         fileSize: true,
         fileName: true,
@@ -639,7 +646,7 @@ export const checkProductAccess = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: { message: 'Product not found' } });
     }
 
-    if (!product.isDigital) {
+    if (!product.isDigital || isExternalProduct(product)) {
       return res.status(200).json({
         success: true,
         data: {
@@ -726,7 +733,7 @@ export const downloadProductFile = async (req: Request, res: Response) => {
       return res.status(404).json({ success: false, error: { message: 'Product not found' } });
     }
 
-    if (!product.isDigital) {
+    if (!product.isDigital || isExternalProduct(product)) {
       return res.status(400).json({ success: false, error: { message: 'This item is not a digital downloadable product.' } });
     }
 
@@ -903,165 +910,5 @@ export const adminUploadEbookFile = async (req: Request, res: Response) => {
   } catch (err: any) {
     console.error('[Products:adminUploadEbookFile:Error]', err);
     return res.status(500).json({ success: false, error: { message: err?.message || 'Upload failed' } });
-  }
-};
-
-/**
- * Fetch metadata (title, coverImage, description) from an external Amazon/Kindle/book URL
- * Protected against SSRF (https:// only, blocks private/loopback IPs)
- */
-export const fetchLinkMetadata = async (req: Request, res: Response) => {
-  try {
-    const { url } = req.body || {};
-    if (!url || typeof url !== 'string') {
-      return res.status(400).json({ success: false, error: { message: 'Valid HTTPS URL is required.' } });
-    }
-
-    let parsed: URL;
-    try {
-      parsed = new URL(url.trim());
-    } catch {
-      return res.status(400).json({ success: false, error: { message: 'Invalid URL format.' } });
-    }
-
-    if (parsed.protocol !== 'https:') {
-      return res.status(400).json({ success: false, error: { message: 'Only HTTPS URLs are allowed.' } });
-    }
-
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('172.16.') ||
-      host.endsWith('.local')
-    ) {
-      return res.status(400).json({ success: false, error: { message: 'Private or local network URLs are not permitted.' } });
-    }
-
-    const isAmazon = host.includes('amazon.');
-    const suggestedCta = isAmazon ? 'Buy this Book on Amazon' : 'Buy Book Externally';
-
-    // Derive a clean fallback title from URL slug if external site blocks/times out
-    const slugSegment = parsed.pathname
-      .split('/')
-      .find((seg) => seg.length > 3 && !['dp', 'gp', 'product', 'ebook'].includes(seg.toLowerCase()) && !/^B0[A-Z0-9]{8}$/i.test(seg));
-    const fallbackTitle = slugSegment
-      ? decodeURIComponent(slugSegment).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim()
-      : '';
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-
-    let response: globalThis.Response;
-    try {
-      response = await fetch(parsed.toString(), {
-        signal: controller.signal,
-        redirect: 'follow',
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
-      });
-    } catch (fetchErr: any) {
-      clearTimeout(timeout);
-      console.warn('[Products:fetchLinkMetadata:FetchFallback]', fetchErr?.message || fetchErr);
-      return res.json({
-        success: true,
-        data: {
-          title: fallbackTitle,
-          description: '',
-          coverImage: '',
-          suggestedCta,
-          partial: true,
-          message: 'External site timed out or blocked automated fetch. Title pre-filled from URL — please complete remaining details.',
-        },
-      });
-    }
-    clearTimeout(timeout);
-
-    if (!response.ok) {
-      return res.json({
-        success: true,
-        data: {
-          title: fallbackTitle,
-          description: '',
-          coverImage: '',
-          suggestedCta,
-          partial: true,
-          message: `External site returned HTTP ${response.status}. Title pre-filled from URL — please complete remaining details.`,
-        },
-      });
-    }
-
-    const html = await response.text();
-    const decodeHtml = (str: string) =>
-      str
-        .replace(/&amp;/g, '&')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-    const extractMeta = (prop: string) => {
-      const m1 = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i'));
-      if (m1?.[1]) return decodeHtml(m1[1]);
-      const m2 = html.match(new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i'));
-      return m2?.[1] ? decodeHtml(m2[1]) : '';
-    };
-
-    let title = extractMeta('og:title');
-    if (!title) {
-      const amzTitle = html.match(/id=["'](?:productTitle|ebooksProductTitle)["'][^>]*>([^<]+)</i);
-      if (amzTitle?.[1]) title = decodeHtml(amzTitle[1]);
-    }
-    if (!title) {
-      const titleTag = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-      if (titleTag?.[1]) title = decodeHtml(titleTag[1]);
-    }
-
-    let coverImage = extractMeta('og:image');
-    if (!coverImage) {
-      const hiresMatch = html.match(/data-old-hires=["']([^"']+)["']/i);
-      if (hiresMatch?.[1]) coverImage = hiresMatch[1].trim();
-    }
-    if (!coverImage) {
-      const imgMatch = html.match(/id=["'](?:landingImage|imgBlkFront|ebooksImgBlkFront)["'][^>]+src=["']([^"']+)["']/i);
-      if (imgMatch?.[1]) coverImage = imgMatch[1].trim();
-    }
-
-    const description = extractMeta('og:description') || extractMeta('description') || '';
-
-    return res.json({
-      success: true,
-      data: {
-        title: (title || fallbackTitle)
-          .replace(/\s*:\s*Amazon\.(?:in|com)[^:]*:\s*Kindle Store.*$/i, '')
-          .replace(/\s*:\s*Amazon\.in.*$/i, '')
-          .replace(/\s*\|\s*Amazon\.com.*$/i, '')
-          .trim(),
-        description,
-        coverImage,
-        suggestedCta,
-      },
-    });
-  } catch (err: any) {
-    console.error('[Products:fetchLinkMetadata:Error]', err?.message || err);
-    return res.json({
-      success: true,
-      data: {
-        title: '',
-        description: '',
-        coverImage: '',
-        suggestedCta: 'Buy Book Externally',
-        partial: true,
-        message: 'Could not auto-fetch metadata. Please enter the book details manually.',
-      },
-    });
   }
 };

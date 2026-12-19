@@ -74,11 +74,11 @@ export const register = async (req: Request, res: Response) => {
 
     const existing = await prisma.user.findUnique({
       where: { email },
-      include: { instructorProfile: true },
+      select: { role: true },
     });
 
     if (existing) {
-      if (existing.role === 'INSTRUCTOR' || existing.instructorProfile) {
+      if (existing.role === 'INSTRUCTOR') {
         return res.status(400).json({
           success: false,
           isAlreadyInstructor: true,

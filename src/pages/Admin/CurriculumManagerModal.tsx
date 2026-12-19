@@ -70,6 +70,10 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
   const [lessonFormIsPreview, setLessonFormIsPreview] = useState(false);
   const [lessonFormChapters, setLessonFormChapters] = useState<Array<{ time: string; title: string }>>([]);
 
+  const { closeWithHistory: closeCurriculum } = useModalHistory(isOpen, onClose, 'curriculum-editor');
+  const { closeWithHistory: closeModule } = useModalHistory(isOpen && moduleModalOpen, () => setModuleModalOpen(false), 'curriculum-module-editor');
+  const { closeWithHistory: closeLesson } = useModalHistory(isOpen && lessonModalOpen, () => setLessonModalOpen(false), 'curriculum-lesson-editor');
+
   const parsedCurrentVideoId = extractYouTubeVideoId(lessonFormVideoUrl) || '';
 
   const splitDescriptionAndChapters = (raw?: string | null) => {
@@ -160,7 +164,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
         });
         setSuccessMessage('New syllabus module created');
       }
-      setModuleModalOpen(false);
+      closeModule();
       await fetchCurriculum();
       if (onSuccess) onSuccess();
     } catch (err: any) {
@@ -287,7 +291,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
         setSuccessMessage('New video lesson added to syllabus');
       }
 
-      setLessonModalOpen(false);
+      closeLesson();
       await fetchCurriculum();
       if (onSuccess) onSuccess();
     } catch (err: any) {
@@ -354,7 +358,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
               <span>Add Syllabus Module</span>
             </button>
             <button
-              onClick={onClose}
+              onClick={closeCurriculum}
               className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-full transition"
               title="Close"
             >
@@ -635,7 +639,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
           </div>
           <div className="flex items-center space-x-2 self-end sm:self-auto">
             <button
-              onClick={onClose}
+              onClick={closeCurriculum}
               className="px-5 py-2 text-sm font-bold text-gray-700 hover:bg-gray-100 rounded-xl transition"
             >
               Done
@@ -653,7 +657,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
               <h3 className="font-heading font-bold text-lg text-gray-900">
                 {editingModule ? 'Edit Syllabus Module' : 'Add New Syllabus Module (Dropdown)'}
               </h3>
-              <button onClick={() => setModuleModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600 rounded-full">
+              <button onClick={closeModule} className="p-1 text-gray-400 hover:text-gray-600 rounded-full">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -689,7 +693,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
               <div className="pt-2 flex justify-end space-x-2">
                 <button
                   type="button"
-                  onClick={() => setModuleModalOpen(false)}
+                  onClick={closeModule}
                   className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition"
                 >
                   Cancel
@@ -720,7 +724,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
                   Add YouTube video streaming link and details for this syllabus topic
                 </p>
               </div>
-              <button onClick={() => setLessonModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-600 rounded-full">
+              <button onClick={closeLesson} className="p-1 text-gray-400 hover:text-gray-600 rounded-full">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -893,7 +897,7 @@ export const CurriculumManagerModal: React.FC<CurriculumManagerModalProps> = ({
               <div className="pt-2 flex justify-end space-x-2">
                 <button
                   type="button"
-                  onClick={() => setLessonModalOpen(false)}
+                  onClick={closeLesson}
                   className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition"
                 >
                   Cancel

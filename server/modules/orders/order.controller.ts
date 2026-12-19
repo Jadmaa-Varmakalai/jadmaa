@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { isExternalProduct } from '../../../src/lib/externalProduct.js';
 import { prisma } from '../../db.js';
 import { razorpayService } from '../payments/razorpay.service.js';
 import {
@@ -61,6 +62,10 @@ export const createOrder = async (req: Request, res: Response) => {
         success: false,
         error: { message: 'One or more selected products are no longer available.' },
       });
+    }
+
+    if (dbProducts.some(isExternalProduct)) {
+      return res.status(400).json({ success: false, error: { message: 'External books must be purchased using their seller link.' } });
     }
 
     const hasPhysicalItems = dbProducts.some((p) => !p.isDigital);

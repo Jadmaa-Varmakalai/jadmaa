@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useModalHistory } from '../../hooks/useModalHistory';
 import { adminApi } from '../../lib/api/adminApi';
 import {
   Search,
@@ -11,11 +12,18 @@ import {
 } from 'lucide-react';
 import { ImageUpload } from '../../components/common/ImageUpload';
 
+type InstructorSubTab = 'INSTRUCTORS' | 'INACTIVE' | 'APPLICATIONS';
+
 export const Instructors: React.FC = () => {
   const [instructors, setInstructors] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
+  const [activeSubTab, setActiveSubTab] = useState<InstructorSubTab>('INSTRUCTORS');
+  const [instructorRefresh, setInstructorRefresh] = useState(0);
+  const instructorRequest = useRef(0);
+  const [updatingInstructor, setUpdatingInstructor] = useState(false);
+  const [instructorNotice, setInstructorNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -38,48 +46,90 @@ export const Instructors: React.FC = () => {
   const [editingCommission, setEditingCommission] = useState<{ id: string; name: string; currentRate: number } | null>(null);
   const [commissionInput, setCommissionInput] = useState<string>('20');
   const [savingCommission, setSavingCommission] = useState(false);
+  const { closeWithHistory: closeNewInstructor } = useModalHistory(isModalOpen, () => setIsModalOpen(false), 'instructor-editor');
+  const { closeWithHistory: closeCommission } = useModalHistory(Boolean(editingCommission), () => setEditingCommission(null), 'instructor-commission');
 
-  const fetchInstructors = async () => {
+  const fetchInstructors = () => {
+    instructorRequest.current += 1;
+    setInstructorRefresh(value => value + 1);
+  };
+
+  const changeInstructorTab = (tab: InstructorSubTab) => {
+    if (tab === activeSubTab) return;
+    instructorRequest.current += 1;
+    setInstructors([]);
+    setPagination(current => ({ ...current, page: 1, total: 0, totalPages: 0 }));
     setLoading(true);
-    try {
-      const res = await adminApi.getInstructors({ page: pagination.page, limit: pagination.limit, search });
-      setInstructors(res.data.items);
-      setPagination(res.data.pagination);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+    setActiveSubTab(tab);
   };
 
   useEffect(() => {
-    const delayDebounceFn = setTimeout(() => {
-      fetchInstructors();
-    }, 500);
-    return () => clearTimeout(delayDebounceFn);
-  }, [search, pagination.page, pagination.limit]);
+    if (activeSubTab === 'APPLICATIONS') return;
+    const request = ++instructorRequest.current;
+    setLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await adminApi.getInstructors({
+          page: pagination.page,
+          limit: pagination.limit,
+          search,
+          status: activeSubTab === 'INACTIVE' ? 'inactive' : 'active',
+        });
+        if (request !== instructorRequest.current) return;
+        const lastPage = Math.max(1, res.data.pagination.totalPages);
+        if (pagination.page > lastPage) {
+          setPagination({ ...res.data.pagination, page: lastPage });
+        } else {
+          setInstructors(res.data.items);
+          setPagination(res.data.pagination);
+        }
+      } catch (err) {
+        if (request === instructorRequest.current) console.error(err);
+      } finally {
+        if (request === instructorRequest.current) setLoading(false);
+      }
+    }, 200);
+    return () => {
+      window.clearTimeout(timer);
+      if (instructorRequest.current === request) instructorRequest.current += 1;
+    };
+  }, [activeSubTab, search, pagination.page, pagination.limit, instructorRefresh]);
+
+  const instructorLeftList = (id: string, message: string) => {
+    // Update as soon as the API confirms success; an alert would block the repaint.
+    setInstructors(current => current.filter(instructor => instructor.id !== id));
+    setInstructorNotice({ text: message });
+    fetchInstructors();
+  };
 
   const toggleStatus = async (id: string, currentStatus: boolean) => {
-    if (!window.confirm(`Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this instructor?`)) return;
+    if (updatingInstructor || !window.confirm(`Are you sure you want to ${currentStatus ? 'deactivate' : 'activate'} this instructor?`)) return;
+    setUpdatingInstructor(true);
+    setInstructorNotice(null);
     try {
       await adminApi.updateInstructorStatus(id, !currentStatus);
-      fetchInstructors();
-    } catch (err) {
-      alert('Failed to update status');
+      instructorLeftList(id, currentStatus
+        ? 'Instructor deactivated. You can reactivate them under Inactive Instructors.'
+        : 'Instructor activated. They are now under Active Instructors.');
+    } catch (err: any) {
+      setInstructorNotice({ text: err.message || 'Failed to update instructor status.', error: true });
+    } finally {
+      setUpdatingInstructor(false);
     }
   };
 
-  // Remove person as instructor (demote back to student)
   const handleRemoveInstructor = async (instructor: any) => {
-    const confirmMsg = `Are you sure you want to remove "${instructor.displayName}" from the instructor role?\n\nThis will revoke their instructor dashboard access and revert their account back to a standard Student. Their courses will remain safe in the system.`;
-    if (!window.confirm(confirmMsg)) return;
-
+    const confirmMsg = `Are you sure you want to remove "${instructor.displayName}" from the instructor role? This returns the account to the Student role and preserves their courses and sales history.`;
+    if (updatingInstructor || !window.confirm(confirmMsg)) return;
+    setUpdatingInstructor(true);
+    setInstructorNotice(null);
     try {
       const res = await adminApi.removeInstructor(instructor.id);
-      alert(res.message || 'Instructor role removed successfully.');
-      fetchInstructors();
+      instructorLeftList(instructor.id, res.message || 'Instructor role removed successfully.');
     } catch (err: any) {
-      alert(err.message || 'Failed to remove instructor');
+      setInstructorNotice({ text: err.message || 'Failed to remove instructor.', error: true });
+    } finally {
+      setUpdatingInstructor(false);
     }
   };
 
@@ -124,7 +174,7 @@ export const Instructors: React.FC = () => {
     try {
       setSavingCommission(true);
       await adminApi.updateInstructorCommission(editingCommission.id, rate);
-      setEditingCommission(null);
+      closeCommission();
       fetchInstructors();
     } catch (err: any) {
       alert(err.message || 'Failed to update commission rate.');
@@ -138,7 +188,7 @@ export const Instructors: React.FC = () => {
     setSubmitError('');
     try {
       await adminApi.createInstructor(formData);
-      setIsModalOpen(false);
+      closeNewInstructor();
       setFormData({
         name: '', email: '', phone: '', password: '', displayName: '', title: '', specialization: '', experience: '', avatarUrl: ''
       });
@@ -148,7 +198,6 @@ export const Instructors: React.FC = () => {
     }
   };
 
-  const [activeSubTab, setActiveSubTab] = useState<'INSTRUCTORS' | 'APPLICATIONS'>('INSTRUCTORS');
   const [applications, setApplications] = useState<any[]>([]);
   const [loadingApps, setLoadingApps] = useState(false);
   const [actionInProgress, setActionInProgress] = useState<string | null>(null);
@@ -177,7 +226,7 @@ export const Instructors: React.FC = () => {
     try {
       await adminApi.approveInstructorApplication(userId);
       await fetchApplications();
-      await fetchInstructors();
+      fetchInstructors();
     } catch (err: any) {
       alert(err.message || 'Failed to approve application');
     } finally {
@@ -212,7 +261,7 @@ export const Instructors: React.FC = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-3">
-          {activeSubTab === 'INSTRUCTORS' && (
+          {activeSubTab !== 'APPLICATIONS' && (
             <div className="relative w-full sm:w-auto">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input 
@@ -220,7 +269,11 @@ export const Instructors: React.FC = () => {
                 placeholder="Search instructors..." 
                 className="pl-9 pr-4 py-2 border rounded-full text-sm focus:outline-none focus:border-jadmaa-red w-full sm:w-64 bg-white"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={e => {
+                  instructorRequest.current += 1;
+                  setSearch(e.target.value);
+                  setPagination(current => ({ ...current, page: 1 }));
+                }}
               />
             </div>
           )}
@@ -234,20 +287,39 @@ export const Instructors: React.FC = () => {
         </div>
       </div>
 
-      {/* Sub Tabs: Active Instructors vs Pending Applications */}
-      <div className="flex items-center gap-2 border-b border-gray-200">
+      {instructorNotice && (
+        <p role={instructorNotice.error ? 'alert' : 'status'} className={`text-sm font-semibold ${instructorNotice.error ? 'text-rose-700' : 'text-emerald-700'}`}>
+          {instructorNotice.text}
+        </p>
+      )}
+
+      {/* Instructor status and pending application views */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-gray-200">
         <button
-          onClick={() => setActiveSubTab('INSTRUCTORS')}
+          onClick={() => changeInstructorTab('INSTRUCTORS')}
+          aria-pressed={activeSubTab === 'INSTRUCTORS'}
           className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
             activeSubTab === 'INSTRUCTORS'
               ? 'border-jadmaa-red text-jadmaa-red'
               : 'border-transparent text-gray-500 hover:text-gray-900'
           }`}
         >
-          Active Instructors ({instructors.length})
+          Active Instructors{activeSubTab === 'INSTRUCTORS' && ` (${pagination.total})`}
         </button>
         <button
-          onClick={() => setActiveSubTab('APPLICATIONS')}
+          onClick={() => changeInstructorTab('INACTIVE')}
+          aria-pressed={activeSubTab === 'INACTIVE'}
+          className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer ${
+            activeSubTab === 'INACTIVE'
+              ? 'border-jadmaa-red text-jadmaa-red'
+              : 'border-transparent text-gray-500 hover:text-gray-900'
+          }`}
+        >
+          Inactive Instructors{activeSubTab === 'INACTIVE' && ` (${pagination.total})`}
+        </button>
+        <button
+          onClick={() => changeInstructorTab('APPLICATIONS')}
+          aria-pressed={activeSubTab === 'APPLICATIONS'}
           className={`pb-3 px-3 text-sm font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
             activeSubTab === 'APPLICATIONS'
               ? 'border-jadmaa-red text-jadmaa-red'
@@ -453,6 +525,7 @@ export const Instructors: React.FC = () => {
                             {/* Status toggle */}
                             {!isProtected ? (
                               <button
+                                disabled={updatingInstructor}
                                 onClick={() => toggleStatus(instructor.id, instructor.isActive)}
                                 className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                                   instructor.isActive 
@@ -467,6 +540,7 @@ export const Instructors: React.FC = () => {
                             {/* Remove as Instructor button */}
                             {!isProtected ? (
                               <button
+                                disabled={updatingInstructor}
                                 onClick={() => handleRemoveInstructor(instructor)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-lg transition cursor-pointer"
                                 title="Demote back to regular Student"
@@ -562,12 +636,14 @@ export const Instructors: React.FC = () => {
                       {!isProtected && (
                         <>
                           <button
+                            disabled={updatingInstructor}
                             onClick={() => toggleStatus(instructor.id, instructor.isActive)}
                             className={`py-1.5 px-3 rounded-lg text-xs font-semibold ${instructor.isActive ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}
                           >
                             {instructor.isActive ? 'Deactivate' : 'Activate'}
                           </button>
                           <button
+                            disabled={updatingInstructor}
                             onClick={() => handleRemoveInstructor(instructor)}
                             className="py-1.5 px-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold"
                           >
@@ -615,7 +691,7 @@ export const Instructors: React.FC = () => {
                   <p className="text-xs text-gray-500">{editingCommission.name}</p>
                 </div>
               </div>
-              <button onClick={() => setEditingCommission(null)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+              <button onClick={closeCommission} className="text-gray-400 hover:text-gray-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -647,7 +723,7 @@ export const Instructors: React.FC = () => {
               <div className="flex justify-end gap-2 pt-3 border-t">
                 <button
                   type="button"
-                  onClick={() => setEditingCommission(null)}
+                  onClick={closeCommission}
                   className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg cursor-pointer"
                 >
                   Cancel
@@ -844,7 +920,7 @@ export const Instructors: React.FC = () => {
           <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden">
             <div className="flex justify-between items-center px-6 py-4 border-b">
               <h3 className="font-bold text-lg font-heading">Add New Instructor</h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+              <button onClick={closeNewInstructor} className="text-gray-400 hover:text-gray-600 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -908,7 +984,7 @@ export const Instructors: React.FC = () => {
               </div>
 
               <div className="flex justify-end space-x-2 pt-4 border-t">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 border rounded text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">Cancel</button>
+                <button type="button" onClick={closeNewInstructor} className="px-4 py-2 border rounded text-sm text-gray-600 hover:bg-gray-50 cursor-pointer">Cancel</button>
                 <button type="submit" className="px-4 py-2 bg-jadmaa-red text-white text-sm font-bold rounded hover:bg-red-800 cursor-pointer">Create Instructor</button>
               </div>
             </form>

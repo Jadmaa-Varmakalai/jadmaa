@@ -327,18 +327,5 @@ export const productApi = {
     };
   },
 
-  fetchLinkMetadata: async (url: string) => {
-    return fetchApi<{
-      success: boolean;
-      data: {
-        title: string;
-        description: string;
-        coverImage: string;
-        suggestedCta: string;
-      };
-    }>('/products/admin/fetch-link-metadata', {
-      method: 'POST',
-      body: JSON.stringify({ url }),
-    });
-  },
+
 };

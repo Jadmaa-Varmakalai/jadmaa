@@ -1,3 +1,6 @@
+import { generateSeoSlug } from '../../lib/seo/slug';
+import { productPlainText, productSearchDescription } from '../../lib/seo/catalogMetadata';
+import { externalBookPurchase, externalPurchaseUrl, isExternalProduct } from '../../lib/externalProduct';
 import React, { useState, useEffect, useRef } from 'react';
 import { RichTextEditor } from '../../components/common/RichTextEditor';
 import { Link } from 'react-router-dom';
@@ -50,15 +53,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
   const [metaDesc, setMetaDesc] = useState('');
   const [keywords, setKeywords] = useState('');
 
-  const generateSlugFromName = (text: string) => {
-    return text
-      .toLowerCase()
-      .trim()
-      .normalize('NFKD')
-      .replace(/[^\w\s-]/g, '')
-      .replace(/[\s_-]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  };
+  const generateSlugFromName = (text: string) => text.trim() ? generateSeoSlug(text) : '';
 
   // Digital eBook / File Delivery State
   const [productType, setProductType] = useState<'PHYSICAL' | 'DIGITAL_DIRECT' | 'DIGITAL_EXTERNAL'>('PHYSICAL');
@@ -66,7 +61,6 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
   const [downloadUrl, setDownloadUrl] = useState('');
   const [externalUrl, setExternalUrl] = useState('');
   const [ctaLabel, setCtaLabel] = useState('Buy this Book on Amazon');
-  const [fetchingMetadata, setFetchingMetadata] = useState(false);
   const [fileType, setFileType] = useState<'rar' | 'zip' | 'pdf' | string>('rar');
   const [fileSize, setFileSize] = useState('');
   const [fileName, setFileName] = useState('');
@@ -176,7 +170,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
     setName(prod.name);
     setSlug(prod.slug || '');
     setMetaTitle((prod as any).metaTitle || '');
-    setMetaDesc((prod as any).metaDesc || '');
+    setMetaDesc(productSearchDescription(prod.slug, prod.metaDesc, prod.description));
     setKeywords((prod as any).keywords || '');
     setCategoryId(prod.categoryId || (prod.category as any)?.id || categories[0]?.id || '');
     setIsCreatingCategory(false);
@@ -192,9 +186,9 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
       (prod.category as any)?.slug?.includes('book')
     );
     const savedType = prod.productType;
-    const pType = savedType === 'PHYSICAL' || savedType === 'DIGITAL_DIRECT' || savedType === 'DIGITAL_EXTERNAL'
-      ? savedType
-      : prod.externalUrl ? 'DIGITAL_EXTERNAL' : (prod.isDigital || isEbookCat ? 'DIGITAL_DIRECT' : 'PHYSICAL');
+    const pType = isExternalProduct(prod) ? 'DIGITAL_EXTERNAL'
+      : savedType === 'PHYSICAL' || savedType === 'DIGITAL_DIRECT' ? savedType
+      : prod.isDigital || isEbookCat ? 'DIGITAL_DIRECT' : 'PHYSICAL';
     setProductType(pType);
     setDownloadUrl(prod.downloadUrl || prod.driveFileUrl || '');
     setExternalUrl(prod.externalUrl || '');
@@ -299,6 +293,11 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
       return;
     }
     const isExternal = productType === 'DIGITAL_EXTERNAL';
+    const purchaseUrl = isExternal ? externalPurchaseUrl(externalUrl) : null;
+    if (isExternal && !purchaseUrl) {
+      setFormError('Enter a valid HTTPS purchase link for the external book.');
+      return;
+    }
     const numPrice = isExternal ? 0 : parseFloat(price);
     if (!isExternal && (isNaN(numPrice) || numPrice < 0)) {
       setFormError('Valid price is required');
@@ -319,12 +318,12 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
         name: name.trim(),
         slug: finalSlug,
         metaTitle: metaTitle.trim() || `${name.trim()} | JADMAA`,
-        metaDesc: metaDesc.trim() || description.trim().slice(0, 160) || `Buy ${name.trim()} at JADMAA.`,
+        metaDesc: productSearchDescription(finalSlug, metaDesc, description) || name.trim(),
         keywords: keywords.trim() || `${name.trim().toLowerCase()}, buy ${name.trim().toLowerCase()}, jadmaa products`,
         price: numPrice,
         stockQuantity: numQty,
         sku: editingProduct?.sku || generatedSku,
-        description: description.trim() || `${name.trim()} - Official JADMAA equipment.`,
+        description: description.trim() || (isExternal ? name.trim() : `${name.trim()} - Official JADMAA equipment.`),
         categoryId: categoryId || (categories.length > 0 ? categories[0].id : undefined),
         images,
         isActive,
@@ -332,7 +331,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
         isDigital: productType !== 'PHYSICAL',
         downloadUrl: productType === 'DIGITAL_DIRECT' && downloadUrl.trim() ? downloadUrl.trim() : null,
         driveFileUrl: productType === 'DIGITAL_DIRECT' && downloadUrl.trim() ? downloadUrl.trim() : null,
-        externalUrl: productType === 'DIGITAL_EXTERNAL' && externalUrl.trim() ? externalUrl.trim() : null,
+        externalUrl: purchaseUrl,
         ctaLabel: productType === 'DIGITAL_EXTERNAL' && ctaLabel.trim() ? ctaLabel.trim() : null,
         fileType: productType === 'DIGITAL_DIRECT' && fileType ? fileType : null,
         fileSize: productType === 'DIGITAL_DIRECT' && fileSize.trim() ? fileSize.trim() : null,
@@ -351,7 +350,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
         }
       }
 
-      setIsModalOpen(false);
+      closeWithHistory();
       loadProducts();
     } catch (err: any) {
       console.error('Error saving product', err);
@@ -443,7 +442,9 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
             {/* Mobile Stacked Cards (< 768px) */}
             <div className="md:hidden divide-y divide-gray-100 p-3 space-y-3">
               {products.map((p) => {
-                const isOutOfStock = p.stockQuantity <= 0;
+                const external = isExternalProduct(p);
+                const purchase = externalBookPurchase(p);
+                const isOutOfStock = !external && p.stockQuantity <= 0;
                 const catName = p.category?.name || categories.find((c) => c.id === p.categoryId)?.name || 'Unassigned';
 
                 return (
@@ -453,7 +454,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
                           {p.images && p.images[0] ? (
-                            <img src={p.images[0]} alt="" className="w-full h-full object-cover" />
+                            <img src={p.images[0]} alt="" className={`w-full h-full ${external ? 'object-contain' : 'object-cover'}`} />
                           ) : (
                             <Package className="w-5 h-5 m-auto text-gray-300" />
                           )}
@@ -481,13 +482,13 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                       <div>
                         <span className="text-[#5C5148] block text-[11px]">Price</span>
                         <span className="font-bold text-sm text-[#2B2521]">
-                          ₹{p.price.toLocaleString('en-IN')}
+                          {external ? '—' : `₹${p.price.toLocaleString('en-IN')}`}
                         </span>
                       </div>
                       <div>
                         <span className="text-[#5C5148] block text-[11px]">Stock</span>
                         <span className={`font-bold text-sm ${isOutOfStock ? 'text-red-600' : 'text-emerald-700'}`}>
-                          {p.stockQuantity} units
+                          {external ? `Managed by ${purchase.amazon ? 'Amazon' : 'seller'}` : `${p.stockQuantity} units`}
                         </span>
                       </div>
                     </div>
@@ -529,7 +530,9 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {products.map((p) => {
-                    const isOutOfStock = p.stockQuantity <= 0;
+                    const external = isExternalProduct(p);
+                    const purchase = externalBookPurchase(p);
+                    const isOutOfStock = !external && p.stockQuantity <= 0;
                     const catName = p.category?.name || categories.find((c) => c.id === p.categoryId)?.name || 'Unassigned';
 
                     return (
@@ -539,7 +542,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden flex-shrink-0">
                               {p.images && p.images[0] ? (
-                                <img src={p.images[0]} alt="" className="w-full h-full object-cover" />
+                                <img src={p.images[0]} alt="" className={`w-full h-full ${external ? 'object-contain' : 'object-cover'}`} />
                               ) : (
                                 <Package className="w-5 h-5 m-auto text-gray-300" />
                               )}
@@ -547,10 +550,10 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                             <div>
                               <p className="font-bold text-gray-900 line-clamp-1 flex items-center gap-1.5">
                                 <span>{p.name}</span>
-                                {p.isDigital && (
+                                {(external || p.isDigital) && (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
                                     <BookOpen className="w-2.5 h-2.5" />
-                                    <span>eBook ({p.fileType?.toUpperCase() || 'FILE'}{p.fileSize ? ` • ${p.fileSize}` : ''})</span>
+                                    <span>{external ? (purchase.amazon ? 'Amazon / Kindle' : 'External eBook') : `eBook (${p.fileType?.toUpperCase() || 'FILE'}${p.fileSize ? ` • ${p.fileSize}` : ''})`}</span>
                                   </span>
                                 )}
                               </p>
@@ -567,7 +570,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
                         {/* Price */}
                         <td className="py-3 px-4 font-bold text-gray-900">
-                          ₹{p.price.toLocaleString('en-IN')}
+                          {external ? '—' : `₹${p.price.toLocaleString('en-IN')}`}
                         </td>
 
                         {/* Stock Quantity */}
@@ -577,7 +580,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                               isOutOfStock ? 'text-red-600' : 'text-emerald-700'
                             }`}
                           >
-                            {p.stockQuantity} units
+                            {external ? `Managed by ${purchase.amazon ? 'Amazon' : 'seller'}` : `${p.stockQuantity} units`}
                           </span>
                           {isOutOfStock ? (
                             <span className="ml-2 bg-red-50 text-red-600 text-[10px] font-bold px-1.5 py-0.5 rounded border border-red-200">
@@ -639,7 +642,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                 {editingProduct ? 'Edit Product' : 'Add New Product'}
               </h3>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeWithHistory}
                 className="p-1 text-gray-400 hover:text-gray-700 rounded-full"
               >
                 <X className="w-5 h-5" />
@@ -720,7 +723,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                     onClick={() => {
                       if (name.trim()) {
                         setMetaTitle(`${name.trim()} | JADMAA`);
-                        setMetaDesc(description.trim().slice(0, 160) || `Buy ${name.trim()} at JADMAA. Authentic traditional products and wellness materials.`);
+                        setMetaDesc(productSearchDescription(slug, null, description) || name.trim());
                         setKeywords(`${name.trim().toLowerCase()}, buy ${name.trim().toLowerCase()}, jadmaa products, traditional store`);
                       }
                     }}
@@ -772,7 +775,16 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                     maxLength={160}
                     placeholder="Short Google search snippet (150-160 characters)..."
                     value={metaDesc}
-                    onChange={(e) => setMetaDesc(e.target.value.slice(0, 160))}
+                    onChange={(e) => setMetaDesc(e.target.value)}
+                    onPaste={(e) => {
+                      const text = e.clipboardData.getData('text/plain');
+                      const cleaned = productPlainText(text);
+                      if (cleaned === text.trim()) return;
+                      e.preventDefault();
+                      const start = e.currentTarget.selectionStart;
+                      const end = e.currentTarget.selectionEnd;
+                      setMetaDesc((current) => (current.slice(0, start) + cleaned + current.slice(end)).slice(0, 160));
+                    }}
                     className="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-jadmaa-red outline-none bg-white"
                   />
                 </div>
@@ -937,7 +949,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                   <div className="flex gap-2 flex-wrap pt-1">
                     {images.map((img, i) => (
                       <div key={i} className="relative w-16 h-16 rounded-lg overflow-hidden border border-gray-200 group">
-                        <img src={img} alt="" className="w-full h-full object-cover" />
+                        <img src={img} alt="" className={`w-full h-full ${productType === 'DIGITAL_EXTERNAL' ? 'object-contain' : 'object-cover'}`} />
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(i)}
@@ -1015,6 +1027,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
 
                     {productType === 'DIGITAL_EXTERNAL' && (
                       <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-3 mb-3">
+                        <p className="text-xs text-gray-700">The external seller handles price, availability, and delivery. Enter the book title and description, upload its cover, and paste the purchase link. This listing does not use the JADMAA cart.</p>
                         <div>
                           <label className="block font-bold text-gray-800 mb-1 text-[11px]">
                             External Purchase URL (Amazon / Kindle)
@@ -1027,29 +1040,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                               placeholder="https://www.amazon.in/dp/..."
                               className="flex-1 p-2.5 bg-white border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-jadmaa-red"
                             />
-                            <button
-                              type="button"
-                              disabled={fetchingMetadata || !externalUrl.trim()}
-                              onClick={async () => {
-                                try {
-                                  setFetchingMetadata(true);
-                                  const res = await productApi.fetchLinkMetadata(externalUrl.trim());
-                                  if (res.success && res.data) {
-                                    if (res.data.title) setName(res.data.title);
-                                    if (res.data.description) setDescription(res.data.description);
-                                    if (res.data.coverImage) setImages((prev) => [res.data.coverImage, ...prev.filter((i) => i !== res.data.coverImage)]);
-                                    if (res.data.suggestedCta) setCtaLabel(res.data.suggestedCta);
-                                  }
-                                } catch (err: any) {
-                                  alert(err?.message || 'Could not auto-fetch metadata from link.');
-                                } finally {
-                                  setFetchingMetadata(false);
-                                }
-                              }}
-                              className="px-3.5 py-2.5 bg-jadmaa-red hover:bg-red-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition shrink-0 cursor-pointer"
-                            >
-                              {fetchingMetadata ? 'Fetching...' : 'Auto-Fetch Details from Link'}
-                            </button>
+
                           </div>
                         </div>
 
@@ -1061,7 +1052,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
                             type="text"
                             value={ctaLabel}
                             onChange={(e) => setCtaLabel(e.target.value)}
-                            placeholder="Buy this Book on Amazon"
+                            placeholder="Buy Book on Amazon"
                             className="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs focus:outline-none focus:border-jadmaa-red"
                           />
                         </div>
@@ -1203,7 +1194,7 @@ export const ProductManager: React.FC<ProductManagerProps> = ({ createTrigger })
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeWithHistory}
                   className="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-xl cursor-pointer"
                 >
                   Cancel

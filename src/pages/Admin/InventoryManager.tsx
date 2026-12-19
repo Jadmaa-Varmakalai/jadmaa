@@ -1,3 +1,5 @@
+import { useModalHistory } from '../../hooks/useModalHistory';
+import { isExternalProduct } from '../../lib/externalProduct';
 import React, { useState, useEffect } from 'react';
 import { productApi } from '../../lib/api/productApi';
 import type { Product, InventoryTransaction } from '../../lib/api/productApi';
@@ -29,6 +31,7 @@ export const InventoryManager: React.FC = () => {
 
   // Adjustment Modal
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
+  const { closeWithHistory } = useModalHistory(isAdjustModalOpen, () => setIsAdjustModalOpen(false), 'inventory-adjustment');
   const [targetProduct, setTargetProduct] = useState<Product | null>(null);
   const [adjustmentType, setAdjustmentType] = useState('STOCK_ADDITION');
   const [quantityValue, setQuantityValue] = useState('');
@@ -53,10 +56,10 @@ export const InventoryManager: React.FC = () => {
       ]);
 
       if (prodRes.success && prodRes.data) {
-        setProducts(prodRes.data);
+        setProducts(prodRes.data.filter(product => !isExternalProduct(product)));
       }
       if (alertRes.success && alertRes.data?.items) {
-        setLowStockAlerts(alertRes.data.items);
+        setLowStockAlerts(alertRes.data.items.filter(product => !isExternalProduct(product)));
       }
       await loadLogs();
     } catch (err) {
@@ -125,7 +128,7 @@ export const InventoryManager: React.FC = () => {
       });
 
       if (res.success) {
-        setIsAdjustModalOpen(false);
+        closeWithHistory();
         await loadData();
       } else {
         throw new Error((res as any)?.error?.message || 'Failed to adjust stock');
@@ -469,7 +472,7 @@ export const InventoryManager: React.FC = () => {
                 Adjust Stock: {targetProduct.name}
               </h3>
               <button
-                onClick={() => setIsAdjustModalOpen(false)}
+                onClick={closeWithHistory}
                 className="p-1 text-gray-400 hover:text-gray-700 rounded-full cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -550,7 +553,7 @@ export const InventoryManager: React.FC = () => {
               <div className="pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsAdjustModalOpen(false)}
+                  onClick={closeWithHistory}
                   className="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold rounded-xl cursor-pointer"
                 >
                   Cancel

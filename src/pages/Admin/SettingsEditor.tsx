@@ -1,3 +1,4 @@
+import { useModalHistory } from '../../hooks/useModalHistory';
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '../../lib/api/adminApi';
 import { useSettings } from '../../context/SettingsContext';
@@ -52,6 +53,7 @@ export const SettingsEditor: React.FC = () => {
   const [statusBanner, setStatusBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [activeTab, setActiveTab] = useState<string>('home');
   const [editPromptOpen, setEditPromptOpen] = useState(false);
+  const { closeWithHistory } = useModalHistory(editPromptOpen, () => setEditPromptOpen(false), 'site-settings-editor');
   const [editPromptText, setEditPromptText] = useState('');
 
   const handleEditWebsiteSubmit = (e: React.FormEvent) => {
@@ -558,7 +560,7 @@ export const SettingsEditor: React.FC = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl relative text-left border border-gray-100">
             <button
-              onClick={() => setEditPromptOpen(false)}
+              onClick={closeWithHistory}
               className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition"
             >
               <X className="w-5 h-5" />
@@ -596,7 +598,7 @@ export const SettingsEditor: React.FC = () => {
               <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setEditPromptOpen(false)}
+                  onClick={closeWithHistory}
                   className="flex-1 py-2.5 border border-gray-200 text-gray-700 hover:bg-gray-50 font-semibold text-xs sm:text-sm rounded-xl transition cursor-pointer"
                 >
                   Cancel

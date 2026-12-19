@@ -26,8 +26,6 @@
 .workshop-cinematic .ws-breadcrumb nav a:hover { color: var(--ws-accent); }
 .workshop-cinematic .ws-breadcrumb button { background: #211416; color: var(--ws-ink); border-color: var(--ws-line); border-radius: 5px; }
 .workshop-cinematic .ws-breadcrumb button:hover { background: #35191d; }
-.workshop-cinematic .ws-preview { color: var(--ws-accent); border-color: var(--ws-line); background: var(--ws-dark); }
-.workshop-cinematic .ws-preview svg { color: var(--ws-accent); }
 
 .ws-hero { background: #080708; position: relative; isolation: isolate; overflow: hidden; }
 .ws-stage { position: relative; isolation: isolate; overflow: hidden; background: #080708; }
@@ -450,7 +448,6 @@
 
 /* Make room for the mobile poster without changing preview permissions. */
 @media (max-width: 820px) {
-  .workshop-cinematic .ws-preview { display: none; }
   .ws-hero-kicker { font-size: clamp(1rem, 4.35vw, 1.35rem); }
   .ws-hero-word { font-size: min(17.1vw, calc(var(--ws-available) * .158)); }
   .ws-hero-workshop { font-size: min(9.7vw, calc(var(--ws-available) * .087)); }
@@ -463,6 +460,14 @@
 
 .ws-poster { display: contents; }
 .ws-stage-info .ws-mobile-copy { display: none; }
+
+@media (min-width: 821px) {
+  .ws-hero-standard .ws-hero-workshop {
+    margin-right: var(--ws-desktop-subtitle-inset, 1.7%);
+    transform: scaleX(.88);
+    transform-origin: right center;
+  }
+}
 
 @media (max-width: 820px) {
   .ws-hero-standard .ws-poster {
@@ -498,7 +503,7 @@
     position: relative;
     z-index: 1;
     width: max-content;
-    margin: var(--ws-workshop-gap, clamp(56px, calc(21vw + 7px), 125px)) 0 0 auto;
+    margin: var(--ws-workshop-gap, clamp(56px, calc(21vw + 7px), 125px)) var(--ws-mobile-subtitle-inset, 0px) 0 auto;
     font-size: clamp(1.55rem, 8.8vw, 4.4rem);
     line-height: 1;
     transform: scale(.73, 1.32);

@@ -1,3 +1,4 @@
+import { isExternalProduct } from '../../../src/lib/externalProduct.js';
 import {
   BLOG_DESCRIPTION, BLOG_TITLE, CONTACT_DESCRIPTION, CONTACT_TITLE, COURSES_DESCRIPTION, COURSES_TITLE,
   SHOP_DESCRIPTION, SHOP_TITLE, courseSearchDescription, productSearchDescription, uniqueBrandTitle,
@@ -547,7 +548,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
             image: images,
             sku: product.sku,
             url: pageCanonical,
-            ...(product.productType === 'DIGITAL_EXTERNAL' ? {} : {
+            ...(isExternalProduct(product) ? {} : {
               offers: {
                 '@type': 'Offer',
                 url: pageCanonical,

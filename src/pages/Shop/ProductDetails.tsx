@@ -8,6 +8,7 @@ import { ShareButton } from '../../components/common/ShareButton';
 import { ProductCard } from '../../components/common/ProductCard';
 import { ItemReviewsSection } from '../../components/common/ItemReviewsSection';
 import { productApi } from '../../lib/api/productApi';
+import { externalBookPurchase, isExternalProduct } from '../../lib/externalProduct';
 import type { Product } from '../../lib/api/productApi';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -67,6 +68,7 @@ export const ProductDetails: React.FC = () => {
         setProduct(res.data);
         setSelectedImageIndex(0);
         setQuantity(1);
+        setDownloadAccess(null);
 
         // Populate related products
         if (res.data.relatedProducts && res.data.relatedProducts.length > 0) {
@@ -80,7 +82,7 @@ export const ProductDetails: React.FC = () => {
           }).catch(console.error);
         }
 
-        if (res.data.isDigital) {
+        if (res.data.isDigital && !isExternalProduct(res.data)) {
           productApi
             .checkAccess(res.data.id)
             .then((accessRes) => {
@@ -99,7 +101,7 @@ export const ProductDetails: React.FC = () => {
   };
 
   const handleAddToCart = () => {
-    if (!product) return;
+    if (!product || isExternalProduct(product)) return;
     const success = addToCart(product, quantity);
     if (success) {
       setAdded(true);
@@ -108,7 +110,7 @@ export const ProductDetails: React.FC = () => {
   };
 
   const handleBuyNow = () => {
-    if (!product) return;
+    if (!product || isExternalProduct(product)) return;
     const success = addToCart(product, quantity);
     if (success) {
       navigate('/checkout');
@@ -173,7 +175,10 @@ export const ProductDetails: React.FC = () => {
     );
   }
 
-  const isOutOfStock = product.stockQuantity <= 0;
+  const external = isExternalProduct(product);
+  const purchase = externalBookPurchase(product);
+  const edition = purchase.amazon ? 'Kindle eBook' : 'External eBook';
+  const isOutOfStock = !external && product.stockQuantity <= 0;
   const images = product.images && product.images.length > 0 ? product.images : [];
   const currentImage = images[selectedImageIndex] || '/images/course-basic.jpg';
 
@@ -186,14 +191,16 @@ export const ProductDetails: React.FC = () => {
       ? 'Digital Guide'
       : 'Siddha Literature';
 
-  const hasDiscount = !!product.compareAtPrice && product.compareAtPrice > product.price;
+  const hasDiscount = !external && !!product.compareAtPrice && product.compareAtPrice > product.price;
   const savingsAmount = hasDiscount ? product.compareAtPrice! - product.price : 0;
   const discountPercent =
     product.discountPercentage ||
     (hasDiscount ? Math.round((savingsAmount / product.compareAtPrice!) * 100) : 0);
 
   // Dynamic 3 concise bullet highlights (scannable in 2 seconds)
-  const bullets = product.isDigital
+  const bullets = external
+    ? [`Purchase and access are handled by ${purchase.amazon ? 'Amazon' : 'the external seller'}.`]
+    : product.isDigital
     ? [
         product.name.toLowerCase().includes('book') ||
         product.name.toLowerCase().includes('siddhar') ||
@@ -221,12 +228,13 @@ export const ProductDetails: React.FC = () => {
         type="product"
         schema={{
           '@context': 'https://schema.org',
-          '@type': 'Product',
+          '@type': external ? 'Book' : 'Product',
           name: product.name,
           description: productSearchDescription(product.slug, (product as any).metaDesc, product.description),
           image: currentImage,
-          sku: product.sku,
-          offers: {
+          ...(external ? { bookFormat: 'https://schema.org/EBook' } : {
+            sku: product.sku,
+            offers: {
             '@type': 'Offer',
             price: product.price,
             priceCurrency: 'INR',
@@ -234,7 +242,8 @@ export const ProductDetails: React.FC = () => {
               product.stockQuantity > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/OutOfStock',
-          },
+            },
+          }),
         }}
       />
 
@@ -262,10 +271,10 @@ export const ProductDetails: React.FC = () => {
                 
                 {/* Format / Stock Badge (Top Left) */}
                 <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
-                  {product.isDigital ? (
+                  {external || product.isDigital ? (
                     <span className="bg-amber-600/95 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-md shadow-2xs flex items-center gap-1.5">
                       <BookOpen className="w-3 h-3" />
-                      <span>Digital eBook</span>
+                      <span>{external ? edition : 'Digital eBook'}</span>
                     </span>
                   ) : isOutOfStock ? (
                     <span className="bg-red-600/90 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-md shadow-2xs">
@@ -300,9 +309,12 @@ export const ProductDetails: React.FC = () => {
                     alt={product.name}
                     priority={true}
                     width={560}
-                    height={560}
-                    aspectRatio="1/1"
-                    className="max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105"
+                    height={external ? undefined : 560}
+                    aspectRatio={external ? undefined : '1/1'}
+                    wrapperClassName={external ? 'w-full h-full' : undefined}
+                    className={external
+                      ? 'block h-full w-full object-contain object-center'
+                      : 'max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105'}
                     fallbackSrc="/images/course-basic.jpg"
                   />
                 </div>
@@ -355,7 +367,12 @@ export const ProductDetails: React.FC = () => {
 
               {/* Format / Delivery Pill Badges (1 compact row) */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-                {product.isDigital ? (
+                {external ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-900">
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    {edition}
+                  </span>
+                ) : product.isDigital ? (
                   <>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-900 rounded-lg font-bold border border-amber-200/80">
                       <BookOpen className="w-3.5 h-3.5 text-amber-700" />
@@ -398,7 +415,7 @@ export const ProductDetails: React.FC = () => {
                 className="bg-white border border-[#E8DDD0] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4"
               >
                 {/* Price Display */}
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 pb-3">
+                {!external && <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 pb-3">
                   <div>
                     <div className="flex items-baseline gap-2.5">
                       <span className="text-2xl sm:text-3xl font-heading font-extrabold text-[#2B2521]">
@@ -432,10 +449,10 @@ export const ProductDetails: React.FC = () => {
                       </span>
                     )}
                   </div>
-                </div>
+                </div>}
 
                 {/* Digital eBook Owned Download Banner */}
-                {product.isDigital && downloadAccess?.hasAccess && (
+                {!external && product.isDigital && downloadAccess?.hasAccess && (
                   <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
                     <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -455,31 +472,17 @@ export const ProductDetails: React.FC = () => {
                   </div>
                 )}
 
-                {/* External Partner eBook (Amazon / Kindle) */}
-                {(product.productType === 'DIGITAL_EXTERNAL' || Boolean(product.externalUrl)) && product.externalUrl && (
-                  <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
-                        External Partner Edition
-                      </span>
-                      <span className="text-[10px] font-semibold text-amber-700 bg-white px-2 py-0.5 rounded border border-amber-200">
-                        Official Partner Link
-                      </span>
-                    </div>
-                    <a
-                      href={product.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-3 px-4 bg-[#B12B2B] hover:bg-red-800 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm"
-                    >
-                      <span>{product.ctaLabel || 'Buy this Book on Amazon'}</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </div>
-                )}
+                {external && (purchase.href ? (
+                  <a href={purchase.href} target="_blank" rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B12B2B] px-4 py-3 text-sm font-bold text-white transition hover:bg-red-800">
+                    {purchase.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <p className="text-sm text-[#5C5148]">Purchase link coming soon.</p>
+                ))}
 
                 {/* Physical Product Trust Indicators */}
-                {!product.isDigital && product.productType !== 'DIGITAL_DIRECT' && product.productType !== 'DIGITAL_EXTERNAL' && (
+                {!external && !product.isDigital && product.productType !== 'DIGITAL_DIRECT' && (
                   <div className="p-3 bg-[#FAF6F0] border border-[#E8DDD0] rounded-xl text-[11px] text-[#5C5148] space-y-1">
                     <div className="font-bold text-[#2B2521]">✓ Cash on Delivery &amp; Online Payment Available</div>
                     <div>✓ Estimated Delivery in 4–5 Days • ✓ 6-Digit OTP-Verified Handover</div>
@@ -494,7 +497,7 @@ export const ProductDetails: React.FC = () => {
                       <span>Administrator Mode</span>
                     </div>
                     <p className="text-[11px] text-amber-900/80 leading-snug">
-                      As an admin, you can edit pricing, assets, and descriptions, or delete this product.
+                      {external ? 'As an admin, you can edit the purchase link, images, or description.' : 'As an admin, you can edit pricing, assets, and descriptions, or delete this product.'}
                     </p>
                     <div className="flex gap-2 pt-1">
                       <Link
@@ -514,7 +517,7 @@ export const ProductDetails: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                ) : (
+                ) : !external ? (
                   <>
                     {/* Quantity Picker for Physical Items */}
                     {!product.isDigital && !isOutOfStock && (
@@ -580,7 +583,7 @@ export const ProductDetails: React.FC = () => {
                       </button>
                     </div>
                   </>
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -612,7 +615,7 @@ export const ProductDetails: React.FC = () => {
                 <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
                   <Layers className="w-5 h-5 text-[#B12B2B]" />
                   <h2 className="font-heading font-extrabold text-xl sm:text-2xl text-[#2B2521]">
-                    Specifications & Format Details
+                    {external ? 'Book Details' : 'Specifications & Format Details'}
                   </h2>
                 </div>
 
@@ -623,12 +626,13 @@ export const ProductDetails: React.FC = () => {
                   </div>
 
                   <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
-                    <span className="text-gray-500 font-medium">Edition / Format</span>
+                    <span className="text-gray-500 font-medium">{external ? 'Edition' : 'Edition / Format'}</span>
                     <span className="font-bold text-gray-900">
-                      {product.isDigital ? 'Digital Archive / eBook' : 'Physical Gear / Printed Material'}
+                      {external ? edition : product.isDigital ? 'Digital Archive / eBook' : 'Physical Gear / Printed Material'}
                     </span>
                   </div>
 
+                  {!external && <>
                   <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
                     <span className="text-gray-500 font-medium">File Format</span>
                     <span className="font-bold font-mono text-gray-900 uppercase">
@@ -648,15 +652,17 @@ export const ProductDetails: React.FC = () => {
                     <span className="font-bold text-gray-900">Tamil</span>
                   </div>
 
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                  </>}
+
+                  {!external && <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
                     <span className="text-gray-500 font-medium">Publisher / Authority</span>
                     <span className="font-bold text-gray-900">JADMAA Varmakalai Academy</span>
-                  </div>
+                  </div>}
 
                   <div className="flex items-center justify-between p-3.5 rounded-xl bg-gray-50 border border-gray-100">
                     <span className="text-gray-500 font-medium">Access Type</span>
                     <span className="font-bold text-gray-900">
-                      {product.isDigital ? 'Direct Download' : 'Dispatched via Courier'}
+                      {external ? (purchase.amazon ? 'Amazon Kindle' : 'External seller') : product.isDigital ? 'Direct Download' : 'Dispatched via Courier'}
                     </span>
                   </div>
 

@@ -18,7 +18,6 @@ import {
   checkProductAccess,
   downloadProductFile,
   adminUploadEbookFile,
-  fetchLinkMetadata,
 } from './product.controller.js';
 import {
   getInventoryLogs,
@@ -48,7 +47,6 @@ router.post('/admin', authenticate, requireAdmin, createProduct);
 router.put('/admin/:id', authenticate, requireAdmin, updateProduct);
 router.delete('/admin/:id', authenticate, requireAdmin, deleteProduct);
 router.post('/admin/upload-file', authenticate, requireAdmin, adminUploadEbookFile);
-router.post('/admin/fetch-link-metadata', authenticate, requireAdmin, fetchLinkMetadata);
 
 router.post('/admin/categories', authenticate, requireAdmin, createCategory);
 router.put('/admin/categories/:id', authenticate, requireAdmin, updateCategory);

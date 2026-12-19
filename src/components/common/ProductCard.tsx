@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, Check, ShoppingBag, Trash2, Edit } from 'lucide-react';
+import { isExternalProduct, externalBookPurchase } from '../../lib/externalProduct';
+import { productPlainText } from '../../lib/seo/catalogMetadata';
 import type { Product } from '../../lib/api/productApi';
 import { ResponsiveImage } from './ResponsiveImage';
 import { ShareButton } from './ShareButton';
@@ -22,7 +24,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onDelete,
   className = '',
 }) => {
-  const isOutOfStock = product.stockQuantity <= 0;
+  const external = isExternalProduct(product);
+  const purchase = externalBookPurchase(product);
+  const isOutOfStock = !external && product.stockQuantity <= 0;
+  const description = productPlainText(product.description);
   const categoryName = typeof product.category === 'object' && product.category !== null
     ? (product.category as any).name
     : typeof product.category === 'string' && product.category.trim()
@@ -45,10 +50,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             alt={product.name}
             priority={true}
             width={400}
-            height={400}
-            aspectRatio="1/1"
+            height={external ? undefined : 400}
+            aspectRatio={external ? undefined : "1/1"}
             sizes="(max-width: 640px) 48vw, (max-width: 1024px) 33vw, 280px"
-            className="w-full h-full object-cover object-center block transition-transform duration-500 ease-out group-hover:scale-105"
+            className={external
+              ? 'w-full h-full object-contain object-center block p-2 sm:p-3'
+              : 'w-full h-full object-cover object-center block transition-transform duration-500 ease-out group-hover:scale-105'}
             fallbackSrc="/images/course-basic.jpg"
             wrapperClassName="w-full h-full"
           />
@@ -60,10 +67,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Format / Stock Badge (Top Left) */}
         <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-1">
-          {product.isDigital ? (
+          {external || product.isDigital ? (
             <span className="bg-amber-600/95 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md shadow-2xs flex items-center gap-1">
               <BookOpen className="w-2.5 h-2.5" />
-              <span>eBook</span>
+              <span>{external && purchase.amazon ? 'Kindle eBook' : 'eBook'}</span>
             </span>
           ) : isOutOfStock ? (
             <span className="bg-red-600/90 backdrop-blur-xs text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-md shadow-2xs">
@@ -96,7 +103,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <span className="uppercase tracking-wider font-semibold text-[#B12B2B] text-[0.6875rem] sm:text-xs truncate">
               {categoryName}
             </span>
-            {product.isDigital && (
+            {external ? (
+              <span className="text-[0.6875rem] sm:text-xs text-[#5C5148] shrink-0">{purchase.seller}</span>
+            ) : product.isDigital && (
               <span className="text-[0.6875rem] sm:text-xs text-[#5C5148] shrink-0">Instant Access</span>
             )}
           </div>
@@ -109,16 +118,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </Link>
 
           {/* Description */}
-          {product.description && (
+          {description && (
             <p className="line-clamp-2 text-xs sm:text-sm text-[#5C5148] leading-relaxed font-normal mt-1 mb-0">
-              {product.description}
+              {description}
             </p>
           )}
         </div>
 
         {/* ── 3. Footer & Action Row ── */}
         <div className="pt-2.5 border-t border-gray-100 flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
+          {external ? (
+            <Link to={`/products/${product.slug}`} aria-label={`Buy Book: ${product.name}`}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#B12B2B] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#8F2020] sm:text-sm">
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              Buy Book
+            </Link>
+          ) : <div className="flex items-center justify-between gap-2">
             {/* Price */}
             <div>
               <span className="font-heading font-bold text-base sm:text-lg text-[#2B2521]">
@@ -161,7 +176,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 Unavailable
               </span>
             )}
-          </div>
+          </div>}
 
           {/* Admin Toolbar if enabled */}
           {isAdmin && (

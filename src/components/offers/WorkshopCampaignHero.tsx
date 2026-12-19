@@ -86,7 +86,8 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
     const hero = heroRef.current;
     if (!hero) return;
     const poster = hero.querySelector('.ws-poster');
-    const titleWord = hero.querySelector('.ws-hero-word');
+    const titleWord = hero.querySelector<HTMLElement>('.ws-hero-word');
+    const subtitle = hero.querySelector<HTMLElement>('.ws-hero-workshop');
     const phone = window.matchMedia('(max-width: 820px)');
     let active = true;
     const measure = () => {
@@ -95,17 +96,36 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
       const height = window.visualViewport?.height ?? window.innerHeight;
       hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
       const word = titleWord?.firstChild;
-      const a = word?.textContent?.indexOf('MA') ?? -1;
-      if (phone.matches && poster && word?.nodeType === Node.TEXT_NODE && a >= 0) {
-        const letter = document.createRange();
-        letter.setStart(word, a + 1);
-        letter.setEnd(word, a + 2);
-        const box = letter.getBoundingClientRect();
-        hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - poster.getBoundingClientRect().left}px`);
+      const text = word?.textContent || '';
+      if (!titleWord || !subtitle || word?.nodeType !== Node.TEXT_NODE || !text) return;
+
+      const letter = document.createRange();
+      const glyph = (index: number) => {
+        letter.setStart(word, index);
+        letter.setEnd(word, index + 1);
+        return letter.getBoundingClientRect();
+      };
+      const titleRight = (titleWord.parentElement ?? titleWord).getBoundingClientRect().right;
+      if (phone.matches) {
+        const portraitAnchor = text.indexOf('MA');
+        if (poster && portraitAnchor >= 0) {
+          const box = glyph(portraitAnchor + 1);
+          hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - poster.getBoundingClientRect().left}px`);
+        }
+        // The A just after K is the first full glyph beside the portrait.
+        const subtitleAnchor = text.indexOf('KA');
+        if (subtitleAnchor >= 0) {
+          const a = glyph(subtitleAnchor + 1);
+          const width = subtitle.getBoundingClientRect().width;
+          hero.style.setProperty('--ws-mobile-subtitle-inset', `${Math.max(0, titleRight - a.left - width - 2)}px`);
+        }
+      } else {
+        const end = glyph(text.length - 1);
+        hero.style.setProperty('--ws-desktop-subtitle-inset', `${Math.max(0, titleRight - end.right)}px`);
       }
     };
     measure();
-    if (phone.matches) void document.fonts?.ready.then(measure);
+    void document.fonts?.ready.then(measure);
     const observer = new ResizeObserver(measure);
     for (let node: HTMLElement | null = hero; node; node = node.parentElement) {
       for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) observer.observe(sibling);

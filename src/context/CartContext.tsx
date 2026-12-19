@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { isExternalProduct } from '../lib/externalProduct';
 import type { Product } from '../lib/api/productApi';
 
 export interface CartItem {
@@ -29,7 +30,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      const stored = saved ? JSON.parse(saved) : [];
+      return Array.isArray(stored) ? stored.filter(item => item?.product && !isExternalProduct(item.product)) : [];
     } catch {
       return [];
     }
@@ -46,6 +48,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   const addToCart = (product: Product, quantity = 1): boolean => {
+    if (isExternalProduct(product)) return false;
     if (product.stockQuantity <= 0) {
       alert(`Sorry, "${product.name}" is currently out of stock.`);
       return false;

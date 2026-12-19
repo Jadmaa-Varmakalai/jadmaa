@@ -1,3 +1,5 @@
+import { stripHtmlTags, unescapeHtmlIfEncoded } from '../../utils/richTextUtils';
+
 export const COURSES_TITLE = 'Varmakalai Courses & Certification | JADMAA Academy';
 export const COURSES_DESCRIPTION = 'Explore online Varmakalai courses and in-person training in Thanjavur, Kumbakonam and Ariyalur. Compare class formats and enrollment options.';
 export const SHOP_TITLE = 'Official JADMAA Store | Varma Books, eBooks & Training Gear';
@@ -22,10 +24,24 @@ export function courseSearchDescription(slug: string, meta?: string | null, fall
   return current.slice(0, 160);
 }
 
+export function productPlainText(value?: string | null): string {
+  const decoded = unescapeHtmlIfEncoded(value || '');
+  return stripHtmlTags(decoded
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<\/?[a-z][^<>]*$/i, ' '));
+}
+
 export function productSearchDescription(slug: string, meta?: string | null, fallback?: string | null): string {
-  const current = (meta || fallback || '').replace(/\s+/g, ' ').trim();
-  if (slug === 'rare-siddhar-varma-book-collections' && (!meta?.trim() || /Siddhar Varma Books\s*[–—-]\s*Online Sale/i.test(current))) {
+  const summary = productPlainText(fallback);
+  const cleanMeta = productPlainText(meta);
+  const hasLegacyMarkup = /(?:<|&lt;)\/?[a-z][a-z0-9:-]*(?:[\s/>]|&gt;|$)/i.test(meta || '');
+  const current = hasLegacyMarkup ? summary || cleanMeta : cleanMeta || summary;
+  if (slug === 'rare-siddhar-varma-book-collections' && (!cleanMeta || /Siddhar Varma Books\s*[–—-]\s*Online Sale/i.test(current))) {
     return 'Browse the Rare Siddhar Varma Book Collections, a digital collection for Varmakalai students and practitioners. View the book and purchase details.';
   }
-  return current.slice(0, 160);
+  if (current.length <= 160) return current;
+  // Prefer a whole word when a lengthy formatted description supplies the excerpt.
+  const excerpt = current.slice(0, 160);
+  const lastBreak = excerpt.lastIndexOf(' ');
+  return current[160] !== ' ' && lastBreak > 120 ? excerpt.slice(0, lastBreak) : excerpt.trim();
 }
