@@ -1,3 +1,4 @@
+import type { WorkshopTamilCopy } from '../../../lib/workshopContentTypes';
 import { useState } from 'react';
 import { resolveWorkshopContent, WORKSHOP_COPY_FIELDS, type WorkshopContent, type WorkshopSection } from '../../../lib/workshopContent';
 
@@ -13,6 +14,70 @@ const OPTIONS: Array<{ type: SectionType; label: string }> = [
 
 const input = 'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:border-red-600';
 const action = 'min-h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-50';
+
+function WorkshopTamilFields({ sections, value, onChange }: {
+  sections: WorkshopSection[];
+  value?: WorkshopTamilCopy;
+  onChange: (value: WorkshopTamilCopy) => void;
+}) {
+  const update = (patch: Partial<WorkshopTamilCopy>) => onChange({ ...value, ...patch });
+  const setSection = (id: string, patch: Partial<WorkshopSection>) => update({
+    sections: { ...value?.sections, [id]: { ...value?.sections?.[id], ...patch } },
+  });
+  return <details className="rounded-xl border border-gray-200 bg-white p-3">
+    <summary className="cursor-pointer text-sm font-bold text-gray-900">Tamil / Tanglish copy</summary>
+    <p className="my-2 text-xs text-gray-600">Paste Tamil and English exactly as written. These fields only change text. The English section order, dates, price, seats and checkout stay shared. English copy is edited below.</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      {([
+        ['heroDescription', 'Hero description', 600], ['intro', 'Workshop introduction', 2000], ['venue', 'Venue wording', 160],
+      ] as const).map(([key, label, limit]) => <label key={key} className="min-w-0 text-xs font-semibold">
+        <span>{label} (Tamil / Tanglish)</span>
+        <textarea className={input} maxLength={limit} rows={2} value={value?.[key] ?? ''} onChange={e => update({ [key]: e.target.value })} />
+      </label>)}
+      {WORKSHOP_COPY_FIELDS.map(({ key, label, maxLength }) => <label key={key} className="min-w-0 text-xs font-semibold">
+        <span>{label} (Tamil / Tanglish)</span>
+        {maxLength > 160
+          ? <textarea className={input} rows={2} maxLength={maxLength} value={value?.copy?.[key] ?? ''} onChange={e => update({ copy: { ...value?.copy, [key]: e.target.value } })} />
+          : <input className={input} maxLength={maxLength} value={value?.copy?.[key] ?? ''} onChange={e => update({ copy: { ...value?.copy, [key]: e.target.value } })} />}
+      </label>)}
+      {[0, 1, 2].map(index => <label key={index} className="text-xs font-semibold">
+        <span>Batch {index + 1} timing wording (display only)</span>
+        <input className={input} maxLength={80} value={value?.batchTimes?.[index] ?? ''} onChange={e => {
+          const times: [string, string, string] = [...(value?.batchTimes ?? ['', '', ''])]; times[index] = e.target.value;
+          update({ batchTimes: times });
+        }} />
+      </label>)}
+    </div>
+    <div className="mt-3 space-y-3">
+      {sections.map(base => {
+        const saved = value?.sections?.[base.id];
+        return <fieldset className="min-w-0 space-y-2 rounded-lg border p-3" key={base.id}>
+          <legend>{base.title}</legend>
+          <label className="block text-xs font-semibold">Section title (Tamil / Tanglish)
+            <input className={input} maxLength={120} placeholder={base.title} value={saved?.title ?? ''} onChange={e => setSection(base.id, { title: e.target.value })} />
+          </label>
+          {(base.body !== undefined || base.type === 'batches') && <label className="block text-xs font-semibold">Section text (Tamil / Tanglish) {base.type === 'guidelines' && '— one line for each existing guideline'}
+            <textarea className={input} maxLength={5000} rows={3} placeholder={base.body} value={saved?.body ?? ''} onChange={e => setSection(base.id, { body: e.target.value })} />
+          </label>}
+          {base.topics?.map((topic, i) => <label className="block text-xs font-semibold" key={i}>Topic {i + 1}
+            <input className={input} maxLength={240} placeholder={topic} value={saved?.topics?.[i] ?? ''}
+              onChange={e => setSection(base.id, { topics: base.topics!.map((_, j) => j === i ? e.target.value : saved?.topics?.[j] ?? '') })} />
+          </label>)}
+          {base.questions?.map((row, i) => <div className="space-y-1" key={i}>
+            <label className="block text-xs font-semibold">Question {i + 1}
+              <input className={input} maxLength={200} placeholder={row.question} value={saved?.questions?.[i]?.question ?? ''}
+                onChange={e => setSection(base.id, { questions: base.questions!.map((_, j) => ({ question: i === j ? e.target.value : saved?.questions?.[j]?.question ?? '', answer: saved?.questions?.[j]?.answer ?? '' })) })} />
+            </label>
+            <label className="block text-xs font-semibold">Answer {i + 1}
+              <textarea className={input} maxLength={1200} rows={2} placeholder={row.answer} value={saved?.questions?.[i]?.answer ?? ''}
+                onChange={e => setSection(base.id, { questions: base.questions!.map((_, j) => ({ question: saved?.questions?.[j]?.question ?? '', answer: i === j ? e.target.value : saved?.questions?.[j]?.answer ?? '' })) })} />
+            </label>
+          </div>)}
+        </fieldset>;
+      })}
+    </div>
+  </details>;
+}
 
 export function WorkshopContentEditor({ value, onChange }: {
   value: WorkshopContent | null;
@@ -55,6 +120,8 @@ export function WorkshopContentEditor({ value, onChange }: {
         <h3 className="text-sm font-bold text-gray-900">Workshop page content</h3>
         <p className="mt-1 text-xs text-gray-600">Edit the introduction and dropdown sections below the workshop banner. All fields are plain text.</p>
       </header>
+      <WorkshopTamilFields sections={resolved.sections} value={value?.tamil} onChange={tamil => update({ tamil })} />
+      <h4 className="text-sm font-bold text-gray-900">English content and shared section order</h4>
       <label className="block space-y-1 text-xs font-semibold text-gray-700">
         <span>Workshop introduction</span>
         <textarea className={input} rows={3} maxLength={2000} value={resolved.intro} onChange={event => update({ intro: event.target.value })} />

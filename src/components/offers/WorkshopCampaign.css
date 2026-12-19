@@ -559,37 +559,81 @@
 }
 
 @font-face {
-  font-family: 'Workshop Tamil';
-  src: url('/fonts/NotoSansTamil-Regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: 'Workshop Anek';
+  src: url('/fonts/workshop/AnekTamil-Variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Workshop Tamil';
-  src: url('/fonts/NotoSansTamil-Bold.ttf') format('truetype');
-  font-weight: 700 900;
-  font-display: swap;
-}
-.workshop-cinematic[lang="ta"], .workshop-cinematic[lang="ta"] :is(.font-heading, .font-body, .ws-eyebrow, .ws-button, .ws-trainer-strip h2),
-.ws-language button[lang="ta"] { font-family: 'Workshop Tamil', sans-serif; letter-spacing: normal; }
+.workshop-cinematic,
+.workshop-cinematic :is(.font-heading, .font-body, .ws-eyebrow, .ws-button, .ws-trainer-strip h2),
+.ws-language button[lang="ta"] { font-family: 'Workshop Anek', sans-serif; }
 .ws-language { display: inline-flex; gap: 2px; }
 .workshop-cinematic .ws-language button { border: 1px solid var(--ws-line); padding: .26rem .4rem; }
 .workshop-cinematic .ws-language button[aria-pressed="true"] { background: #762125; color: white; }
-.ws-hero-tamil .ws-poster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 26%); align-items: center; gap: .5rem; }
-.ws-hero-tamil .ws-hero-heading { margin: 0; padding: .65rem 0; text-align: center; text-transform: none; font-family: 'Workshop Tamil', sans-serif; min-width: 0; }
-.ws-hero-tamil .ws-hero-kicker { display: block; font-size: clamp(.8rem, 2.3vw, 2rem); line-height: 1.5; transform: none; }
-.ws-hero-tamil .ws-hero-word { display: block; font-size: clamp(1.5rem, 6.1vw, 5.4rem); line-height: 1.4; transform: none; letter-spacing: 0; }
-.ws-hero-tamil .ws-hero-workshop { display: block; position: static; width: auto; margin: 0; font-size: clamp(.85rem, 3.2vw, 2.8rem); line-height: 1.5; transform: none; letter-spacing: 0; }
-.ws-hero-tamil .ws-portrait { position: relative; inset: auto; width: 100%; height: clamp(125px, 24vh, 300px); transform: none; }
-.ws-hero-tamil .ws-portrait picture { display: block; width: 100%; height: 100%; }
-.ws-hero-tamil .ws-stage-info { padding-top: .5rem; }
-@media (max-width: 820px) {
-  .ws-hero-tamil .ws-hero-description { line-height: 1.55; }
-  .ws-hero-tamil .ws-stage-description { margin-top: 0; }
+
+@font-face {
+  font-family: 'Workshop Display Serif';
+  src: url('/fonts/workshop/NotoSerifTamil-Display.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62.5% 100%;
+  font-display: swap;
 }
-.ws-hero-tamil .ws-stage-inner { min-height: 0; grid-template-rows: auto auto auto auto; }
-.ws-hero-tamil .ws-stage-info { align-items: center; justify-content: flex-start; }
+/* One sculpted, naturally condensed display face for both scripts. */
+.ws-hero .ws-hero-heading,
+.ws-hero .ws-hero-kicker { font-family: 'Workshop Display Serif', serif; }
+.ws-hero .ws-hero-heading { letter-spacing: 0; width: min(100%, 1200px); }
+.ws-hero .ws-hero-word {
+  font-variation-settings: "wdth" 71;
+  font-size: var(--ws-word-size, clamp(3rem, 15vw, min(13.5rem, calc(var(--ws-available) * .32))));
+  line-height: .98;
+  font-weight: 900;
+  background-image: linear-gradient(180deg, #fffdfa 0%, #fcf7f1 53%, #c8beb6 100%);
+  filter: drop-shadow(0 5px 1px #19090bb3) drop-shadow(0 9px 14px #17070890);
+  transform: none;
+  letter-spacing: 0;
+}
+.ws-hero .ws-hero-workshop {
+  font-variation-settings: "wdth" 71;
+  font-size: var(--ws-subtitle-size, clamp(2rem, 5.45vw, min(5.65rem, calc(var(--ws-available) * .14))));
+  line-height: 1.18;
+  white-space: nowrap;
+  width: max-content;
+  font-weight: 900;
+  transform: none;
+  margin-top: -.60em;
+  margin-right: var(--ws-subtitle-inset, 2%);
+}
 @media (max-width: 820px) {
-  .ws-hero-tamil .ws-poster { grid-template-columns: minmax(0, 1fr) minmax(108px, 34%); padding-block: .5rem; }
-  .ws-hero-tamil .ws-stage-info { align-items: stretch; }
+  .ws-hero-standard .ws-hero-word {
+    --ws-word-default: min(17.1vw, calc(var(--ws-available) * .168), 7.5rem);
+    font-size: var(--ws-word-size, var(--ws-word-default));
+  }
+  .ws-hero-standard .ws-hero-workshop {
+    --ws-subtitle-default: min(7vw, 3.4rem);
+    font-size: var(--ws-subtitle-size, var(--ws-subtitle-default));
+    margin: clamp(-13px, calc(4vw - 21px), 6px) 4% 0 auto;
+  }
+  .ws-hero-standard .ws-portrait { left: 46%; top: calc(42px - clamp(43px, 14.8vw, 66px)); }
+}
+@media (min-width: 821px) {
+  .ws-hero-standard .ws-portrait { left: 48.5%; }
+  /* Latin and Tamil glyphs carry different top bearings in the shared face. */
+  .workshop-cinematic:not([lang="ta"]) .ws-hero-standard .ws-hero-workshop {
+    margin-top: calc(-.60em + 7px);
+  }
+}
+
+/* Make room for Tamil pulli before clipping the gradient to the glyphs. */
+.workshop-cinematic[lang="ta"] .ws-hero-standard .ws-hero-word {
+  margin-top: .055em;
+  padding-top: .10em;
+}
+@media (max-width: 820px) {
+  .workshop-cinematic[lang="ta"] .ws-hero-standard .ws-hero-word {
+    margin-top: .09em;
+    padding-top: .13em;
+  }
 }

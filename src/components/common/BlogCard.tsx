@@ -1,3 +1,4 @@
+import { blogShareRevision } from '../../lib/blogShareCard';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import type { BlogPost } from '../../lib/api/blogApi';
@@ -117,7 +118,8 @@ export const BlogCard: React.FC<BlogCardProps> = ({
           <div className="flex items-center gap-1">
             <ShareButton
               title={blog.title}
-              url={`/blog/${blog.slug}`}
+              blogCardRevision={blogShareRevision(blog.updatedAt)}
+              url={`/blog/${encodeURIComponent(blog.slug)}`}
               variant="icon"
               iconSize={13}
               className="w-7 h-7"

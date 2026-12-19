@@ -11,3 +11,9 @@ user agent and a WhatsApp user agent. Both must have exactly one `og:image`,
 pointing to `/api/blog/<slug>/og-image.jpg`. Fetch the image too: it should be a
 public JPEG with the same photo, title and logo used by the site’s article card.
 Already-shared messages may retain their existing preview.
+
+The backend and Nginx must reference the same live frontend build. Express
+prefers `/var/www/jadmaa/frontend/index.html` over its local `dist/index.html`.
+If the production document root differs, set `JADMAA_FRONTEND_INDEX` to the
+actual live index path and restart the backend. When deploying, confirm every
+JS/CSS URL in the article HTML returns 200 and matches the current homepage build.

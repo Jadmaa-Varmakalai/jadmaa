@@ -1,19 +1,18 @@
+import { workshopSectionCopy } from '../../lib/workshopLocalizedCopy';
 import { workshopTamilCopy as ta } from '../../lib/workshopTamilCopy';
 import React, { useState } from 'react';
-import { formatCampaignEventDate, parseCampaignEventDate } from '../../lib/campaignEventDate';
+import { formatCampaignEventDate } from '../../lib/campaignEventDate';
 import type { PublicOfferDetails } from '../../lib/api/offerApi';
 import { CampaignCheckoutStatus, useCampaignCheckout } from './CampaignCheckoutStatus';
 import { adminApi } from '../../lib/api/adminApi';
 import { WORKSHOP_BATCHES, WORKSHOP_TIME_ZONE, formatWorkshopSeat } from '../../lib/workshopBatches';
-import { resolveWorkshopContent, type WorkshopSection } from '../../lib/workshopContent';
+import { DEFAULT_WORKSHOP_SECTIONS, resolveWorkshopContent, type WorkshopSection } from '../../lib/workshopContent';
 import { CheckCircle2, Phone, MessageCircle, ChevronDown } from 'lucide-react';
 
 const registrationDayLabel = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: WORKSHOP_TIME_ZONE,
 });
 
-const tamilEventDate = new Intl.DateTimeFormat('ta-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const tamilDeadline = new Intl.DateTimeFormat('ta-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: WORKSHOP_TIME_ZONE });
 export function tamilBatchTime(value: string) {
   const [start, end] = value.split(/\s*[–—-]\s*/);
   const time = (part: string) => {
@@ -30,22 +29,43 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
   const checkout = useCampaignCheckout(offer);
   const editorial = resolveWorkshopContent(offer?.slug.trim().toLowerCase() === 'workshop' ? offer.workshopContent : null);
   const registrationDeadline = offer?.expiresAt ? new Date(offer.expiresAt) : null;
-  const date = parseCampaignEventDate(offer?.eventDate);
-  const eventDate = tamil && date ? tamilEventDate.format(date) : formatCampaignEventDate(offer?.eventDate);
+  const eventDate = formatCampaignEventDate(offer?.eventDate);
   const priceLabel = offer ? `₹${offer.offerPrice.toLocaleString('en-IN')}` : '';
   const campaignTitle = offer?.title || 'JADMAA Varmakalai Workshop';
-  const sections: WorkshopSection[] = tamil ? [
-    { id: 'topics', type: 'topics' as const, title: ta.topicsTitle, topics: ta.topics, body: ta.topicNote },
-    { id: 'guidelines', type: 'guidelines' as const, title: ta.guideTitle, body: ta.guidelines.replace(/ \(Heart Surgery\)| \(Internal Organ Surgery\)| \(Major Operation\)/g, '') },
-    { id: 'batches', type: 'batches' as const, title: 'பயிற்சிக் குழுக்களும் நேரங்களும்' },
-    { id: 'faq', type: 'faq' as const, title: 'அடிக்கடி கேட்கப்படும் கேள்விகள்', questions: ta.faq.map((item, i) => ({
-      question: item.question.replace('Batch', 'குழு'),
-      answer: i === 1 && priceLabel ? `${priceLabel}/- மட்டும்.`
-        : i === 2 ? `மொத்தம் ${offer?.bookingLimit || 100} பேர் மட்டுமே.`
-        : i === 3 ? 'முடியாது. கட்டணம் உறுதி செய்யப்பட்ட வரிசைப்படி பயிற்சிக் குழு ஒதுக்கப்படும்.'
-        : i === 8 ? ta.confirmation : item.answer,
-    })) },
-  ] : editorial.sections;
+  const variant = tamil ? offer?.workshopContent?.tamil : undefined;
+  const sections: WorkshopSection[] = tamil ? editorial.sections.map(section => {
+    const baseline = DEFAULT_WORKSHOP_SECTIONS.find(item => item.type === section.type);
+    const local = { ...section };
+    if (section.type === 'topics') {
+      if (section.title === baseline?.title) local.title = ta.topicsTitle;
+      local.topics = section.topics?.map(topic => {
+        const match = baseline?.topics?.findIndex(item => item.toLowerCase() === topic.trim().toLowerCase()) ?? -1;
+        return ta.topics[match] ?? topic;
+      });
+    } else if (section.type === 'guidelines') {
+      if (section.title === baseline?.title) local.title = ta.guideTitle;
+      const source = baseline?.body?.split('\n') ?? [];
+      if (section.body) local.body = section.body.split('\n').map(line =>
+        ta.guidelineGroups[source.indexOf(line.trim())] ?? line,
+      ).join('\n');
+
+    } else if (section.type === 'faq') {
+      if (section.title === baseline?.title) local.title = 'அடிக்கடி கேட்கப்படும் கேள்விகள்';
+      const paired = [
+        { question: 'பயிற்சி எத்தனை மணி நேரம்? கட்டணம் எவ்வளவு?', answer: `${ta.faq[0].answer} கட்டணம் ${priceLabel || 'மேலே குறிப்பிடப்பட்டுள்ளது'}.` },
+        { ...ta.faq[2], answer: `மொத்தம் ${offer?.bookingLimit || 100} பேர் மட்டுமே. இடங்கள் நிரம்பியவுடன் முன்பதிவு நிறுத்தப்படும்.` },
+        { question: 'எனக்குப் பிடித்த பயிற்சிக் குழுவைத் தேர்வு செய்யலாமா?', answer: 'முடியாது. கட்டணம் உறுதி செய்யப்பட்ட வரிசைப்படி பயிற்சிக் குழு ஒதுக்கப்படும்.' },
+        ta.faq[4],
+        { question: 'பயிற்சிக்கு என்ன கொண்டு வர வேண்டும்? உணவு விதிமுறைகள் என்ன?', answer: `${ta.faq[5].answer} ${ta.faq[6].answer}` },
+        ta.faq[7],
+      ];
+      local.questions = section.questions?.map(item => {
+        const match = baseline?.questions?.findIndex(q => q.question === item.question && q.answer === item.answer) ?? -1;
+        return paired[match] ?? item;
+      });
+    }
+    return workshopSectionCopy(section, local, variant?.sections?.[section.id]);
+  }) : editorial.sections;
   const [formData, setFormData] = useState({
     fullName: '',
     age: '',
@@ -70,11 +90,11 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
     e.preventDefault();
     setError('');
     if (!formData.fullName.trim() || !formData.age.trim() || !formData.mobile.trim() || !formData.whatsapp.trim() || !formData.city.trim()) {
-      setError(t('Please fill in all required fields.', 'கட்டாய விவரங்கள் அனைத்தையும் நிரப்புங்கள்.'));
+      setError('Please fill in all required fields.');
       return;
     }
     if (!declarations.truthful || !declarations.healthDisclosure || !declarations.safetyRules || !declarations.managementFinal) {
-      setError(t('Please accept all participant declarations before proceeding.', 'தொடர்வதற்கு முன் பங்கேற்பாளர் ஒப்புதல்கள் அனைத்தையும் ஏற்கவும்.'));
+      setError('Please accept all participant declarations before proceeding.');
       return;
     }
 
@@ -96,7 +116,7 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
       });
       setSubmitted(true);
     } catch (err) {
-      setError(t(err instanceof Error ? err.message : 'Registration could not be submitted. Please try again.', 'பதிவைச் சமர்ப்பிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'));
+      setError(err instanceof Error ? err.message : 'Registration could not be submitted. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -109,12 +129,12 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
           <div className="ws-section ws-learning ws-accordion-section !pb-0">
             <div className="ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
               <div className="ws-section-intro ws-topics-intro max-w-3xl space-y-2">
-                {editorial.intro && <p className="font-body whitespace-pre-line text-xs sm:text-sm text-[#E8DDD0]/80">{tamil ? ta.intro : editorial.intro}</p>}
+                {editorial.intro && <p className="font-body whitespace-pre-line text-xs sm:text-sm text-[#E8DDD0]/80">{tamil ? variant?.intro?.trim() || ta.intro : editorial.intro}</p>}
                 <p className="font-body text-xs sm:text-sm text-[#E8DDD0]/80">
                   {registrationDeadline && Number.isFinite(registrationDeadline.getTime()) &&
-                    <>{t('Registration closes', 'முன்பதிவு முடியும் நாள்:')} <strong className="text-[#FBBF24]">{(tamil ? tamilDeadline : registrationDayLabel).format(registrationDeadline)}</strong> · </>}
-                  {t('Event date:', 'பயிற்சி நாள்:')} <strong className="text-[#FBBF24]">{eventDate || t('To be announced', 'தேதி பின்னர் அறிவிக்கப்படும்')}</strong>
-                  {editorial.venue && <> · {t('Venue:', 'இடம்:')} <strong className="text-[#FBBF24]">{tamil && editorial.venue === 'To be announced' ? 'இடம் பின்னர் அறிவிக்கப்படும்' : editorial.venue}</strong></>}
+                    <>Registration closes <strong className="text-[#FBBF24]">{registrationDayLabel.format(registrationDeadline)}</strong> · </>}
+                  Event date: <strong className="text-[#FBBF24]">{eventDate || t('To be announced', 'தேதி பின்னர் அறிவிக்கப்படும்')}</strong>
+                  {editorial.venue && <> · Venue: <strong className="text-[#FBBF24]">{variant?.venue?.trim() || (tamil && editorial.venue === 'To be announced' ? 'இடம் பின்னர் அறிவிக்கப்படும்' : editorial.venue)}</strong></>}
                 </p>
               </div>
             </div>
@@ -164,9 +184,9 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                           {WORKSHOP_BATCHES.map(({ batch, firstSeat, lastSeat }, i) => (
                             <div key={batch} className="ws-batch-card bg-[#24100C]/90 p-3.5 sm:p-4 rounded-xl border border-[#D97706]/30 space-y-1">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{tamil ? `குழு ${String(i + 1).padStart(2, '0')}` : batch}</div>
-                              <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{tamil ? tamilBatchTime(editorial.batchTimes[i]) : editorial.batchTimes[i]}</div>
-                              <div className="text-xs text-[#E8DDD0]/75">{t('Reg', 'பதிவு')} {formatWorkshopSeat(firstSeat)}–{formatWorkshopSeat(lastSeat)} • {lastSeat - firstSeat + 1} {t('Participants', 'பங்கேற்பாளர்கள்')}</div>
+                              <div className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">{batch}</div>
+                              <div className="font-heading font-bold text-base sm:text-lg text-[#FAF6F0]">{tamil ? variant?.batchTimes?.[i]?.trim() || tamilBatchTime(editorial.batchTimes[i]) : editorial.batchTimes[i]}</div>
+                              <div className="text-xs text-[#E8DDD0]/75">Reg {formatWorkshopSeat(firstSeat)}–{formatWorkshopSeat(lastSeat)} • {lastSeat - firstSeat + 1} Participants</div>
                             </div>
                           ))}
                         </div>
@@ -188,27 +208,27 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
           <div className="ws-form-card bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
             <div>
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
-                {tamil ? ta.registration : editorial.copy.registrationTitle}
+                {tamil ? variant?.copy?.registrationTitle?.trim() || ta.registration : editorial.copy.registrationTitle}
               </h2>
               <p className="text-xs sm:text-sm text-[#E8DDD0]/80 mt-1">
                 {tamil ? ta.confirmation : checkout.enabled
                   ? 'Pay through Razorpay. After payment is verified, your confirmation will appear here and on your dashboard, and will be sent to your account email.'
                   : 'Registration is confirmed only after payment verification by the academy.'}
               </p>
-              {!tamil && editorial.copy.registrationNote && <p className="mt-2 whitespace-pre-line text-xs sm:text-sm text-[#E8DDD0]/80">{editorial.copy.registrationNote}</p>}
+              {(variant?.copy?.registrationNote || editorial.copy.registrationNote) && <p className="mt-2 whitespace-pre-line text-xs sm:text-sm text-[#E8DDD0]/80">{variant?.copy?.registrationNote || editorial.copy.registrationNote}</p>}
             </div>
 
-            {checkout.id && !checkout.preview ? <CampaignCheckoutStatus checkout={checkout} tamil={tamil} />
+            {checkout.id && !checkout.preview ? <CampaignCheckoutStatus checkout={checkout} />
               : checkout.enabled && !checkout.preview && !checkout.loading && !checkout.isLoggedIn ? (
                 <button type="button" className="ws-submit px-6 py-3 font-bold rounded-full" onClick={checkout.goToSignIn}>
-                  {t('Sign in to register', 'பதிவு செய்ய உள்நுழையுங்கள்')}
+                  Sign in to register
                 </button>
               ) : submitted ? (
               <div className="ws-success p-5 bg-[#180B08] rounded-xl border border-[#D97706]/30 text-center space-y-3">
                 <CheckCircle2 className="w-9 h-9 text-emerald-400 mx-auto" />
-                <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">{t('Registration Submitted', 'முன்பதிவுக் கோரிக்கை சமர்ப்பிக்கப்பட்டது')}</h3>
+                <h3 className="font-heading font-bold text-lg text-[#FAF6F0]">Registration Submitted</h3>
                 <p className="text-xs sm:text-sm text-[#E8DDD0]/80">
-                  {t(`Thank you, ${formData.fullName}. The academy will contact you with the next steps. This enquiry is not a paid registration.`, `நன்றி, ${formData.fullName}. அடுத்த படிகள் குறித்து அகாடமி உங்களைத் தொடர்புகொள்ளும். இது கட்டணம் செலுத்திய பதிவு அல்ல.`)}
+                  Thank you, {formData.fullName}. The academy will contact you with the next steps. This enquiry is not a paid registration.
                 </p>
                 <a
                   href={`https://wa.me/919345220020?text=${encodeURIComponent(`Hello JADMAA, I sent a registration enquiry for ${campaignTitle}${priceLabel ? ` (${priceLabel})` : ''}. Name: ${formData.fullName}, City: ${formData.city}`)}`}
@@ -216,7 +236,7 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-xs sm:text-sm"
                 >
-                  <MessageCircle className="w-4 h-4" /> {t('Confirm on WhatsApp', 'வாட்ஸ்அப்பில் உறுதிசெய்யுங்கள்')}
+                  <MessageCircle className="w-4 h-4" /> Confirm on WhatsApp
                 </a>
               </div>
             ) : (
@@ -256,9 +276,9 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
                         onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                         className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none"
                       >
-                        <option value="Male">{t('Male', 'ஆண்')}</option>
-                        <option value="Female">{t('Female', 'பெண்')}</option>
-                        <option value="Other">{t('Other', 'மற்றவை')}</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
                       </select>
                     </div>
                   </div>
@@ -307,7 +327,7 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
                     id="ws-medicalIssues"
                     value={formData.medicalIssues}
                     onChange={(e) => setFormData({ ...formData, medicalIssues: e.target.value })}
-                    placeholder={t("Write 'None' if not applicable", "பொருந்தாவிட்டால் ‘இல்லை’ என எழுதவும்")}
+                    placeholder="Write 'None' if not applicable"
                     className="w-full px-3 py-2 rounded-lg border border-[#D97706]/30 bg-[#180B08] text-[#FAF6F0] text-sm focus:border-[#F59E0B] outline-none resize-none"
                   />
                 </div>
@@ -336,7 +356,7 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
                   disabled={submitting}
                   className="ws-submit w-full py-3 rounded-full bg-gradient-to-r from-[#B12B2B] to-[#D97706] hover:from-[#8F2020] hover:to-[#B45309] text-white font-bold text-sm transition-all cursor-pointer disabled:opacity-60 shadow-lg"
                 >
-                  {submitting ? t('Please wait…', 'காத்திருக்கவும்…') : checkout.enabled ? t(`Pay ${priceLabel} & Register Now`, `${priceLabel} செலுத்தி இப்போதே பதிவு செய்யுங்கள்`) : t('Submit registration enquiry', 'முன்பதிவுக் கோரிக்கையை அனுப்புங்கள்')}
+                  {submitting ? 'Please wait…' : checkout.enabled ? `Pay ${priceLabel} & Register Now` : 'Submit registration enquiry'}
                 </button>
               </form>
             )}
@@ -371,9 +391,9 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
       <div className="ws-contact ws-section-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-3 border-t border-[#D97706]/20 text-xs sm:text-sm text-[#E8DDD0]/80">
         <div className="flex items-center gap-2 font-semibold text-[#FAF6F0]">
           <Phone className="w-4 h-4 text-[#F59E0B]" />
-          <span><a href="https://wa.me/919345220020" target="_blank" rel="noopener noreferrer">{t('WhatsApp', 'வாட்ஸ்அப்')}</a> / <a href="tel:+919345220020">{t('Call', 'அழைக்க')}: 93452 20020</a></span>
+          <span><a href="https://wa.me/919345220020" target="_blank" rel="noopener noreferrer">WhatsApp</a> / <a href="tel:+919345220020">Call: 93452 20020</a></span>
         </div>
-        <div className="font-semibold text-[#FAF6F0]">{tamil ? 'ஜாட்மா வர்மக்கலை — தொன்மையான ஆற்றல், நவீனப் பயிற்சி.' : editorial.copy.footerTagline}</div>
+        <div className="font-semibold text-[#FAF6F0]">{variant?.copy?.footerTagline || editorial.copy.footerTagline}</div>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import { resolveFrontendIndex } from './frontendIndex.js';
+import { appendBlogShareRevision, blogShareCardImage, blogShareRevision } from '../../../src/lib/blogShareCard.js';
 import { isExternalProduct } from '../../../src/lib/externalProduct.js';
 import {
   BLOG_DESCRIPTION, BLOG_TITLE, CONTACT_DESCRIPTION, CONTACT_TITLE, COURSES_DESCRIPTION, COURSES_TITLE,
@@ -307,6 +309,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     let imageWidth = 1200;
     let imageHeight = 630;
     let pageCanonical = `${BASE_URL}${urlPath}`;
+    let socialUrl: string | undefined;
     let pageType = 'website';
     let pageAuthor = 'JADMAA';
     let schemaJson: any = null;
@@ -388,7 +391,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
             ...defaultMatch,
             author: { name: 'Varma Aasan Bojagarajan' },
             createdAt: new Date('2026-10-20'),
-            updatedAt: new Date()
+            updatedAt: new Date(defaultMatch.updatedAt || '2026-10-20T00:00:00.000Z')
           } as any;
         }
       }
@@ -417,12 +420,14 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           .replace(/\s+/g, ' ')
           .trim()
           .slice(0, 160);
-        const absoluteJpgImageUrl = `${BASE_URL}/api/blog/${encodeURIComponent(blog.slug)}/og-image.jpg`;
+        const revision = blogShareRevision(blog.updatedAt);
+        const absoluteJpgImageUrl = blogShareCardImage(blog.slug, revision);
         pageImage = absoluteJpgImageUrl;
         pageImageMime = 'image/jpeg';
         imageWidth = 1200;
         imageHeight = 675;
         pageCanonical = `${BASE_URL}/blog/${encodeURIComponent(blog.slug)}`;
+        if (req.query?.card === revision) socialUrl = appendBlogShareRevision(pageCanonical, revision);
         pageType = 'article';
         pageAuthor = authorName;
         schemaJson = {
@@ -578,7 +583,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     <meta name="author" content="${escapeXml(pageAuthor)}" />
     <meta property="og:site_name" content="JADMAA" />
     <meta property="og:type" content="${pageType}" />
-    <meta property="og:url" content="${escapeXml(pageCanonical)}" />
+    <meta property="og:url" content="${escapeXml(socialUrl || pageCanonical)}" />
     <meta property="og:title" content="${escapeXml(pageTitle)}" />
     <meta property="og:description" content="${escapeXml(pageDesc)}" />
     <meta property="og:image" content="${escapeXml(pageImage)}" />
@@ -595,14 +600,11 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     ${schemaJson ? `<script type="application/ld+json">${JSON.stringify(schemaJson).replace(/</g, '\\u003c')}</script>` : ''}
     `.replace(/<meta |<link /g, tag => `${tag}data-jadmaa-seo-fallback `);
 
-    // Try reading built index.html or fallback to root index.html
-    const distHtml = path.resolve(process.cwd(), 'dist', 'index.html');
-    const vpsHtml = '/var/www/jadmaa/frontend/index.html';
-    const rootHtml = path.resolve(process.cwd(), 'index.html');
-    const htmlPath = fs.existsSync(distHtml) ? distHtml : fs.existsSync(vpsHtml) ? vpsHtml : rootHtml;
-
+    // Bluehost serves assets directly from its active frontend directory, not
+    // the backend's build directory. Use the same build's HTML for deep links.
+    const htmlPath = resolveFrontendIndex();
     let html = '';
-    if (fs.existsSync(htmlPath)) {
+    if (htmlPath) {
       html = fs.readFileSync(htmlPath, 'utf8');
       // Strip default generic tags from index.html template so social scrapers don't see conflicts
       html = html
@@ -616,7 +618,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
+    res.setHeader('Cache-Control', isBlogArticle ? 'no-cache, must-revalidate' : 'public, max-age=300, s-maxage=3600');
     return res.send(html);
   } catch (err) {
     console.warn('botPrerenderMiddleware error:', err);

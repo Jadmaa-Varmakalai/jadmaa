@@ -24,7 +24,27 @@ const displayCopy = z.object(Object.fromEntries(WORKSHOP_COPY_FIELDS.map(({key, 
   key, plain(maxLength, false, maxLength <= 160).optional(),
 ]))).strict();
 
+const tamilSectionCopy = z.object({
+  title: plain(120, false, true).optional(),
+  body: plain(5000).optional(),
+  topics: z.array(plain(240, false, true)).max(24).optional(),
+  questions: z.array(z.object({
+    question: plain(200, false, true), answer: plain(1200),
+  }).strict()).max(16).optional(),
+}).strict();
+
+const tamilCopy = z.object({
+  heroDescription: plain(600).optional(),
+  intro: plain(2000).optional(),
+  venue: plain(160, false, true).optional(),
+  copy: displayCopy.optional(),
+  batchTimes: z.tuple([plain(80, false, true), plain(80, false, true), plain(80, false, true)]).optional(),
+  sections: z.record(z.string().regex(/^[a-z0-9_-]{1,64}$/i), tamilSectionCopy)
+    .refine(value => Object.keys(value).length <= 20).optional(),
+}).strict();
+
 export const workshopContentSchema = z.object({
+  tamil: tamilCopy.optional(),
   intro: plain(2000).optional(),
   venue: plain(160, false, true).optional(),
   copy: displayCopy.optional(),
@@ -33,7 +53,7 @@ export const workshopContentSchema = z.object({
     { message: 'Section IDs must be unique.' },
   ).optional(),
   batchTimes: z.tuple([plain(80, true, true), plain(80, true, true), plain(80, true, true)]).optional(),
-}).strict().refine(value => JSON.stringify(value).length <= 40_000, {
+}).strict().refine(value => JSON.stringify(value).length <= 80_000, {
   message: 'Workshop content is too long.',
 });
 

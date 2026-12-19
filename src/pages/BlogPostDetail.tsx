@@ -1,3 +1,4 @@
+import { blogShareCardImage, blogShareRevision } from '../lib/blogShareCard';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { SEO, buildArticleSchema } from '../components/common/SEO';
@@ -151,8 +152,8 @@ export const BlogPostDetail: React.FC = () => {
 
   const ogImageUrl = useMemo(() => {
     if (!blog?.slug) return 'https://jadmaa.com/images/logo-1.png';
-    return `https://jadmaa.com/api/blog/${encodeURIComponent(blog.slug)}/og-image.jpg`;
-  }, [blog?.slug]);
+    return blogShareCardImage(blog.slug, blogShareRevision(blog.updatedAt));
+  }, [blog?.slug, blog?.updatedAt]);
 
   if (loading) {
     return (
@@ -237,6 +238,7 @@ export const BlogPostDetail: React.FC = () => {
                 </div>
                 <ShareButton
                   title={blog.title}
+                  blogCardRevision={blogShareRevision(blog.updatedAt)}
                   url={`/blog/${encodeURIComponent(blog.slug)}`}
                   variant="pill"
                   buttonText="Share"

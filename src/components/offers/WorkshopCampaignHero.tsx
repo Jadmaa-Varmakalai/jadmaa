@@ -8,7 +8,7 @@ import './WorkshopCampaign.css';
 import { resolveWorkshopContent } from '../../lib/workshopContent';
 import { resolveCampaignImage } from '../../lib/campaignImage';
 
-function Countdown({ expiresAt, tamil }: { expiresAt: string; tamil: boolean }) {
+function Countdown({ expiresAt }: { expiresAt: string }) {
   const deadline = Date.parse(expiresAt);
   const [seconds, setSeconds] = useState(() => Math.max(0, Math.floor((deadline - Date.now()) / 1000)));
 
@@ -20,7 +20,7 @@ function Countdown({ expiresAt, tamil }: { expiresAt: string; tamil: boolean }) 
   }, [deadline]);
 
   if (!Number.isFinite(deadline)) return null;
-  if (seconds === 0) return <span className="ws-countdown">{tamil ? 'முன்பதிவு முடிந்தது' : 'Offer closed'}</span>;
+  if (seconds === 0) return <span className="ws-countdown">Offer closed</span>;
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -28,8 +28,8 @@ function Countdown({ expiresAt, tamil }: { expiresAt: string; tamil: boolean }) 
   return (
     <div className="ws-countdown">
       <Clock size={16} aria-hidden="true" />
-      <span>{tamil ? 'முன்பதிவு முடிய' : 'Offer closes in'}</span>
-      <strong>{days > 0 && `${days}${tamil ? ' நாள்' : 'd'} `}{[hours, minutes, remainder].map(value => String(value).padStart(2, '0')).join(':')}</strong>
+      <span>Offer closes in</span>
+      <strong>{days > 0 && `${days}d `}{[hours, minutes, remainder].map(value => String(value).padStart(2, '0')).join(':')}</strong>
     </div>
   );
 }
@@ -42,14 +42,20 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
 }) {
   const headline = offer.headline?.trim() || offer.title;
   const english = resolveWorkshopContent(offer.workshopContent).copy;
-  const copy = tamil ? { ...english, posterBrand: 'ஜாட்மா', posterKicker: '3 மணி நேர சிறப்பு',
-    posterTitle: 'வர்மக்கலை', posterSubtitle: 'பயிற்சிப் பட்டறை', descriptionLabel: 'தமிழர்களின் பாரம்பரிய தற்காப்புக் கலை',
-    mobileDescription: workshopTamilCopy.hero, registerButton: 'இப்போதே முன்பதிவு செய்யுங்கள்', detailsButton: 'விவரங்களைக் காண்க',
+  const copy = tamil ? { ...english,
+    posterBrand: 'ஜாட்மா', posterKicker: '3 மணி நேர சிறப்பு',
+    posterTitle: 'வர்மக்கலை', posterSubtitle: 'பயிற்சிப் பட்டறை',
+    registerButton: 'Register Now', detailsButton: 'விவரங்களை காண்க',
+    mobileDescription: workshopTamilCopy.hero,
     trainerLabel: 'பயிற்சியாளர் அறிமுகம்', trainerName: workshopTamilCopy.trainer, trainerBio: workshopTamilCopy.trainerBio,
+    ...offer.workshopContent?.tamil?.copy,
   } : english;
   // Keep the exact configured heading for custom campaigns, while letting the
   // original workshop headline adopt the layered poster composition.
   const standard = !!(offer.workshopContent?.copy?.posterTitle || offer.workshopContent?.copy?.posterSubtitle) || /^JADMAA\s+3\s+Hours?\s+Special\s+Varmakalai\s+Workshop$/i.test(headline.trim().replace(/\s+/g, ' '));
+  const description = tamil
+    ? offer.workshopContent?.tamil?.heroDescription?.trim() || workshopTamilCopy.hero
+    : offer.shortDescription || offer.description;
   const promotionalPrice = offer.offerPrice;
   const savings = Math.max(0, offer.originalPrice - promotionalPrice);
   const discount = offer.discountPercent > 0 ? Math.round(offer.discountPercent)
@@ -57,7 +63,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
   const limit = offer.bookingLimit && offer.bookingLimit > 0 ? offer.bookingLimit : 100;
   const [liveBookings, setLiveBookings] = useState<number | null>(null);
   const remaining = Math.max(0, limit - (liveBookings ?? offer.currentBookings ?? 0));
-  const seatsText = tamil ? (remaining > 0 ? `மீதமுள்ள இடங்கள்: ${remaining}` : 'அனைத்து இடங்களும் நிரம்பிவிட்டன') : remaining > 0
+  const seatsText = remaining > 0
     ? `Only ${remaining} ${remaining === 1 ? 'seat' : 'seats'} available`
     : 'Seats fully booked';
   useEffect(() => {
@@ -92,9 +98,9 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
-    const poster = hero.querySelector('.ws-poster');
     const titleWord = hero.querySelector<HTMLElement>('.ws-hero-word');
     const subtitle = hero.querySelector<HTMLElement>('.ws-hero-workshop');
+    const portrait = hero.querySelector<HTMLElement>('.ws-portrait');
     const phone = window.matchMedia('(max-width: 820px)');
     let active = true;
     const measure = () => {
@@ -102,34 +108,34 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
       const top = hero.getBoundingClientRect().top + window.scrollY;
       const height = window.visualViewport?.height ?? window.innerHeight;
       hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
-      if (tamil) return;
-      const word = titleWord?.firstChild;
-      const text = word?.textContent || '';
-      if (!titleWord || !subtitle || word?.nodeType !== Node.TEXT_NODE || !text) return;
-
-      const letter = document.createRange();
-      const glyph = (index: number) => {
-        letter.setStart(word, index);
-        letter.setEnd(word, index + 1);
-        return letter.getBoundingClientRect();
-      };
-      const titleRight = (titleWord.parentElement ?? titleWord).getBoundingClientRect().right;
-      if (phone.matches) {
-        const portraitAnchor = text.indexOf('MA');
-        if (poster && portraitAnchor >= 0) {
-          const box = glyph(portraitAnchor + 1);
-          hero.style.setProperty('--ws-portrait-x', `${box.left + box.width / 2 - poster.getBoundingClientRect().left}px`);
+      hero.style.removeProperty('--ws-subtitle-inset');
+      let titleInkRight: number | undefined;
+      for (const [element, property, share] of [
+        [titleWord, '--ws-word-size', 0.98], [subtitle, '--ws-subtitle-size', phone.matches ? 0.51 : 0.54],
+      ] as const) {
+        if (!element?.firstChild || !element.parentElement) continue;
+        hero.style.removeProperty(property);
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const textWidth = range.getBoundingClientRect().width;
+        const parentWidth = element.parentElement.clientWidth;
+        const photo = portrait?.getBoundingClientRect();
+        const headlineRight = element.parentElement.getBoundingClientRect().right;
+        if (element === subtitle && titleInkRight !== undefined && !phone.matches) {
+          hero.style.setProperty('--ws-subtitle-inset', `${Math.max(0, headlineRight - titleInkRight)}px`);
         }
-        // The A just after K is the first full glyph beside the portrait.
-        const subtitleAnchor = text.indexOf('KA');
-        if (subtitleAnchor >= 0) {
-          const a = glyph(subtitleAnchor + 1);
-          const width = subtitle.getBoundingClientRect().width;
-          hero.style.setProperty('--ws-mobile-subtitle-inset', `${Math.max(0, titleRight - a.left - width - 2)}px`);
+        const stage = hero.getBoundingClientRect();
+        const besidePhoto = element === subtitle && photo
+          ? phone.matches
+            ? headlineRight - parentWidth * 0.04 - (stage.left + stage.width * 0.57)
+            : (titleInkRight ?? headlineRight) - photo.left - photo.width * 0.74 - 8
+          : Infinity;
+        const maxWidth = Math.min(parentWidth * share, besidePhoto);
+        if (textWidth > maxWidth && maxWidth > 0) {
+          const size = Number.parseFloat(getComputedStyle(element).fontSize) * maxWidth / textWidth;
+          hero.style.setProperty(property, `${size}px`);
         }
-      } else {
-        const end = glyph(text.length - 1);
-        hero.style.setProperty('--ws-desktop-subtitle-inset', `${Math.max(0, titleRight - end.right)}px`);
+        if (element === titleWord) titleInkRight = range.getBoundingClientRect().right;
       }
     };
     measure();
@@ -146,27 +152,27 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
       window.removeEventListener('resize', measure);
       window.visualViewport?.removeEventListener('resize', measure);
     };
-  }, [copy.posterTitle, copy.posterSubtitle, tamil]);
+  }, [copy.posterTitle, copy.posterSubtitle]);
   const priceLabel = `₹${promotionalPrice.toLocaleString('en-IN')}`;
 
   return (
-    <section ref={heroRef} className={`ws-hero${tamil ? ' ws-hero-tamil' : standard ? ' ws-hero-standard' : ''}`} aria-labelledby="ws-hero-heading">
+    <section ref={heroRef} className={`ws-hero${standard ? ' ws-hero-standard' : ''}`} aria-labelledby="ws-hero-heading">
       <div className="ws-stage">
         <div className="ws-stage-glow" aria-hidden="true" />
         <div className="ws-stage-beams" aria-hidden="true" />
         <div className="ws-stage-floor" aria-hidden="true" />
         <div className="ws-stage-inner">
           <div className="ws-stage-meta">
-            <span className="ws-eyebrow"><span className="ws-live-dot" />{tamil ? 'குறுகிய காலச் சலுகை' : offer.eyebrow || 'LIMITED TIME OFFER'}</span>
-            {offer.countdownEnabled && offer.expiresAt && <Countdown expiresAt={offer.expiresAt} tamil={tamil} />}
+            <span className="ws-eyebrow"><span className="ws-live-dot" />{offer.eyebrow || 'LIMITED TIME OFFER'}</span>
+            {offer.countdownEnabled && offer.expiresAt && <Countdown expiresAt={offer.expiresAt} />}
           </div>
           <div className="ws-poster">
-            <h1 id="ws-hero-heading" className={`ws-hero-heading${standard || tamil ? '' : ' ws-hero-heading-custom'}`}>
-              {standard || tamil ? <>
+            <h1 id="ws-hero-heading" className={`ws-hero-heading${standard ? '' : ' ws-hero-heading-custom'}`}>
+              {standard ? <>
                 <span className="ws-hero-kicker">{copy.posterBrand} <span>{copy.posterKicker}</span></span>
                 <span className="ws-hero-word">{copy.posterTitle}</span>
                 <span className="ws-hero-workshop">{copy.posterSubtitle}</span>
-              </> : headline}
+              </> : tamil ? `${copy.posterBrand} ${copy.posterKicker} ${copy.posterTitle} ${copy.posterSubtitle}` : headline}
             </h1>
 
             <div className="ws-portrait">
@@ -182,14 +188,14 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = fal
             <div className="ws-stage-description">
               <p className="ws-seat-callout ws-desktop-copy" aria-live="polite">{seatsText}</p>
               <span className="ws-eyebrow">{copy.descriptionLabel}</span>
-              <p className="ws-desktop-copy">{tamil ? workshopTamilCopy.hero : offer.shortDescription || offer.description}</p>
-              <p className="ws-hero-description ws-mobile-copy text-[11px]">{copy.mobileDescription || offer.shortDescription || offer.description}</p>
+              <p className="ws-desktop-copy">{description}</p>
+              <p className="ws-hero-description ws-mobile-copy text-[11px]">{(tamil ? offer.workshopContent?.tamil?.heroDescription?.trim() : null) || copy.mobileDescription || description}</p>
             </div>
             <div className="ws-stage-offer">
               <p className="ws-seat-callout ws-mobile-copy text-xs" aria-live="polite">
-                {tamil ? seatsText : remaining > 0 ? <>Only <strong>{remaining}</strong> {remaining === 1 ? 'seat' : 'seats'} available</> : seatsText}
+                {remaining > 0 ? <>Only <strong>{remaining}</strong> {remaining === 1 ? 'seat' : 'seats'} available</> : seatsText}
               </p>
-              {discount > 0 && <span className="ws-offer-tag">{discount}% {tamil ? 'தள்ளுபடி' : 'OFF'}{savings > 0 && ` · ${tamil ? 'சேமிப்பு' : 'SAVE'} ₹${savings.toLocaleString('en-IN')}`}</span>}
+              {discount > 0 && <span className="ws-offer-tag">{discount}% OFF{savings > 0 && ` · SAVE ₹${savings.toLocaleString('en-IN')}`}</span>}
               <div className="ws-price">
                 <strong>{priceLabel}</strong>
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}

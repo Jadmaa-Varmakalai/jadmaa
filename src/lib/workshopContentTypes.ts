@@ -7,7 +7,18 @@ export interface WorkshopContentSection {
   questions?: Array<{ question: string; answer: string }>;
 }
 
+// Optional Tamil/Tanglish text for existing slots only. The primary section list,
+// price, capacity, dates and actual batch assignment stay shared.
+export interface WorkshopTamilCopy {
+  heroDescription?: string;
+  intro?: string;
+  venue?: string;
+  copy?: Partial<Record<WorkshopCopyKey, string>>;
+  batchTimes?: [string, string, string];
+  sections?: Record<string, Partial<Pick<WorkshopContentSection, 'title' | 'body' | 'topics' | 'questions'>>>;
+}
 export interface WorkshopContent {
+  tamil?: WorkshopTamilCopy;
   intro?: string;
   venue?: string;
   sections?: WorkshopContentSection[];

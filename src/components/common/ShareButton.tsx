@@ -1,3 +1,4 @@
+import { appendBlogShareRevision } from '../../lib/blogShareCard';
 import React, { useState, useRef, useEffect } from 'react';
 import { Share2, Check, Copy } from 'lucide-react';
 
@@ -5,6 +6,7 @@ export interface ShareButtonProps {
   title?: string;
   url: string; // Absolute or relative (e.g. /blog/my-slug)
   text?: string;
+  blogCardRevision?: string;
   className?: string;
   buttonText?: string;
   variant?: 'icon' | 'pill' | 'button';
@@ -14,6 +16,7 @@ export interface ShareButtonProps {
 export const ShareButton: React.FC<ShareButtonProps> = ({
   title = 'JADMAA Varmakalai',
   url,
+  blogCardRevision,
   className = '',
   buttonText,
   variant = 'icon',
@@ -50,6 +53,12 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     return `https://jadmaa.com${cleanPath}`;
   };
 
+  // Only article share buttons add a revision; other share links stay unchanged.
+  const getShareUrl = () => {
+    const canonical = getCanonicalShareUrl();
+    return blogCardRevision ? appendBlogShareRevision(canonical, blogCardRevision) : canonical;
+  };
+
   const copyToClipboard = async (shareUrl: string) => {
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -75,7 +84,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-    const shareUrl = getCanonicalShareUrl();
+    const shareUrl = getShareUrl();
 
     // 1. Mobile Web Share API:
     // Strictly pass ONLY { url: shareUrl } — zero title, text, or excerpts so WhatsApp / native share sheet
@@ -98,7 +107,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
   };
 
-  const shareUrl = getCanonicalShareUrl();
+  const shareUrl = getShareUrl();
   const encodedUrl = encodeURIComponent(shareUrl);
 
   const socialChannels = [
