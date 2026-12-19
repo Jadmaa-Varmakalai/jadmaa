@@ -144,7 +144,7 @@
 .workshop-cinematic .ws-section { padding: clamp(48px, 6vw, 88px) 0; background: var(--ws-bg); border-color: var(--ws-line); }
 .workshop-cinematic .ws-section-inner { max-width: 1240px; padding-inline: clamp(20px, 4vw, 50px); }
 .workshop-cinematic .ws-section h2 {
-  font-family: 'Workshop Display', Impact, 'Arial Narrow', sans-serif !important;
+  font-family: 'Workshop Anek', sans-serif;
   font-size: clamp(2.8rem, 5.1vw, 4.5rem); line-height: .98;
   font-weight: 900; text-transform: uppercase; color: var(--ws-ink); letter-spacing: -.01em;
   padding-left: 17px; border-left: 4px solid var(--ws-red);
@@ -636,4 +636,29 @@
     margin-top: .09em;
     padding-top: .13em;
   }
+}
+
+/* Tamil vowel marks need their full line box; use a positive gap underneath. */
+.workshop-cinematic[lang="ta"] .ws-hero-standard .ws-hero-word {
+  line-height: 1.07;
+}
+.workshop-cinematic[lang="ta"] .ws-hero-standard .ws-hero-workshop {
+  margin-top: .14em;
+}
+.workshop-cinematic .ws-details :is(h2, h3) {
+  font-family: 'Workshop Anek', sans-serif !important;
+}
+.workshop-cinematic[lang="ta"] .ws-details .ws-section h2 {
+  font-size: clamp(1.38rem, 2.65vw, 2.25rem);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+.workshop-cinematic[lang="ta"] .ws-details .ws-content-section > summary h2 {
+  font-size: clamp(1.1875rem, 1.65vw, 1.625rem);
+  line-height: 1.35;
+}
+.workshop-cinematic[lang="ta"] .ws-faq-card button h3 {
+  font-size: clamp(.9rem, 1.18vw, 1.02rem);
+  line-height: 1.5;
+  letter-spacing: normal;
 }

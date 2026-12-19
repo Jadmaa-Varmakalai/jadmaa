@@ -48,7 +48,8 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
       if (section.body) local.body = section.body.split('\n').map(line =>
         ta.guidelineGroups[source.indexOf(line.trim())] ?? line,
       ).join('\n');
-
+    } else if (section.type === 'batches') {
+      if (/^workshop\s+(?:batches|badges)$/i.test(section.title.trim())) local.title = 'பயிற்சிக் குழுக்கள்';
     } else if (section.type === 'faq') {
       if (section.title === baseline?.title) local.title = 'அடிக்கடி கேட்கப்படும் கேள்விகள்';
       const paired = [
@@ -208,7 +209,7 @@ export const WorkshopDetailsBlocks: React.FC<{ offer?: PublicOfferDetails; tamil
           <div className="ws-form-card bg-[#24100C]/95 p-5 sm:p-7 rounded-2xl border border-[#D97706]/40 shadow-xl space-y-4">
             <div>
               <h2 className="font-heading font-bold text-xl sm:text-2xl text-[#FAF6F0]">
-                {tamil ? variant?.copy?.registrationTitle?.trim() || ta.registration : editorial.copy.registrationTitle}
+                {tamil ? <span lang="en">Workshop Registration</span> : editorial.copy.registrationTitle}
               </h2>
               <p className="text-xs sm:text-sm text-[#E8DDD0]/80 mt-1">
                 {tamil ? ta.confirmation : checkout.enabled
