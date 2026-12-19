@@ -447,3 +447,16 @@
 @media (max-width: 820px) and (max-height: 690px) {
   .ws-portrait { top: 36px; }
 }
+
+/* Make room for the mobile poster without changing preview permissions. */
+@media (max-width: 820px) {
+  .workshop-cinematic .ws-preview { display: none; }
+  .ws-hero-kicker { font-size: clamp(1rem, 4.35vw, 1.35rem); }
+  .ws-hero-word { font-size: min(17.1vw, calc(var(--ws-available) * .158)); }
+  .ws-hero-workshop { font-size: min(9.7vw, calc(var(--ws-available) * .087)); }
+  .ws-portrait {
+    width: min(86%, 350px);
+    transform: translateX(-43%);
+    height: var(--ws-portrait-room, clamp(135px, calc(var(--ws-available) * .46), 350px));
+  }
+}
