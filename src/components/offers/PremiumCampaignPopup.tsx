@@ -1,5 +1,5 @@
 import React from 'react';
-import { resolveCampaignImage } from '../../lib/campaignImage';
+import { hasCampaignPlacementCrop, resolveCampaignImage } from '../../lib/campaignImage';
 import { X, ArrowRight } from 'lucide-react';
 
 export interface CampaignOfferDetails {
@@ -83,7 +83,7 @@ export const PremiumCampaignPopup: React.FC<PremiumCampaignPopupProps> = ({
         <img
           src={imageSrc}
           alt={offer.title || 'Special Campaign Offer'}
-          className={`w-full h-full object-top ${offer.slug === 'workshop' ? 'object-contain' : 'object-cover'}`}
+          className={`w-full h-full object-top ${offer.slug === 'workshop' || hasCampaignPlacementCrop(offer, 'popup') ? 'object-contain' : 'object-cover'}`}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#180B08]/50 via-transparent to-transparent" />
       </div>

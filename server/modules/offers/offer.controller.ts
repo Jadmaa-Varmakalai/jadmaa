@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
+import { publicWorkshopContent } from './workshopContent.js';
 import { offerArtworkFields } from './offerArtwork.js';
 import crypto from 'crypto';
 import { prisma } from '../../db.js';
@@ -267,6 +268,7 @@ export const getOfferBySlug = async (req: Request, res: Response) => {
         shortDescription: offer.shortDescription,
         description: offer.description,
         ...offerArtworkFields(offer),
+        workshopContent: publicWorkshopContent(offer.slug, offer.workshopContent),
         galleryImages: offer.galleryImages || [],
         category: offerData.category || 'ONLINE_COURSE',
         customCategory: offerData.customCategory,

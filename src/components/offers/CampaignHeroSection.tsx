@@ -19,6 +19,8 @@ export interface CampaignHeroData {
   promotionalPrice?: number;
   heroImage?: string;
   mobileHeroImage?: string;
+  desktopCrop?: boolean;
+  mobileCrop?: boolean;
   imageFit?: 'cover' | 'contain' | 'fill' | string;
   imagePosition?: string;
   themePreset?: 'dark-luxury' | 'classic-cream';
@@ -227,7 +229,9 @@ export const CampaignHeroSection: React.FC<CampaignHeroSectionProps> = ({
                     <img
                       src={heroImage}
                       alt={headline}
-                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      className={`w-full h-full object-top transition-transform duration-500
+                        ${campaign.mobileCrop ? 'max-[820px]:object-contain' : 'max-[820px]:object-cover max-[820px]:group-hover:scale-105'}
+                        ${campaign.desktopCrop ? 'min-[821px]:object-contain' : 'min-[821px]:object-cover min-[821px]:group-hover:scale-105'}`}
                     />
                   </picture>
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#180B08]/50 via-transparent to-transparent" />

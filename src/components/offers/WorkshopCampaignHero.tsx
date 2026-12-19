@@ -4,6 +4,7 @@ import type { PublicOfferDetails } from '../../lib/api/offerApi';
 import { offerApi } from '../../lib/api/offerApi';
 import './WorkshopCampaign.css';
 
+import { resolveWorkshopContent } from '../../lib/workshopContent';
 import { resolveCampaignImage } from '../../lib/campaignImage';
 
 function Countdown({ expiresAt }: { expiresAt: string }) {
@@ -38,9 +39,10 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
   onBrowseMore: () => void;
 }) {
   const headline = offer.headline?.trim() || offer.title;
+  const copy = resolveWorkshopContent(offer.workshopContent).copy;
   // Keep the exact configured heading for custom campaigns, while letting the
   // original workshop headline adopt the layered poster composition.
-  const standard = /^JADMAA\s+3\s+Hours?\s+Special\s+Varmakalai\s+Workshop$/i.test(headline.trim().replace(/\s+/g, ' '));
+  const standard = !!(offer.workshopContent?.copy?.posterTitle || offer.workshopContent?.copy?.posterSubtitle) || /^JADMAA\s+3\s+Hours?\s+Special\s+Varmakalai\s+Workshop$/i.test(headline.trim().replace(/\s+/g, ' '));
   const promotionalPrice = offer.offerPrice;
   const savings = Math.max(0, offer.originalPrice - promotionalPrice);
   const discount = offer.discountPercent > 0 ? Math.round(offer.discountPercent)
@@ -122,7 +124,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
       window.removeEventListener('resize', measure);
       window.visualViewport?.removeEventListener('resize', measure);
     };
-  }, []);
+  }, [copy.posterTitle, copy.posterSubtitle]);
   const priceLabel = `₹${promotionalPrice.toLocaleString('en-IN')}`;
 
   return (
@@ -138,16 +140,16 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
           </div>
           <h1 id="ws-hero-heading" className={`ws-hero-heading${standard ? '' : ' ws-hero-heading-custom'}`}>
             {standard ? <>
-              <span className="ws-hero-kicker">JADMAA <span>3 Hours Special</span></span>
-              <span className="ws-hero-word">VARMAKALAI</span>
-              <span className="ws-hero-workshop">WORKSHOP</span>
+              <span className="ws-hero-kicker">{copy.posterBrand} <span>{copy.posterKicker}</span></span>
+              <span className="ws-hero-word">{copy.posterTitle}</span>
+              <span className="ws-hero-workshop">{copy.posterSubtitle}</span>
             </> : headline}
           </h1>
 
           <div className="ws-portrait">
             <picture>
               <source media="(max-width: 820px)" srcSet={resolveCampaignImage(offer, 'mobile')} />
-              <img src={resolveCampaignImage(offer, 'desktop')} alt="Varma Aasan Bojagarajan" width={1364} height={2048} fetchPriority="high" />
+              <img src={resolveCampaignImage(offer, 'desktop')} alt={copy.trainerName} width={1364} height={2048} fetchPriority="high" />
             </picture>
           </div>
           <div className="ws-stage-vignette" aria-hidden="true" />
@@ -155,7 +157,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
           <div className="ws-stage-info">
             <div className="ws-stage-description">
               <p className="ws-seat-callout" aria-live="polite">{seatsText}</p>
-              <span className="ws-eyebrow">Traditional Tamil martial arts</span>
+              <span className="ws-eyebrow">{copy.descriptionLabel}</span>
               <p>{offer.shortDescription || offer.description}</p>
             </div>
             <div className="ws-stage-offer">
@@ -165,19 +167,19 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}
               </div>
               <button type="button" className="ws-button ws-button-primary" onClick={onClaim}>
-                <span>Register Now</span><ArrowRight size={20} aria-hidden="true" />
+                <span>{copy.registerButton}</span><ArrowRight size={20} aria-hidden="true" />
               </button>
               <button type="button" className="ws-button ws-button-secondary" onClick={onBrowseMore}>
-                View Details <ArrowDown size={17} aria-hidden="true" />
+                {copy.detailsButton} <ArrowDown size={17} aria-hidden="true" />
               </button>
             </div>
           </div>
 
           <div className="ws-stage-bottom">
             <div className="ws-trainer-strip">
-              <span className="ws-eyebrow">Lead Trainer</span>
-              <h2>Varma Aasan Bojagarajan</h2>
-              <p>Founder, JADMAA Varmakalai · 15+ years of Varmakalai training experience.</p>
+              <span className="ws-eyebrow">{copy.trainerLabel}</span>
+              <h2>{copy.trainerName}</h2>
+              <p>{copy.trainerBio}</p>
             </div>
           </div>
         </div>

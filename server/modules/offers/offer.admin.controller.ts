@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { Prisma } from '@prisma/client';
+import { isCanonicalWorkshopSlug, publicWorkshopContent, workshopContentSchema } from './workshopContent.js';
 import { parseCampaignEventDate, toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
 import { offerArtworkFields, parseArtworkSourceUrl } from './offerArtwork.js';
 import { prisma } from '../../db.js';
@@ -46,6 +48,7 @@ export const getAdminOffers = async (req: Request, res: Response) => {
         shortDescription: offer.shortDescription,
         description: offer.description,
         ...offerArtworkFields(offer),
+        workshopContent: publicWorkshopContent(offer.slug, offer.workshopContent),
         galleryImages: offer.galleryImages || [],
         category: offer.category || 'ONLINE_COURSE',
         customCategory: offer.customCategory || null,
@@ -127,6 +130,7 @@ export const getAdminOfferById = async (req: Request, res: Response) => {
       success: true,
       data: {
         ...offer,
+        workshopContent: publicWorkshopContent(offer.slug, offer.workshopContent),
         computedStatus
       }
     });
@@ -148,6 +152,7 @@ export const createOffer = async (req: Request, res: Response) => {
       shortDescription,
       description,
       artworkSourceUrl,
+      workshopContent,
       bannerImageUrl,
       popupImageUrl,
       mobileImageUrl,
@@ -250,6 +255,11 @@ export const createOffer = async (req: Request, res: Response) => {
     const baseSlug = generateSeoSlug(customSlug || title, { intentKeywords });
     const finalSlug = await getUniqueSlug(prisma.courseOffer, baseSlug);
 
+    const parsedWorkshop = workshopContentSchema.nullish().safeParse(workshopContent);
+    if (isCanonicalWorkshopSlug(finalSlug) && !parsedWorkshop.success) {
+      return res.status(400).json({ success: false, error: { message: parsedWorkshop.error.issues[0].message } });
+    }
+
     // Validate dates if provided
     if (eventDate != null && eventDate !== '' && !parseCampaignEventDate(eventDate)) {
       return res.status(400).json({ success: false, error: { message: 'Event date must be a valid YYYY-MM-DD date.' } });
@@ -281,6 +291,8 @@ export const createOffer = async (req: Request, res: Response) => {
         shortDescription: shortDescription || '',
         description: description || '',
         artworkSourceUrl: sourceArtwork.value ?? null,
+        ...(isCanonicalWorkshopSlug(finalSlug) && parsedWorkshop.success && parsedWorkshop.data != null
+          ? { workshopContent: parsedWorkshop.data } : {}),
         bannerImageUrl: bannerImageUrl || null,
         popupImageUrl: popupImageUrl || null,
         mobileImageUrl: mobileImageUrl || null,
@@ -352,6 +364,7 @@ export const updateOffer = async (req: Request, res: Response) => {
       shortDescription,
       description,
       artworkSourceUrl,
+      workshopContent,
       bannerImageUrl,
       popupImageUrl,
       mobileImageUrl,
@@ -472,6 +485,14 @@ export const updateOffer = async (req: Request, res: Response) => {
     if (customSlug && customSlug !== existing.slug) {
       const base = generateSeoSlug(customSlug);
       updateData.slug = await getUniqueSlug(prisma.courseOffer, base, id);
+    }
+
+    if (workshopContent !== undefined && isCanonicalWorkshopSlug(updateData.slug ?? existing.slug)) {
+      const parsedWorkshop = workshopContentSchema.nullable().safeParse(workshopContent);
+      if (!parsedWorkshop.success) {
+        return res.status(400).json({ success: false, error: { message: parsedWorkshop.error.issues[0].message } });
+      }
+      updateData.workshopContent = parsedWorkshop.data ?? Prisma.DbNull;
     }
 
     // Price handling

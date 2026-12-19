@@ -6,6 +6,7 @@ import { BrevoService } from '../../services/email/brevo.service.js';
 import { getFromAddress } from '../../services/email/smtp.provider.js';
 import { computeOfferStatus } from './offer.utils.js';
 import { formatCampaignEventDate, toCampaignEventDate } from '../../../src/lib/campaignEventDate.js';
+import { publicWorkshopContent } from './workshopContent.js';
 import { WORKSHOP_CAPACITY, getWorkshopBatchForSeat } from '../../../src/lib/workshopBatches.js';
 
 const HOLD_MS = 20 * 60 * 1000;
@@ -116,7 +117,9 @@ async function reconcile(row: CampaignRegistration, knownLink?: Link) {
     const limit = maxSeats(saved.offer);
     if (limit !== null && paid >= limit) throw new CheckoutError(409, 'Payment was received but the registration needs manual review. Please do not pay again.');
     const seatNumber = limit !== null || isFeaturedWorkshop(saved.offer.slug) ? paid + 1 : null;
-    const batch = isFeaturedWorkshop(saved.offer.slug) && seatNumber ? getWorkshopBatchForSeat(seatNumber) : null;
+    const batch = isFeaturedWorkshop(saved.offer.slug) && seatNumber
+      ? getWorkshopBatchForSeat(seatNumber, publicWorkshopContent(saved.offer.slug, saved.offer.workshopContent)?.batchTimes)
+      : null;
     const paidAt = new Date();
     const payment = await tx.payment.create({ data: {
       userId: saved.userId, offerId: saved.offerId, courseId: saved.offer.courseId,

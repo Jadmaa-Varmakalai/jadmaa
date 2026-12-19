@@ -1,4 +1,6 @@
 import { fetchApi } from './apiClient';
+import type { WorkshopContent } from '../workshopContentTypes';
+export type { WorkshopContent, WorkshopContentSection } from '../workshopContentTypes';
 
 export interface CourseOfferItem {
   id: string;
@@ -7,6 +9,7 @@ export interface CourseOfferItem {
   shortDescription: string;
   description?: string;
   artworkSourceUrl?: string | null;
+  workshopContent?: WorkshopContent | null;
   bannerImageUrl?: string | null;
   popupImageUrl?: string | null;
   mobileImageUrl?: string | null;
@@ -99,6 +102,7 @@ export interface PublicOfferDetails {
   shortDescription: string;
   description: string;
   artworkSourceUrl?: string | null;
+  workshopContent?: WorkshopContent | null;
   bannerImageUrl?: string | null;
   popupImageUrl?: string | null;
   mobileImageUrl?: string | null;

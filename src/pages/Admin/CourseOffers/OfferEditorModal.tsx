@@ -5,6 +5,8 @@ import type { CourseOfferItem } from '../../../lib/api/offerApi';
 import { adminApi } from '../../../lib/api/adminApi';
 import { readCampaignArtwork, resolveCampaignImage } from '../../../lib/campaignImage';
 import { CampaignArtworkEditor } from './CampaignArtworkEditor';
+import { WorkshopContentEditor } from './WorkshopContentEditor';
+import type { WorkshopContent } from '../../../lib/workshopContent';
 import { PremiumCampaignPopup } from '../../../components/offers/PremiumCampaignPopup';
 import { PremiumCampaignLandingPage } from '../../../components/campaigns';
 import {
@@ -120,6 +122,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
 
   // Support
   const [termsAndConditions, setTermsAndConditions] = useState('');
+  const [workshopContent, setWorkshopContent] = useState<WorkshopContent | null>(null);
+  const showWorkshopEditor = slug.trim().toLowerCase() === 'workshop';
   const [supportEmail, setSupportEmail] = useState('info@jadmaa.com');
   const [supportPhone, setSupportPhone] = useState('+91 93452 20020');
 
@@ -175,6 +179,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setSecondaryCtaText(offer.secondaryCtaText || 'View Details');
       setSecondaryCtaUrl(offer.secondaryCtaUrl || '');
       setTermsAndConditions(offer.termsAndConditions || '');
+      setWorkshopContent(offer.workshopContent ?? null);
       setSupportEmail(offer.supportEmail || 'info@jadmaa.com');
       setSupportPhone(offer.supportPhone || '+91 93452 20020');
       setStatus(offer.status === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT');
@@ -220,6 +225,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setCtaUrl('');
       setSecondaryCtaText('View Details');
       setSecondaryCtaUrl('');
+      setWorkshopContent(null);
       setTermsAndConditions('• Valid exclusively for this promotional campaign period\n• Cannot be combined with other promotional coupons\n• Instant confirmation upon verified registration');
       setSupportEmail('info@jadmaa.com');
       setSupportPhone('+91 93452 20020');
@@ -231,7 +237,6 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       setBookingLimit('');
       setStartAt('');
       setExpiresAt('');
-      setEventDate('');
       setEventDate('');
     }
     setError(null);
@@ -359,6 +364,21 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       }
     }
 
+    if (showWorkshopEditor && workshopContent) {
+      if (workshopContent.sections?.some(section => !section.title.trim())) {
+        setError('Enter a title for each workshop section, or remove the section.');
+        return;
+      }
+      if (workshopContent.sections?.some(section => section.questions?.some(item => Boolean(item.question.trim()) !== Boolean(item.answer.trim())))) {
+        setError('Enter both a question and answer for each workshop FAQ.');
+        return;
+      }
+      if (workshopContent.batchTimes?.some(time => !time.trim())) {
+        setError('Enter a time range for each workshop batch.');
+        return;
+      }
+    }
+
     setSaving(true);
 
     const submissionStatus = targetStatus || status;
@@ -396,6 +416,19 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
       imageTagline: imageTagline.trim() || null,
       benefits: [benefit1, benefit2, benefit3].map(b => b.trim()).filter(Boolean),
       termsAndConditions: termsAndConditions.trim() || null,
+      ...(showWorkshopEditor && workshopContent ? {
+        workshopContent: {
+          ...workshopContent,
+          ...(workshopContent.sections ? {
+            sections: workshopContent.sections.map(section => ({
+              ...section,
+              title: section.title.trim(),
+              ...(section.topics ? { topics: section.topics.map(topic => topic.trim()).filter(Boolean) } : {}),
+              ...(section.questions ? { questions: section.questions.filter(item => item.question.trim() && item.answer.trim()) } : {}),
+            })),
+          } : {}),
+        },
+      } : {}),
       supportEmail: supportEmail.trim() || 'info@jadmaa.com',
       supportPhone: supportPhone.trim() || '+91 93452 20020',
       status: submissionStatus,
@@ -442,48 +475,47 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
         <div className="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-100">
           
           {/* Header */}
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold font-heading text-gray-900">
-                  {offer ? 'Edit Promotional Campaign' : 'Create New Promotional Campaign'}
-                </h2>
-                <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-red-100 text-red-800">
-                  Multi-Category Ready
-                </span>
-              </div>
+          <div className="relative px-4 sm:px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/50">
+            <div className="min-w-0 pr-8 sm:pr-0">
+              <h2 className="text-lg font-bold font-heading text-gray-900">
+                {offer ? 'Edit Promotional Campaign' : 'Create New Promotional Campaign'}
+              </h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Configure promotional landing pages, website popups, countdowns, and booking actions.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              {slug && (
+            <div className="flex flex-wrap items-center gap-2 pr-8 sm:pr-0">
+              {offer?.slug && (
                 <a
-                  href={`/offers/${slug}?preview=true`}
+                  href={`/offers/${offer.slug}?preview=true`}
                   target="_blank"
                   rel="noreferrer"
                   className="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
-                  title="Open live campaign preview route with ?preview=true"
+                  title="Preview the last saved campaign"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-amber-700" />
-                  <span>Preview Page</span>
+                  <span>Preview Saved Page</span>
                 </a>
               )}
 
               <button
                 type="button"
-                onClick={() => setIsPreviewOpen(true)}
+                onClick={() => {
+                  if (showWorkshopEditor && previewMode === 'landing') setPreviewMode('desktop-popup');
+                  setIsPreviewOpen(true);
+                }}
                 className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-700 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5 text-red-600" />
-                <span>Live Preview</span>
+                <span>{showWorkshopEditor ? 'Preview Popup Draft' : 'Preview Draft'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+                aria-label="Close campaign editor"
+                className="absolute right-3 top-3 sm:static p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -718,6 +750,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                     <p className="text-[11px] text-gray-400 mt-1">Letter-spaced line displayed right above the primary heading.</p>
                   </div>
 
+                  {!showWorkshopEditor && (<>
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
                       Cover Image Fit
@@ -753,6 +786,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                     </select>
                     <p className="text-[11px] text-gray-400 mt-1">Controls CSS object-position for wide screens.</p>
                   </div>
+                  </>)}
                 </div>
 
                 <div>
@@ -777,6 +811,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                   </p>
                 </div>
 
+                  {!showWorkshopEditor && (<>
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-semibold text-gray-700">
@@ -824,6 +859,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                     />
                   </div>
                 </div>
+                  </>)}
               </div>
             </div>
 
@@ -1127,6 +1163,8 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
               </div>
             </div>
 
+            {showWorkshopEditor && <WorkshopContentEditor value={workshopContent} onChange={setWorkshopContent} />}
+
             {/* 6. SUPPORT & CONTACT */}
             <div className="p-4 sm:p-5 rounded-2xl bg-gray-50/70 border border-gray-200/80 space-y-4">
               <div className="flex items-center gap-2 text-gray-900 font-bold text-xs uppercase tracking-wider">
@@ -1160,6 +1198,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                 </div>
               </div>
 
+              {!showWorkshopEditor && (
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Offer Terms & Conditions
@@ -1171,6 +1210,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-mono focus:outline-none focus:border-red-600 resize-none"
                 />
               </div>
+              )}
             </div>
 
             {/* Footer Buttons */}
@@ -1238,7 +1278,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                     <Smartphone className="w-3.5 h-3.5" />
                     <span>Mobile Popup</span>
                   </button>
-                  <button
+                  {!showWorkshopEditor && <button
                     onClick={() => setPreviewMode('landing')}
                     className={`px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition ${
                       previewMode === 'landing' ? 'bg-red-700 text-white' : 'text-gray-400 hover:text-white'
@@ -1246,7 +1286,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>Landing Page Hero</span>
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -1272,6 +1312,7 @@ export const OfferEditorModal: React.FC<OfferEditorModalProps> = ({
 
                 <button
                   onClick={() => setIsPreviewOpen(false)}
+                  aria-label="Close campaign preview"
                   className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/10"
                 >
                   <X className="w-5 h-5" />

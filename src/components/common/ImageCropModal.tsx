@@ -40,12 +40,12 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
   const [rotation, setRotation] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [imgElement, setImgElement] = useState<HTMLImageElement | null>(null);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [detectedBg, setDetectedBg] = useState('#FAF6F0');
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isDraggingRef = useRef(false);
-  const startDragRef = useRef({ x: 0, y: 0 });
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; start: typeof pan } | null>(null);
+  const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
   // Ratio mapping
   const targetRatio = aspectPreset === '16:9' ? 16 / 9
@@ -55,180 +55,84 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     : aspectPreset === '1:1' ? 1
     : 16 / 9; // 'contain' fits inside standard 16:9 banner container
 
-  // Load image safely without CORS taint
+  const exportWidth = 1200;
+  const exportHeight = Math.round(exportWidth / targetRatio);
+  const contain = aspectPreset === 'contain';
+  const turned = rotation % 180 !== 0;
+  const naturalWidth = imgElement?.naturalWidth || 1;
+  const naturalHeight = imgElement?.naturalHeight || 1;
+  const widthScale = exportWidth / (turned ? naturalHeight : naturalWidth);
+  const heightScale = exportHeight / (turned ? naturalWidth : naturalHeight);
+  const scale = contain ? Math.min(widthScale, heightScale) : Math.max(widthScale, heightScale) * zoom;
+  const drawnWidth = naturalWidth * scale;
+  const drawnHeight = naturalHeight * scale;
+  const travelX = contain ? 0 : Math.max(0, ((turned ? drawnHeight : drawnWidth) - exportWidth) / 2);
+  const travelY = contain ? 0 : Math.max(0, ((turned ? drawnWidth : drawnHeight) - exportHeight) / 2);
+
   useEffect(() => {
-    if (!imageUrl) return;
-    setImgLoaded(false);
+    if (!isOpen || !imageUrl) return;
+    let active = true;
+    setImgElement(null);
+    setLoadFailed(false);
+    setDetectedBg('#FAF6F0');
+    setAspectPreset(aspectRatioPreset);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setRotation(0);
+    drag.current = null;
 
-    // If remote URL, route through same-origin optimizer endpoint to eliminate canvas CORS taint
-    let loadUrl = imageUrl;
-    if (useSameOriginProxy && (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'))) {
-      loadUrl = `/api/v1/blogs/optimized-image?url=${encodeURIComponent(imageUrl)}&w=1600&format=webp&q=95`;
-    }
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = loadUrl;
-    img.onload = () => {
-      setImgElement(img);
-      setImgLoaded(true);
-      try {
-        const sc = document.createElement('canvas');
-        sc.width = 1;
-        sc.height = 1;
-        const sctx = sc.getContext('2d');
-        if (sctx) {
-          sctx.drawImage(img, 2, 2, 1, 1, 0, 0, 1, 1);
-          const p = sctx.getImageData(0, 0, 1, 1).data;
-          if (p[3] > 0) {
-            setDetectedBg(`rgb(${p[0]}, ${p[1]}, ${p[2]})`);
-          }
-        }
-      } catch (_) {}
-      // Reset position
-      setZoom(1);
-      setPan({ x: 0, y: 0 });
-      setRotation(0);
-    };
-    img.onerror = () => {
-      console.warn('Proxy image load failed, trying direct source:', imageUrl);
-      const fallbackImg = new Image();
-      fallbackImg.crossOrigin = 'anonymous';
-      fallbackImg.src = imageUrl;
-      fallbackImg.onload = () => {
-        setImgElement(fallbackImg);
-        setImgLoaded(true);
-      };
-    };
-  }, [imageUrl, useSameOriginProxy]);
-
-  // Quick preset alignments
-  const alignTo = (pos: 'top' | 'center' | 'bottom') => {
-    if (!imgElement || !containerRef.current) return;
-    const ch = containerRef.current.clientHeight || 300;
-    if (pos === 'top') {
-      setPan((prev) => ({ ...prev, y: Math.round(ch * 0.25) }));
-    } else if (pos === 'bottom') {
-      setPan((prev) => ({ ...prev, y: -Math.round(ch * 0.25) }));
-    } else {
-      setPan((prev) => ({ ...prev, y: 0 }));
-    }
-  };
-
-  // Mouse & touch drag handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    isDraggingRef.current = true;
-    startDragRef.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDraggingRef.current) return;
-    setPan({
-      x: e.clientX - startDragRef.current.x,
-      y: e.clientY - startDragRef.current.y
-    });
-  };
-
-  const handleMouseUp = () => {
-    isDraggingRef.current = false;
-  };
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      isDraggingRef.current = true;
-      startDragRef.current = {
-        x: e.touches[0].clientX - pan.x,
-        y: e.touches[0].clientY - pan.y
-      };
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDraggingRef.current || e.touches.length !== 1) return;
-    setPan({
-      x: e.touches[0].clientX - startDragRef.current.x,
-      y: e.touches[0].clientY - startDragRef.current.y
-    });
-  };
-
-  const handleTouchEnd = () => {
-    isDraggingRef.current = false;
-  };
-
-  // Perform canvas export
-  const handleApplyCrop = async () => {
-    if (!imgElement) return;
-    setIsSaving(true);
-
-    try {
-      // Create high-res offscreen canvas
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas context not available');
-
-      let exportWidth = 1200;
-      let exportHeight = targetRatio ? Math.round(1200 / targetRatio) : 675;
-
-      canvas.width = exportWidth;
-      canvas.height = exportHeight;
-
-      if (!preserveTransparency) {
-        ctx.fillStyle = detectedBg;
-        ctx.fillRect(0, 0, exportWidth, exportHeight);
-      }
-
-      const cw = containerRef.current?.clientWidth || 600;
-      const ch = containerRef.current?.clientHeight || Math.round(600 / (targetRatio || (16 / 9)));
-
-      const scaleX = exportWidth / cw;
-      const scaleY = exportHeight / ch;
-
-      if (aspectPreset === 'contain') {
-        // Draw soft ambient backdrop to seamlessly blend letterbox edges
+    const load = (url: string, onError: () => void) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (!active) return;
+        setImgElement(img);
+        const sample = document.createElement('canvas');
+        sample.width = sample.height = 1;
         try {
-          ctx.save();
-          ctx.filter = 'blur(25px)';
-          ctx.globalAlpha = preserveTransparency ? 0 : 0.35;
-          const bgScale = Math.max(exportWidth / imgElement.width, exportHeight / imgElement.height) * 1.1;
-          const bgW = imgElement.width * bgScale;
-          const bgH = imgElement.height * bgScale;
-          ctx.drawImage(imgElement, (exportWidth - bgW) / 2, (exportHeight - bgH) / 2, bgW, bgH);
-          ctx.restore();
-        } catch (_) {}
+          const ctx = sample.getContext('2d');
+          ctx?.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+          const pixel = ctx?.getImageData(0, 0, 1, 1).data;
+          if (pixel && pixel[3] > 0) setDetectedBg(`rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`);
+        } catch { /* Keep the default backdrop. */ }
+      };
+      img.onerror = () => { if (active) onError(); };
+      img.src = url;
+    };
+    const fail = () => setLoadFailed(true);
+    if (useSameOriginProxy && /^https?:\/\//.test(imageUrl)) {
+      load(`/api/v1/blogs/optimized-image?url=${encodeURIComponent(imageUrl)}&w=1600&format=webp&q=95`, () => load(imageUrl, fail));
+    } else {
+      load(imageUrl, fail);
+    }
+    return () => { active = false; };
+  }, [imageUrl, useSameOriginProxy, aspectRatioPreset, isOpen]);
 
-        // Fit the full image inside the 16:9 canvas with letterbox padding matching the image background
-        const fitScale = Math.min(exportWidth / imgElement.width, exportHeight / imgElement.height) * zoom;
-        const drawW = imgElement.width * fitScale;
-        const drawH = imgElement.height * fitScale;
+  // Preview and export use the very same pixels. Never pre-crop the source
+  // with object-fit before dragging; the frame clips the positioned original.
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, exportWidth, exportHeight);
+    if (!imgElement) return;
+    if (!preserveTransparency) {
+      ctx.fillStyle = detectedBg;
+      ctx.fillRect(0, 0, exportWidth, exportHeight);
+    }
+    ctx.save();
+    ctx.translate(exportWidth / 2 + pan.x * travelX, exportHeight / 2 + pan.y * travelY);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.drawImage(imgElement, -drawnWidth / 2, -drawnHeight / 2, drawnWidth, drawnHeight);
+    ctx.restore();
+  }, [isOpen, imgElement, exportWidth, exportHeight, preserveTransparency, detectedBg, pan, travelX, travelY, rotation, drawnWidth, drawnHeight]);
 
-        ctx.save();
-        ctx.translate(exportWidth / 2 + pan.x * scaleX, exportHeight / 2 + pan.y * scaleY);
-        ctx.rotate((rotation * Math.PI) / 180);
-        ctx.drawImage(imgElement, -drawW / 2, -drawH / 2, drawW, drawH);
-        ctx.restore();
-      } else {
-        // Cover scale taking zoom, pan, and rotation into account
-        ctx.save();
-        ctx.translate(exportWidth / 2 + pan.x * scaleX, exportHeight / 2 + pan.y * scaleY);
-        ctx.rotate((rotation * Math.PI) / 180);
-        ctx.scale(zoom, zoom);
-
-        const coverScale = Math.max(exportWidth / imgElement.width, exportHeight / imgElement.height);
-        const drawW = imgElement.width * coverScale;
-        const drawH = imgElement.height * coverScale;
-
-        ctx.drawImage(imgElement, -drawW / 2, -drawH / 2, drawW, drawH);
-        ctx.restore();
-      }
-
-      // Convert to WebP dataUrl
-      const dataUrl = canvas.toDataURL('image/webp', 0.92);
-
-      // Save directly via onSave handler which persists to backend
-      await onSave(dataUrl);
-
+  const handleApplyCrop = async () => {
+    if (!imgElement || !canvasRef.current) return;
+    setIsSaving(true);
+    try {
+      await onSave(canvasRef.current.toDataURL('image/webp', 0.92));
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Crop application failed:', err);
       alert('Failed to crop image. Please try again.');
     } finally {
@@ -255,7 +159,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 {title}
               </h2>
               <p className="text-[11px] text-[#5C5148]">
-                Drag, zoom, and select aspect ratio to fit the container perfectly without cutting off heads or faces.
+                Choose a frame size, then drag the original image to show the part you want. The preview is what gets saved.
               </p>
             </div>
           </div>
@@ -263,6 +167,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-[#5C5148] hover:text-[#2B2521] hover:bg-black/5 transition cursor-pointer"
+            type="button"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -282,8 +187,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               {(
                 [
                   { id: 'contain', label: 'Fit Full Image (No Crop)' },
-                  { id: '16:9', label: '16:9 (Article Header)' },
-                  { id: '3:2', label: '3:2 (Blog Card)' },
+                  { id: '16:9', label: '16:9 (Wide)' },
+                  { id: '3:2', label: '3:2 (Landscape)' },
                   { id: '4:3', label: '4:3 (Classic)' },
                   { id: '4:5', label: '4:5 (Portrait)' },
                   { id: '1:1', label: '1:1 (Square)' },
@@ -291,6 +196,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               ).map((preset) => (
                 <button
                   key={preset.id}
+                  aria-pressed={aspectPreset === preset.id}
                   type="button"
                   onClick={() => setAspectPreset(preset.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -308,51 +214,39 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
           {/* Interactive Crop Canvas Viewport */}
           <div className="flex flex-col items-center">
             <div
-              ref={containerRef}
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              style={{ backgroundColor: detectedBg }}
-              className={`
-                relative w-full max-w-[640px] rounded-xl overflow-hidden border-2 border-dashed border-[#B12B2B] 
-                cursor-grab active:cursor-grabbing select-none shadow-inner flex items-center justify-center
-                ${aspectPreset === '16:9' || aspectPreset === 'contain' ? 'aspect-video' : aspectPreset === '3:2' ? 'aspect-[3/2]' : aspectPreset === '4:3' ? 'aspect-[4/3]' : aspectPreset === '4:5' ? 'aspect-[4/5]' : 'aspect-square'}
-              `}
+              aria-label="Image crop frame. Drag or use arrow keys to reposition."
+              tabIndex={contain ? -1 : 0}
+              onPointerDown={(event) => {
+                if (contain || !imgElement || !event.isPrimary || event.button !== 0) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, start: pan };
+              }}
+              onPointerMove={(event) => {
+                const start = drag.current;
+                if (start?.id !== event.pointerId) return;
+                const rect = event.currentTarget.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                setPan({
+                  x: travelX ? clamp(start.start.x + (event.clientX - start.x) * exportWidth / rect.width / travelX) : start.start.x,
+                  y: travelY ? clamp(start.start.y + (event.clientY - start.y) * exportHeight / rect.height / travelY) : start.start.y,
+                });
+              }}
+              onLostPointerCapture={() => { drag.current = null; }}
+              onKeyDown={(event) => {
+                const dx = event.key === 'ArrowLeft' ? -.1 : event.key === 'ArrowRight' ? .1 : 0;
+                const dy = event.key === 'ArrowUp' ? -.1 : event.key === 'ArrowDown' ? .1 : 0;
+                if (contain || (!dx && !dy)) return;
+                event.preventDefault();
+                setPan((prev) => ({ x: clamp(prev.x + dx), y: clamp(prev.y + dy) }));
+              }}
+              style={{ aspectRatio: `${exportWidth} / ${exportHeight}`, backgroundColor: detectedBg }}
+              className={`relative w-full max-w-[640px] overflow-hidden rounded-xl outline-2 outline-dashed outline-[#B12B2B] select-none shadow-inner ${contain ? '' : 'touch-none cursor-grab active:cursor-grabbing'}`}
             >
-              {imgLoaded && imgElement ? (
-                aspectPreset === 'contain' ? (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <img
-                      src={imageUrl}
-                      alt="Preview"
-                      className="max-h-full max-w-full object-contain pointer-events-none select-none transition-transform"
-                      style={{
-                        transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom}) rotate(${rotation}deg)`,
-                        transformOrigin: 'center center',
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <img
-                      src={imageUrl}
-                      alt="Preview"
-                      className="w-full h-full object-cover transition-transform origin-center"
-                      style={{
-                        transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom}) rotate(${rotation}deg)`,
-                        transformOrigin: 'center center',
-                        objectPosition: 'center',
-                      }}
-                    />
-                  </div>
-                )
-              ) : (
-                <div className="text-white/60 text-xs flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white/60 border-t-transparent rounded-full animate-spin" />
-                  <span>Loading original image...</span>
+              <canvas ref={canvasRef} width={exportWidth} height={exportHeight}
+                aria-label="Crop preview" className="absolute inset-0 h-full w-full pointer-events-none" />
+              {!imgElement && (
+                <div className="absolute inset-0 flex items-center justify-center text-xs text-[#5C5148]" role="status">
+                  {loadFailed ? 'Could not load the original image.' : 'Loading original image...'}
                 </div>
               )}
 
@@ -374,7 +268,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               {/* Pan tip badge */}
               <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded pointer-events-none flex items-center gap-1">
                 <Move className="w-3 h-3" />
-                <span>Drag to reposition image</span>
+                <span>{contain ? 'Full image visible' : 'Drag to reposition image'}</span>
               </div>
             </div>
           </div>
@@ -389,7 +283,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => alignTo('top')}
+                  disabled={contain || !travelY}
+                  onClick={() => setPan((prev) => ({ ...prev, y: 1 }))}
                   className="flex-1 py-1.5 px-2 bg-white hover:bg-gray-50 border border-[#E8DDD0] rounded-lg text-xs font-semibold text-[#2B2521] flex items-center justify-center gap-1 cursor-pointer"
                   title="Shift view to show top of image (faces/heads)"
                 >
@@ -398,14 +293,16 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => alignTo('center')}
+                  disabled={contain}
+                  onClick={() => setPan({ x: 0, y: 0 })}
                   className="flex-1 py-1.5 px-2 bg-white hover:bg-gray-50 border border-[#E8DDD0] rounded-lg text-xs font-semibold text-[#2B2521] flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <span>Center</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => alignTo('bottom')}
+                  disabled={contain || !travelY}
+                  onClick={() => setPan((prev) => ({ ...prev, y: -1 }))}
                   className="flex-1 py-1.5 px-2 bg-white hover:bg-gray-50 border border-[#E8DDD0] rounded-lg text-xs font-semibold text-[#2B2521] flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <span>Focus Bottom</span>
@@ -417,11 +314,13 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs font-bold text-[#5C5148]">
                 <span>Zoom Scale:</span>
-                <span>{zoom.toFixed(1)}x</span>
+                <span>{(contain ? 1 : zoom).toFixed(1)}x</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
+                  aria-label="Zoom out"
+                  disabled={contain}
                   onClick={() => setZoom((z) => Math.max(1, z - 0.2))}
                   className="p-1 rounded bg-white border border-[#E8DDD0] hover:bg-gray-50 text-[#5C5148] cursor-pointer"
                 >
@@ -429,6 +328,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 </button>
                 <input
                   type="range"
+                  aria-label="Zoom"
+                  disabled={contain}
                   min="1"
                   max="3"
                   step="0.05"
@@ -438,6 +339,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
                 />
                 <button
                   type="button"
+                  aria-label="Zoom in"
+                  disabled={contain}
                   onClick={() => setZoom((z) => Math.min(3, z + 0.2))}
                   className="p-1 rounded bg-white border border-[#E8DDD0] hover:bg-gray-50 text-[#5C5148] cursor-pointer"
                 >
@@ -468,7 +371,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
           <button
             type="button"
-            disabled={isSaving || !imgLoaded}
+            disabled={isSaving || !imgElement}
             onClick={handleApplyCrop}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#B12B2B] hover:bg-[#8F2020] text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow transition-all cursor-pointer disabled:opacity-50"
           >

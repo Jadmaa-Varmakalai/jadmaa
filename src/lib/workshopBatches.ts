@@ -9,8 +9,10 @@ export const WORKSHOP_CAPACITY = WORKSHOP_BATCHES[WORKSHOP_BATCHES.length - 1].l
 export const formatWorkshopSeat = (seat: number) => String(seat).padStart(3, '0');
 
 // Pass a position assigned by the verified-payment transaction, never client input.
-export function getWorkshopBatchForSeat(seat: number) {
+export function getWorkshopBatchForSeat(seat: number, configuredTimes?: readonly [string, string, string]) {
   if (!Number.isSafeInteger(seat)) return null;
-  const batch = WORKSHOP_BATCHES.find(({ firstSeat, lastSeat }) => seat >= firstSeat && seat <= lastSeat);
-  return batch ? { ...batch, seat, timeZone: WORKSHOP_TIME_ZONE } : null;
+  const index = WORKSHOP_BATCHES.findIndex(({ firstSeat, lastSeat }) => seat >= firstSeat && seat <= lastSeat);
+  if (index < 0) return null;
+  const batch = WORKSHOP_BATCHES[index];
+  return { ...batch, time: configuredTimes?.[index] ?? batch.time, seat, timeZone: WORKSHOP_TIME_ZONE };
 }

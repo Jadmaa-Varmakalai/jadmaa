@@ -11,6 +11,13 @@ export type CampaignArtwork = {
   course?: { thumbnailUrl?: string | null } | null;
 };
 
+export function hasCampaignPlacementCrop(offer: CampaignArtwork, placement: CampaignImagePlacement): boolean {
+  const source = offer.artworkSourceUrl?.trim();
+  const image = (placement === 'mobile' ? offer.mobileImageUrl
+    : placement === 'popup' ? offer.popupImageUrl : offer.bannerImageUrl)?.trim();
+  return Boolean(source && image && image !== source);
+}
+
 export function resolveCampaignImage(offer: CampaignArtwork, placement: CampaignImagePlacement = 'desktop'): string {
   const featuredWorkshop = offer.slug?.trim().toLowerCase() === 'workshop';
   const original = offer.artworkSourceUrl?.trim();
