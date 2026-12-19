@@ -153,9 +153,9 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
           <div className="ws-stage-info">
             <div className="ws-stage-description">
               <p className="ws-seat-callout ws-desktop-copy" aria-live="polite">{seatsText}</p>
-              <span className="ws-eyebrow ws-desktop-copy">{copy.descriptionLabel}</span>
+              <span className="ws-eyebrow">{copy.descriptionLabel}</span>
               <p className="ws-desktop-copy">{offer.shortDescription || offer.description}</p>
-              <p className="ws-hero-description ws-mobile-copy text-[11px]">{copy.mobileDescription}</p>
+              <p className="ws-hero-description ws-mobile-copy text-[11px]">{copy.mobileDescription || offer.shortDescription || offer.description}</p>
             </div>
             <div className="ws-stage-offer">
               <p className="ws-seat-callout ws-mobile-copy text-xs" aria-live="polite">
