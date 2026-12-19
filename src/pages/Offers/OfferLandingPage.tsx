@@ -1,3 +1,4 @@
+import { workshopTamilCopy } from '../../lib/workshopTamilCopy';
 import { hasCampaignPlacementCrop, resolveCampaignImage } from '../../lib/campaignImage';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -23,7 +24,17 @@ import {
 
 export const OfferLandingPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tamil = slug === 'workshop' && (searchParams.get('lang') ?? (searchParams.has('registration') ? sessionStorage.getItem('jadmaa-workshop-lang') : 'en')) === 'ta';
+  const changeWorkshopLanguage = (lang: 'en' | 'ta') => {
+    sessionStorage.setItem('jadmaa-workshop-lang', lang);
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (lang === 'ta') next.set('lang', 'ta');
+      else next.delete('lang');
+      return next;
+    }, { replace: true, preventScrollReset: true });
+  };
   const isPreview = searchParams.get('preview') === 'true';
   const navigate = useNavigate();
   const { user, isLoggedIn, loading: authLoading } = useAuth();
@@ -264,7 +275,7 @@ export const OfferLandingPage: React.FC = () => {
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-3 border-[#A91414] border-t-transparent rounded-full animate-spin" />
           <span className="text-xs font-bold uppercase tracking-wider text-[#6B3C2B]">
-            Loading JADMAA Campaign...
+            {tamil ? 'சலுகை ஏற்றப்படுகிறது…' : 'Loading JADMAA Campaign...'}
           </span>
         </div>
       </div>
@@ -272,7 +283,7 @@ export const OfferLandingPage: React.FC = () => {
   }
 
   if ((error || !offer) && checkout.id && !isPreview) {
-    return <section className="max-w-xl mx-auto my-12 p-5 bg-[#24100C] text-white rounded-xl"><CampaignCheckoutStatus checkout={checkout} /></section>;
+    return <section className="max-w-xl mx-auto my-12 p-5 bg-[#24100C] text-white rounded-xl"><CampaignCheckoutStatus checkout={checkout} tamil={tamil} /></section>;
   }
 
   if (error || !offer) {
@@ -283,10 +294,10 @@ export const OfferLandingPage: React.FC = () => {
             <AlertTriangle className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-bold font-serif text-[#17120E]">
-            Campaign Unavailable
+            {tamil ? 'இந்தச் சலுகை இப்போது கிடைக்கவில்லை' : 'Campaign Unavailable'}
           </h2>
           <p className="text-sm text-[#5C5148] leading-relaxed">
-            {error || 'This promotional offer has expired or is currently not active.'}
+            {tamil ? 'இந்தச் சலுகை முடிந்துவிட்டது அல்லது இப்போது செயல்பாட்டில் இல்லை.' : error || 'This promotional offer has expired or is currently not active.'}
           </p>
           <div className="pt-2">
             <Link
@@ -294,7 +305,7 @@ export const OfferLandingPage: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#A91414] hover:bg-[#7E1515] text-white font-bold text-xs shadow-md transition cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
-              <span>Browse All Courses &amp; Programs</span>
+              <span>{tamil ? 'அனைத்துப் பயிற்சிகளையும் காண்க' : 'Browse All Courses & Programs'}</span>
             </Link>
           </div>
         </div>
@@ -313,32 +324,38 @@ export const OfferLandingPage: React.FC = () => {
   return (
     <>
       <SEO
-        title={(offer as any).metaTitle || `${offer.title} | Special Campaign Offer — JADMAA`}
-        description={(offer as any).metaDesc || offer.shortDescription || offer.description}
+        title={tamil ? 'ஜாட்மா 3 மணி நேர சிறப்பு வர்மக்கலைப் பயிற்சிப் பட்டறை' : (offer as any).metaTitle || `${offer.title} | Special Campaign Offer — JADMAA`}
+        description={tamil ? workshopTamilCopy.hero : (offer as any).metaDesc || offer.shortDescription || offer.description}
         keywords={(offer as any).keywords || `${offer.category.toLowerCase().replace('_', ' ')}, varmakalai offer, traditional healing`}
         image={campaignData.heroImage}
         url={`/offers/${offer.slug}`}
       />
 
-      <div className={`min-h-screen bg-[#F8F4EB] text-[#17120E] flex flex-col${isCinematicWorkshop ? ' workshop-cinematic' : ''}`}>
+      <div lang={tamil ? "ta" : undefined} className={`min-h-screen bg-[#F8F4EB] text-[#17120E] flex flex-col${isCinematicWorkshop ? ' workshop-cinematic' : ''}`}>
         {/* Navigation / Share Top-Bar */}
         <div className="ws-breadcrumb bg-[#F8F4EB] border-b border-[#EAD8BD]">
-          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between text-xs">
-            <nav className="flex items-center gap-2 text-[#6B3C2B] truncate pr-4">
-              <Link to="/" className="hover:text-[#A91414] transition font-semibold">Home</Link>
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <nav className="flex items-center gap-2 text-[#6B3C2B] min-w-0 truncate">
+              <Link to="/" className="hover:text-[#A91414] transition font-semibold">{tamil ? 'முகப்பு' : 'Home'}</Link>
               <span>/</span>
-              <Link to="/courses" className="hover:text-[#A91414] transition">Campaigns</Link>
+              <Link to="/courses" className="hover:text-[#A91414] transition">{tamil ? 'சலுகைகள்' : 'Campaigns'}</Link>
               <span>/</span>
-              <span className="font-bold text-[#17120E] truncate">{offer.title}</span>
+              <span className="font-bold text-[#17120E] truncate">{tamil ? 'வர்மக்கலைப் பயிற்சிப் பட்டறை' : offer.title}</span>
             </nav>
 
+            <div className="flex shrink-0 items-center gap-2">
+              {isCinematicWorkshop && <div className="ws-language" role="group" aria-label={tamil ? 'மொழி' : 'Language'}>
+                <button type="button" lang="en" aria-pressed={!tamil} onClick={() => changeWorkshopLanguage('en')}>English</button>
+                <button type="button" lang="ta" aria-pressed={tamil} onClick={() => changeWorkshopLanguage('ta')}>தமிழ்</button>
+              </div>}
             <button
               onClick={handleCopyLink}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-white border border-[#D9C4A8] hover:bg-gray-50 text-[#17120E] text-xs font-bold transition shrink-0 cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-green-700" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Link Copied!' : 'Share Campaign'}</span>
+              <span>{copied ? (tamil ? 'இணைப்பு நகலெடுக்கப்பட்டது' : 'Link Copied!') : (tamil ? 'பகிர்' : 'Share Campaign')}</span>
             </button>
+            </div>
           </div>
         </div>
 
@@ -354,7 +371,7 @@ export const OfferLandingPage: React.FC = () => {
         {isExpired && !isPreview && (
           <div className="bg-amber-100 border-b border-amber-300 px-4 py-2 text-center text-amber-900 text-xs font-bold flex items-center justify-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-            <span>This promotional campaign has concluded. Special promotional registrations are now closed.</span>
+            <span>{tamil ? 'இந்தச் சிறப்புச் சலுகைக்கான முன்பதிவு முடிந்துவிட்டது.' : 'This promotional campaign has concluded. Special promotional registrations are now closed.'}</span>
           </div>
         )}
 
@@ -362,6 +379,7 @@ export const OfferLandingPage: React.FC = () => {
         {isCinematicWorkshop ? (
           <WorkshopCampaignHero
             offer={offer}
+            tamil={tamil}
             onClaim={() => scrollToWorkshopSection('workshop-register')}
             onBrowseMore={() => scrollToWorkshopSection('workshop-details')}
           />
@@ -416,7 +434,7 @@ export const OfferLandingPage: React.FC = () => {
         )}
 
         {(offer.slug === 'workshop' || offer.category === 'WORKSHOP') ? (
-          <WorkshopDetailsBlocks offer={offer} />
+          <WorkshopDetailsBlocks offer={offer} tamil={tamil} />
         ) : (
           <section id="campaign-register" className="scroll-mt-24 py-8 sm:py-12 bg-gradient-to-b from-[#180B08] to-[#24100C] border-t border-[#D97706]/20 text-left">
             <div className="max-w-3xl mx-auto px-4 sm:px-6">

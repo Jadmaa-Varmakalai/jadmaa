@@ -1,3 +1,4 @@
+import { workshopTamilCopy } from '../../lib/workshopTamilCopy';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Clock } from 'lucide-react';
 import type { PublicOfferDetails } from '../../lib/api/offerApi';
@@ -7,7 +8,7 @@ import './WorkshopCampaign.css';
 import { resolveWorkshopContent } from '../../lib/workshopContent';
 import { resolveCampaignImage } from '../../lib/campaignImage';
 
-function Countdown({ expiresAt }: { expiresAt: string }) {
+function Countdown({ expiresAt, tamil }: { expiresAt: string; tamil: boolean }) {
   const deadline = Date.parse(expiresAt);
   const [seconds, setSeconds] = useState(() => Math.max(0, Math.floor((deadline - Date.now()) / 1000)));
 
@@ -19,7 +20,7 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
   }, [deadline]);
 
   if (!Number.isFinite(deadline)) return null;
-  if (seconds === 0) return <span className="ws-countdown">Offer closed</span>;
+  if (seconds === 0) return <span className="ws-countdown">{tamil ? 'முன்பதிவு முடிந்தது' : 'Offer closed'}</span>;
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
@@ -27,19 +28,25 @@ function Countdown({ expiresAt }: { expiresAt: string }) {
   return (
     <div className="ws-countdown">
       <Clock size={16} aria-hidden="true" />
-      <span>Offer closes in</span>
-      <strong>{days > 0 && `${days}d `}{[hours, minutes, remainder].map(value => String(value).padStart(2, '0')).join(':')}</strong>
+      <span>{tamil ? 'முன்பதிவு முடிய' : 'Offer closes in'}</span>
+      <strong>{days > 0 && `${days}${tamil ? ' நாள்' : 'd'} `}{[hours, minutes, remainder].map(value => String(value).padStart(2, '0')).join(':')}</strong>
     </div>
   );
 }
 
-export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
+export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore, tamil = false }: {
   offer: PublicOfferDetails;
   onClaim: () => void;
   onBrowseMore: () => void;
+  tamil?: boolean;
 }) {
   const headline = offer.headline?.trim() || offer.title;
-  const copy = resolveWorkshopContent(offer.workshopContent).copy;
+  const english = resolveWorkshopContent(offer.workshopContent).copy;
+  const copy = tamil ? { ...english, posterBrand: 'ஜாட்மா', posterKicker: '3 மணி நேர சிறப்பு',
+    posterTitle: 'வர்மக்கலை', posterSubtitle: 'பயிற்சிப் பட்டறை', descriptionLabel: 'தமிழர்களின் பாரம்பரிய தற்காப்புக் கலை',
+    mobileDescription: workshopTamilCopy.hero, registerButton: 'இப்போதே முன்பதிவு செய்யுங்கள்', detailsButton: 'விவரங்களைக் காண்க',
+    trainerLabel: 'பயிற்சியாளர் அறிமுகம்', trainerName: workshopTamilCopy.trainer, trainerBio: workshopTamilCopy.trainerBio,
+  } : english;
   // Keep the exact configured heading for custom campaigns, while letting the
   // original workshop headline adopt the layered poster composition.
   const standard = !!(offer.workshopContent?.copy?.posterTitle || offer.workshopContent?.copy?.posterSubtitle) || /^JADMAA\s+3\s+Hours?\s+Special\s+Varmakalai\s+Workshop$/i.test(headline.trim().replace(/\s+/g, ' '));
@@ -50,7 +57,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
   const limit = offer.bookingLimit && offer.bookingLimit > 0 ? offer.bookingLimit : 100;
   const [liveBookings, setLiveBookings] = useState<number | null>(null);
   const remaining = Math.max(0, limit - (liveBookings ?? offer.currentBookings ?? 0));
-  const seatsText = remaining > 0
+  const seatsText = tamil ? (remaining > 0 ? `மீதமுள்ள இடங்கள்: ${remaining}` : 'அனைத்து இடங்களும் நிரம்பிவிட்டன') : remaining > 0
     ? `Only ${remaining} ${remaining === 1 ? 'seat' : 'seats'} available`
     : 'Seats fully booked';
   useEffect(() => {
@@ -95,6 +102,7 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
       const top = hero.getBoundingClientRect().top + window.scrollY;
       const height = window.visualViewport?.height ?? window.innerHeight;
       hero.style.setProperty('--ws-available', `${Math.max(0, height - top)}px`);
+      if (tamil) return;
       const word = titleWord?.firstChild;
       const text = word?.textContent || '';
       if (!titleWord || !subtitle || word?.nodeType !== Node.TEXT_NODE || !text) return;
@@ -138,23 +146,23 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
       window.removeEventListener('resize', measure);
       window.visualViewport?.removeEventListener('resize', measure);
     };
-  }, [copy.posterTitle, copy.posterSubtitle]);
+  }, [copy.posterTitle, copy.posterSubtitle, tamil]);
   const priceLabel = `₹${promotionalPrice.toLocaleString('en-IN')}`;
 
   return (
-    <section ref={heroRef} className={`ws-hero${standard ? ' ws-hero-standard' : ''}`} aria-labelledby="ws-hero-heading">
+    <section ref={heroRef} className={`ws-hero${tamil ? ' ws-hero-tamil' : standard ? ' ws-hero-standard' : ''}`} aria-labelledby="ws-hero-heading">
       <div className="ws-stage">
         <div className="ws-stage-glow" aria-hidden="true" />
         <div className="ws-stage-beams" aria-hidden="true" />
         <div className="ws-stage-floor" aria-hidden="true" />
         <div className="ws-stage-inner">
           <div className="ws-stage-meta">
-            <span className="ws-eyebrow"><span className="ws-live-dot" />{offer.eyebrow || 'LIMITED TIME OFFER'}</span>
-            {offer.countdownEnabled && offer.expiresAt && <Countdown expiresAt={offer.expiresAt} />}
+            <span className="ws-eyebrow"><span className="ws-live-dot" />{tamil ? 'குறுகிய காலச் சலுகை' : offer.eyebrow || 'LIMITED TIME OFFER'}</span>
+            {offer.countdownEnabled && offer.expiresAt && <Countdown expiresAt={offer.expiresAt} tamil={tamil} />}
           </div>
           <div className="ws-poster">
-            <h1 id="ws-hero-heading" className={`ws-hero-heading${standard ? '' : ' ws-hero-heading-custom'}`}>
-              {standard ? <>
+            <h1 id="ws-hero-heading" className={`ws-hero-heading${standard || tamil ? '' : ' ws-hero-heading-custom'}`}>
+              {standard || tamil ? <>
                 <span className="ws-hero-kicker">{copy.posterBrand} <span>{copy.posterKicker}</span></span>
                 <span className="ws-hero-word">{copy.posterTitle}</span>
                 <span className="ws-hero-workshop">{copy.posterSubtitle}</span>
@@ -174,14 +182,14 @@ export function WorkshopCampaignHero({ offer, onClaim, onBrowseMore }: {
             <div className="ws-stage-description">
               <p className="ws-seat-callout ws-desktop-copy" aria-live="polite">{seatsText}</p>
               <span className="ws-eyebrow">{copy.descriptionLabel}</span>
-              <p className="ws-desktop-copy">{offer.shortDescription || offer.description}</p>
+              <p className="ws-desktop-copy">{tamil ? workshopTamilCopy.hero : offer.shortDescription || offer.description}</p>
               <p className="ws-hero-description ws-mobile-copy text-[11px]">{copy.mobileDescription || offer.shortDescription || offer.description}</p>
             </div>
             <div className="ws-stage-offer">
               <p className="ws-seat-callout ws-mobile-copy text-xs" aria-live="polite">
-                {remaining > 0 ? <>Only <strong>{remaining}</strong> {remaining === 1 ? 'seat' : 'seats'} available</> : seatsText}
+                {tamil ? seatsText : remaining > 0 ? <>Only <strong>{remaining}</strong> {remaining === 1 ? 'seat' : 'seats'} available</> : seatsText}
               </p>
-              {discount > 0 && <span className="ws-offer-tag">{discount}% OFF{savings > 0 && ` · SAVE ₹${savings.toLocaleString('en-IN')}`}</span>}
+              {discount > 0 && <span className="ws-offer-tag">{discount}% {tamil ? 'தள்ளுபடி' : 'OFF'}{savings > 0 && ` · ${tamil ? 'சேமிப்பு' : 'SAVE'} ₹${savings.toLocaleString('en-IN')}`}</span>}
               <div className="ws-price">
                 <strong>{priceLabel}</strong>
                 {savings > 0 && <del>₹{offer.originalPrice.toLocaleString('en-IN')}</del>}

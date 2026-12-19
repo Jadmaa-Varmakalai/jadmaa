@@ -368,6 +368,7 @@ export const getBlogOgImage = async (req: Request, res: Response) => {
 
     let blog = await prisma.blogPost.findFirst({
       where: {
+        published: true,
         OR: [
           { slug: rawSlug },
           { slug: decodedSlug },

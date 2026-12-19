@@ -78,31 +78,32 @@ export function useCampaignCheckout(offer?: PublicOfferDetails, routeSlug?: stri
 }
 
 type CheckoutState = ReturnType<typeof useCampaignCheckout>;
-export function CampaignCheckoutStatus({ checkout }: { checkout: CheckoutState }) {
+export function CampaignCheckoutStatus({ checkout, tamil = false }: { checkout: CheckoutState; tamil?: boolean }) {
+  const t = (en: string, ta: string) => tamil ? ta : en;
   const { status, failure, loading, isLoggedIn } = checkout;
   if (status?.status === 'CONFIRMED') return (
     <div className="ws-success rounded-xl border border-emerald-600/40 p-5 text-center space-y-3 text-[#E8DDD0]" role="status">
       <CheckCircle2 className="mx-auto size-10 text-emerald-400" aria-hidden="true" />
-      <h3 className="text-lg font-bold text-white">Registration confirmed</h3>
-      <p>Reference: <strong className="break-all">{status.registrationNumber}</strong> · Paid: ₹{(status.amountPaise / 100).toLocaleString('en-IN')}</p>
-      {formatCampaignEventDate(status.eventDate) && <p>Event date: <strong>{formatCampaignEventDate(status.eventDate)}</strong></p>}
+      <h3 className="text-lg font-bold text-white">{t('Registration confirmed', 'பதிவு உறுதி செய்யப்பட்டது')}</h3>
+      <p>{t('Reference:', 'பதிவு எண்:')} <strong className="break-all">{status.registrationNumber}</strong>{t(' · Paid:', ' · செலுத்தியது:')} ₹{(status.amountPaise / 100).toLocaleString('en-IN')}</p>
+      {formatCampaignEventDate(status.eventDate) && <p>{t('Event date:', 'பயிற்சி நாள்:')} <strong>{formatCampaignEventDate(status.eventDate)}</strong></p>}
       {status.batchName && status.batchTime && <p><strong>{status.batchName} · {status.batchTime} IST</strong></p>}
-      <a className="inline-block text-white font-bold underline underline-offset-4" href="/student/orders">View in My Orders</a>
+      <a className="inline-block text-white font-bold underline underline-offset-4" href="/student/orders">{t('View in My Orders', 'எனது ஆர்டர்களில் காண்க')}</a>
     </div>
   );
   if (status?.status === 'EXPIRED') return (
     <div className="rounded-xl border border-[#D97706]/30 p-5 space-y-3">
-      <p>Your Razorpay checkout has expired. No registration was confirmed.</p>
-      <button type="button" className="font-bold underline" onClick={checkout.restart}>Start again</button>
+      <p>{t('Your Razorpay checkout has expired. No registration was confirmed.', 'கட்டணம் செலுத்துவதற்கான நேரம் முடிந்துவிட்டது. பதிவு உறுதி செய்யப்படவில்லை.')}</p>
+      <button type="button" className="font-bold underline" onClick={checkout.restart}>{t('Start again', 'மீண்டும் தொடங்குங்கள்')}</button>
     </div>
   );
   return (
     <div className="rounded-xl border border-[#D97706]/30 p-5 space-y-3 text-[#E8DDD0]" role="status">
-      <h3 className="font-bold text-white">{!loading && !isLoggedIn ? 'Sign in to verify payment' : 'Checking payment'}</h3>
-      <p>{failure || 'Your registration will be confirmed only after Razorpay verifies your payment. If you already paid, do not pay again.'}</p>
+      <h3 className="font-bold text-white">{!loading && !isLoggedIn ? t('Sign in to verify payment', 'கட்டணத்தைச் சரிபார்க்க உள்நுழையுங்கள்') : t('Checking payment', 'கட்டணம் சரிபார்க்கப்படுகிறது')}</h3>
+      <p>{failure ? t(failure, 'கட்டண நிலையைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.') : t('Your registration will be confirmed only after Razorpay verifies your payment. If you already paid, do not pay again.', 'Razorpay கட்டணத்தைச் சரிபார்த்த பிறகே பதிவு உறுதியாகும். ஏற்கெனவே கட்டணம் செலுத்தியிருந்தால் மீண்டும் செலுத்த வேண்டாம்.')}</p>
       {!loading && !isLoggedIn
-        ? <button type="button" className="font-bold underline" onClick={checkout.goToSignIn}>Sign in</button>
-        : <button type="button" className="font-bold underline" onClick={checkout.recheck}>Check payment status</button>}
+        ? <button type="button" className="font-bold underline" onClick={checkout.goToSignIn}>{t('Sign in', 'உள்நுழையுங்கள்')}</button>
+        : <button type="button" className="font-bold underline" onClick={checkout.recheck}>{t('Check payment status', 'கட்டண நிலையைப் பார்க்கவும்')}</button>}
     </div>
   );
 }

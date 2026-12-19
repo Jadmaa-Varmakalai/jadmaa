@@ -250,6 +250,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
   }
 
   const urlPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  const isBlogArticle = /^\/blogs?\/[^/]+$/.test(urlPath);
 
   // Check backward-compatible 301 redirects for legacy percent-encoded or Tamil blog slugs
   if (urlPath.startsWith('/blog/')) {
@@ -293,8 +294,8 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
     }
   }
 
-  // If not a bot and not redirected, continue normal client SPA routing
-  if (!isBot) {
+  // Share clients can use generic browser user agents. Render identical article metadata for everyone.
+  if (!isBot && !isBlogArticle) {
     return next();
   }
 
@@ -348,7 +349,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
       }
     } 
     // 2. Blog post: /blog/:slug or /blogs/:slug
-    else if (urlPath.startsWith('/blog/') || urlPath.startsWith('/blogs/')) {
+    else if (isBlogArticle) {
       const rawSlug = urlPath.replace('/blogs/', '').replace('/blog/', '').split('?')[0].replace(/^\/+|\/+$/g, '').trim();
       const decodedSlug = safeDecode(rawSlug).trim();
       const transliterated = transliterateTamilToEnglish(decodedSlug).toLowerCase().replace(/[\s_-]+/g, '-');
@@ -356,6 +357,7 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
 
       let blog = await prisma.blogPost.findFirst({
         where: {
+          published: true,
           OR: [
             { slug: rawSlug },
             { slug: decodedSlug },
@@ -390,6 +392,8 @@ export const botPrerenderMiddleware = async (req: Request, res: Response, next: 
           } as any;
         }
       }
+
+      if (!blog && !isBot) return next();
 
       if (blog) {
         const rawAuthorName = (blog.author?.name || '').trim();
